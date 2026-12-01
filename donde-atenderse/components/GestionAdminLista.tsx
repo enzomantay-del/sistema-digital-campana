@@ -270,11 +270,11 @@ export function GestionAdminLista({
           {filas.length === 0 ? vacio : "Ningún resultado con estos filtros."}
         </p>
       ) : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-white text-sm">
+        <ul className="rounded-lg border border-line bg-white text-sm">
           {visiblesPagina.map((fila, indice) => (
             <li
               key={fila.id}
-              className={`grid gap-1.5 px-2.5 py-1.5 sm:grid-cols-[auto_1fr_auto] sm:items-start sm:gap-2 ${
+              className={`grid gap-1.5 px-2.5 py-1.5 sm:grid-cols-[auto_1fr_auto] sm:items-start sm:gap-2 sm:has-[[open]]:pb-2 ${
                 indice > 0 ? "border-t border-line" : ""
               }`}
             >
@@ -314,11 +314,11 @@ export function GestionAdminLista({
                   </p>
                 ) : null}
               </div>
-              <details className="relative shrink-0 sm:pt-0.5 [&_summary::-webkit-details-marker]:hidden">
+              <details className="shrink-0 sm:col-span-1 sm:justify-self-end [&_summary::-webkit-details-marker]:hidden">
                 <summary className="cursor-pointer list-none rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-link">
                   Acciones
                 </summary>
-                <div className="absolute right-0 top-full z-20 mt-1 min-w-[8.5rem] rounded-lg border border-line bg-white p-2 shadow-md [&_form]:block">
+                <div className="mt-1.5 flex min-w-[9rem] flex-col items-stretch gap-1 rounded-lg border border-line bg-paper p-2 shadow-sm [&_form]:block [&_button]:w-full [&_button]:justify-start">
                   <AccionesAdmin
                     compacto
                     acciones={[
