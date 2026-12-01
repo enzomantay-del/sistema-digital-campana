@@ -35,7 +35,7 @@ export function RecordatoriosInsigniaAdmin({ filas }: { filas: FilaRecordatorioI
           return (
             <li
               key={fila.id}
-              className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white px-3 py-2.5 text-sm"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm"
             >
               <div className="min-w-0 flex-1 grid gap-0.5">
                 <span className="font-semibold text-ink">

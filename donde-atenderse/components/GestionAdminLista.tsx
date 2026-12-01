@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AccionesAdmin } from "@/components/AccionesAdmin";
+import { AdminEstadoBadges } from "@/components/AdminEstadoBadges";
 import { etiquetaArea, etiquetaLugar, normalizar } from "@/lib/format";
+
+const PASO_PAGINACION = 40;
 
 export type FilaAdmin = {
   id: string;
@@ -97,6 +100,11 @@ export function GestionAdminLista({
   const [tipo, setTipo] = useState("");
   const [area, setArea] = useState("");
   const [seleccion, setSeleccion] = useState<Set<string>>(new Set());
+  const [limiteVisible, setLimiteVisible] = useState(PASO_PAGINACION);
+
+  useEffect(() => {
+    setLimiteVisible(PASO_PAGINACION);
+  }, [texto, estado, localidad, tipo, area]);
 
   const localidades = useMemo(
     () => [...new Set(filas.map((fila) => fila.locality).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "es")),
@@ -127,6 +135,9 @@ export function GestionAdminLista({
     });
   }, [area, estado, filas, localidad, texto, tipo]);
 
+  const visiblesPagina = useMemo(() => visibles.slice(0, limiteVisible), [limiteVisible, visibles]);
+  const hayMas = visibles.length > limiteVisible;
+
   const idsVisibles = visibles.map((fila) => fila.id);
   const idsSeleccionados = idsVisibles.filter((id) => seleccion.has(id));
   const todosVisibles = idsVisibles.length > 0 && idsVisibles.every((id) => seleccion.has(id));
@@ -153,8 +164,8 @@ export function GestionAdminLista({
   }
 
   return (
-    <div className="grid gap-3">
-      <div className="grid gap-2 rounded-xl border border-line bg-paper/50 p-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-2.5">
+      <div className="grid gap-2 rounded-lg border border-line bg-paper/50 p-2.5 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <label className="grid gap-0.5 sm:col-span-2 lg:col-span-2">
           Buscar
           <input
@@ -215,7 +226,7 @@ export function GestionAdminLista({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1.5">
         <label className="flex items-center gap-1.5 text-[0.8125rem] font-semibold">
           <input className="size-3.5 accent-accent" type="checkbox" checked={todosVisibles} onChange={alternarVisibles} />
           Seleccionar visibles ({visibles.length})
@@ -259,15 +270,15 @@ export function GestionAdminLista({
           {filas.length === 0 ? vacio : "Ningún resultado con estos filtros."}
         </p>
       ) : (
-        <ul className="overflow-hidden rounded-xl border border-line bg-white">
-          {visibles.map((fila, indice) => (
+        <ul className="overflow-hidden rounded-lg border border-line bg-white text-sm">
+          {visiblesPagina.map((fila, indice) => (
             <li
               key={fila.id}
-              className={`grid gap-2 px-3 py-2.5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-3 ${
+              className={`grid gap-1.5 px-2.5 py-1.5 sm:grid-cols-[auto_1fr_auto] sm:items-start sm:gap-2 ${
                 indice > 0 ? "border-t border-line" : ""
               }`}
             >
-              <label className="flex items-center">
+              <label className="flex items-center pt-0.5 sm:pt-1">
                 <input
                   className="size-3.5 accent-accent"
                   type="checkbox"
@@ -275,58 +286,88 @@ export function GestionAdminLista({
                   onChange={() => alternar(fila.id)}
                 />
               </label>
-              <div className="min-w-0">
-                {fila.hrefEditar ? (
-                  <Link href={fila.hrefEditar} className="text-[0.9375rem] font-semibold hover:text-link">
-                    {fila.titulo}
-                  </Link>
-                ) : (
-                  <p className="text-[0.9375rem] font-semibold leading-snug">{fila.titulo}</p>
-                )}
-                <p className="text-[0.8125rem] leading-snug text-muted">
-                  {[fila.detalle, fila.extra].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-              <AccionesAdmin
-                compacto
-                extra={
-                  fila.hrefEditar ? (
-                    <Link href={fila.hrefEditar} className="font-semibold text-link">
-                      Editar
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  {fila.hrefEditar ? (
+                    <Link
+                      href={fila.hrefEditar}
+                      className="max-w-full truncate font-semibold leading-tight hover:text-link"
+                      title={fila.titulo}
+                    >
+                      {fila.titulo}
                     </Link>
-                  ) : undefined
-                }
-                acciones={[
-                  {
-                    label: "Publicar",
-                    action: acciones.hrefLote ? undefined : acciones.publicar,
-                    href: acciones.hrefLote,
-                    accionCampo: "publicar",
-                    id: fila.id,
-                  },
-                  {
-                    label: "Bajar",
-                    action: acciones.hrefLote ? undefined : acciones.bajar,
-                    href: acciones.hrefLote,
-                    accionCampo: "bajar",
-                    id: fila.id,
-                    tono: "suave",
-                  },
-                  {
-                    label: "Eliminar",
-                    action: acciones.hrefLote ? undefined : acciones.eliminar,
-                    href: acciones.hrefLote,
-                    accionCampo: "eliminar",
-                    id: fila.id,
-                    tono: "peligro",
-                    confirmar: `¿Eliminar ${fila.titulo}? No se puede deshacer.`,
-                  },
-                ]}
-              />
+                  ) : (
+                    <p className="max-w-full truncate font-semibold leading-tight" title={fila.titulo}>
+                      {fila.titulo}
+                    </p>
+                  )}
+                  <AdminEstadoBadges fila={fila} tipo={filtros} />
+                </div>
+                {fila.detalle ? (
+                  <p className="truncate text-xs leading-tight text-muted" title={fila.detalle}>
+                    {fila.detalle}
+                  </p>
+                ) : null}
+                {fila.extra ? (
+                  <p className="truncate text-xs leading-tight text-muted/90" title={fila.extra}>
+                    {fila.extra}
+                  </p>
+                ) : null}
+              </div>
+              <details className="relative shrink-0 sm:pt-0.5 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="cursor-pointer list-none rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-link">
+                  Acciones
+                </summary>
+                <div className="absolute right-0 top-full z-20 mt-1 min-w-[8.5rem] rounded-lg border border-line bg-white p-2 shadow-md [&_form]:block">
+                  <AccionesAdmin
+                    compacto
+                    acciones={[
+                      {
+                        label: "Publicar",
+                        action: acciones.hrefLote ? undefined : acciones.publicar,
+                        href: acciones.hrefLote,
+                        accionCampo: "publicar",
+                        id: fila.id,
+                      },
+                      {
+                        label: "Bajar",
+                        action: acciones.hrefLote ? undefined : acciones.bajar,
+                        href: acciones.hrefLote,
+                        accionCampo: "bajar",
+                        id: fila.id,
+                        tono: "suave",
+                      },
+                      {
+                        label: "Eliminar",
+                        action: acciones.hrefLote ? undefined : acciones.eliminar,
+                        href: acciones.hrefLote,
+                        accionCampo: "eliminar",
+                        id: fila.id,
+                        tono: "peligro",
+                        confirmar: `¿Eliminar ${fila.titulo}? No se puede deshacer.`,
+                      },
+                    ]}
+                  />
+                </div>
+              </details>
             </li>
           ))}
         </ul>
       )}
+      {hayMas ? (
+        <button
+          type="button"
+          className="boton-suave w-full text-sm"
+          onClick={() => setLimiteVisible((n) => n + PASO_PAGINACION)}
+        >
+          Ver más ({visibles.length - limiteVisible} restantes)
+        </button>
+      ) : null}
+      {limiteVisible > PASO_PAGINACION && visibles.length <= limiteVisible ? (
+        <button type="button" className="text-sm font-semibold text-link" onClick={() => setLimiteVisible(PASO_PAGINACION)}>
+          Mostrar menos
+        </button>
+      ) : null}
     </div>
   );
 }

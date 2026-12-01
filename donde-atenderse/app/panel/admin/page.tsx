@@ -16,7 +16,7 @@ import { RegistroAccesosAdmin, type FilaAccesoAdmin } from "@/components/Registr
 import { RespaldoBaseAdmin } from "@/components/RespaldoBaseAdmin";
 import { agregarContactosSecretaria, filasRecordatorioInsignia } from "@/lib/recordatorioInsignia";
 import { requiereAdmin } from "@/lib/auth";
-import { etiquetaArea, etiquetaLugar, fecha } from "@/lib/format";
+import { etiquetaArea, fecha } from "@/lib/format";
 import { lugarPermiteCargaSecretaria } from "@/lib/lugarAsignacion";
 import { prisma } from "@/lib/prisma";
 
@@ -53,15 +53,7 @@ function filaProfesional(
   return {
     id: persona.id,
     titulo: persona.fullName,
-    detalle: [
-      persona.specialty || "Sin especialidad",
-      etiquetaArea(persona.area),
-      persona.published ? "Publicada" : "Sin publicar",
-      persona.reviewed ? null : "Sin revisar",
-      persona.example ? "Dato de ejemplo" : null,
-    ]
-      .filter(Boolean)
-      .join(" · "),
+    detalle: [persona.specialty || "Sin especialidad", etiquetaArea(persona.area)].filter(Boolean).join(" · "),
     extra:
       extra ??
       [
@@ -96,23 +88,8 @@ function filaLugar(
   return {
     id: lugar.id,
     titulo: lugar.name,
-    detalle: [
-      etiquetaLugar(lugar.kind),
-      lugar.locality,
-      lugar.published ? "Publicado" : "Sin publicar",
-      lugar.example ? "Dato de ejemplo" : null,
-      lugar.suggestedById ? "Sugerido" : null,
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    extra:
-      extra ??
-      [
-        lugar.address ? lugar.address : null,
-        lugar.suggestedBy ? `Sugerido por ${lugar.suggestedBy.name}` : null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
+    detalle: [lugar.locality, lugar.address].filter(Boolean).join(" · "),
+    extra: extra ?? (lugar.suggestedBy ? `Sugerido por ${lugar.suggestedBy.name}` : undefined),
     hrefEditar: `/panel/lugar/${lugar.id}`,
     published: lugar.published,
     example: lugar.example,
@@ -257,7 +234,7 @@ export default async function PanelAdmin({
     error === "matricula";
 
   return (
-    <div className="panel-admin mx-auto grid w-full max-w-4xl gap-5 px-1 sm:gap-6 sm:px-0">
+    <div className="panel-admin mx-auto grid w-full max-w-4xl gap-4 px-1 sm:gap-5 sm:px-0">
       <header className="panel-admin-bloque grid gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid min-w-0 flex-1 gap-1">
@@ -331,6 +308,9 @@ export default async function PanelAdmin({
       <PanelAdminSeccion
         titulo="Accesos entregados"
         descripcion="Correos y contraseñas de referencia para cuando alguien olvida cómo entrar. Solo visible acá."
+        contador={filasAccesos.length}
+        colapsable
+        iniciarAbierto={filasAccesos.length <= 8}
       >
         <RegistroAccesosAdmin filas={filasAccesos} />
       </PanelAdminSeccion>
@@ -366,6 +346,9 @@ export default async function PanelAdmin({
         id="profesionales"
         titulo="Profesionales"
         descripcion="Todas las fichas. Creá una nueva o editá una existente antes de publicar."
+        contador={profesionales.length}
+        colapsable
+        iniciarAbierto={profesionales.length <= 12}
         accion={
           <Link href="/panel/admin/profesional/nuevo" className="text-sm font-semibold text-link">
             Cargar profesional
@@ -394,6 +377,9 @@ export default async function PanelAdmin({
       <PanelAdminSeccion
         titulo="Lugares"
         descripcion="Centros, consultorios, laboratorios e imágenes del corredor."
+        contador={lugares.length}
+        colapsable
+        iniciarAbierto={lugares.length <= 12}
         accion={
           <Link href="/panel/lugar/nuevo" className="text-sm font-semibold text-link">
             Cargar otro
