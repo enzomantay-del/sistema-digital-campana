@@ -267,7 +267,10 @@ export default async function PanelAdmin({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/panel/lugar/nuevo" className="boton">
+            <Link href="/panel/admin/profesional/nuevo" className="boton">
+              Cargar profesional
+            </Link>
+            <Link href="/panel/lugar/nuevo" className="boton-suave">
               Cargar un lugar
             </Link>
             <form method="POST" action="/api/salir">
@@ -345,7 +348,16 @@ export default async function PanelAdmin({
         />
       </PanelAdminSeccion>
 
-      <PanelAdminSeccion titulo="Profesionales" descripcion="Todas las fichas de personas.">
+      <PanelAdminSeccion
+        id="profesionales"
+        titulo="Profesionales"
+        descripcion="Todas las fichas. Creá una nueva o editá una existente antes de publicar."
+        accion={
+          <Link href="/panel/admin/profesional/nuevo" className="text-sm font-semibold text-link">
+            Cargar profesional
+          </Link>
+        }
+      >
         <GestionAdminLista
           filas={profesionales.map((persona) => filaProfesional(persona))}
           vacio="Todavía no hay fichas."
