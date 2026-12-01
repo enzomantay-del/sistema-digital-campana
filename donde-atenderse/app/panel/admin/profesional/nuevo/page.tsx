@@ -33,7 +33,8 @@ export default async function NuevoProfesionalAdmin() {
           <span className="text-sm text-muted">Nueva ficha · sin publicar hasta que la revises</span>
         </div>
         <p className="text-sm text-muted">
-          Completá nombre, matrícula, foto y al menos una sede. Si el profesional ya existe, buscalo en{" "}
+          Completá nombre, foto y al menos una sede; la matrícula podés dejarla para después, pero la ficha no se publica
+          en la web hasta tenerla. Si el profesional ya existe, buscalo en{" "}
           <Link href="/panel/admin#profesionales" className="font-semibold text-link">
             Profesionales
           </Link>{" "}

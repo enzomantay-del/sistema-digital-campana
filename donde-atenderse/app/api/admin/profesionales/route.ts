@@ -1,5 +1,6 @@
 import { esAdmin, usuarioActual } from "@/lib/auth";
 import {
+  ErrorPublicacionProfesional,
   ejecutarAccionProfesional,
   idsDesdeFormulario,
   type AccionAdminProfesional,
@@ -24,6 +25,10 @@ export async function POST(request: Request) {
   try {
     await ejecutarAccionProfesional(accion, ids);
   } catch (error) {
+    if (error instanceof ErrorPublicacionProfesional) {
+      const parcial = error.codigo === "sin_matricula_parcial" ? "&parcial=1" : "";
+      return redirigirSolicitud(request, `/panel/admin?error=matricula${parcial}`);
+    }
     console.error("api/admin/profesionales:", error);
     return redirigirSolicitud(request, "/panel/admin?error=accion");
   }

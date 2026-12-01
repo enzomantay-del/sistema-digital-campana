@@ -1,5 +1,16 @@
 import { revalidatePath } from "next/cache";
+import { matriculaListaParaPublicar } from "@/lib/matricula";
 import { prisma } from "@/lib/prisma";
+
+export class ErrorPublicacionProfesional extends Error {
+  readonly codigo: "sin_matricula" | "sin_matricula_parcial";
+
+  constructor(codigo: "sin_matricula" | "sin_matricula_parcial") {
+    super(codigo);
+    this.name = "ErrorPublicacionProfesional";
+    this.codigo = codigo;
+  }
+}
 
 export type AccionAdminLugar = "publicar" | "bajar" | "eliminar";
 export type AccionAdminProfesional = "publicar" | "bajar" | "eliminar";
@@ -56,11 +67,23 @@ export async function eliminarLugares(ids: string[]) {
 
 export async function publicarProfesionales(ids: string[]) {
   if (ids.length === 0) return;
-  await prisma.professional.updateMany({
+  const list = await prisma.professional.findMany({
     where: { id: { in: ids } },
+    select: { id: true, license: true },
+  });
+  const publicables = list.filter((p) => matriculaListaParaPublicar(p.license));
+  const sinMatricula = list.filter((p) => !matriculaListaParaPublicar(p.license));
+  if (publicables.length === 0) {
+    throw new ErrorPublicacionProfesional("sin_matricula");
+  }
+  await prisma.professional.updateMany({
+    where: { id: { in: publicables.map((p) => p.id) } },
     data: { published: true, reviewed: true },
   });
   revalidarPublico();
+  if (sinMatricula.length > 0) {
+    throw new ErrorPublicacionProfesional("sin_matricula_parcial");
+  }
 }
 
 export async function bajarProfesionales(ids: string[]) {

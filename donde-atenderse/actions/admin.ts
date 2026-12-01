@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ErrorPublicacionProfesional, publicarProfesionales } from "@/lib/adminOperaciones";
 import { lugarPermiteCargaSecretaria } from "@/lib/lugarAsignacion";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -27,11 +28,15 @@ export async function publicarProfesional(formData: FormData) {
   await requiereAdmin();
   const ids = idsDe(formData);
   if (ids.length === 0) redirect("/panel/admin");
-  await prisma.professional.updateMany({
-    where: { id: { in: ids } },
-    data: { published: true, reviewed: true },
-  });
-  revalidarPublico();
+  try {
+    await publicarProfesionales(ids);
+  } catch (error) {
+    if (error instanceof ErrorPublicacionProfesional) {
+      const parcial = error.codigo === "sin_matricula_parcial" ? "&parcial=1" : "";
+      redirect(`/panel/admin?error=matricula${parcial}`);
+    }
+    throw error;
+  }
   redirect("/panel/admin");
 }
 

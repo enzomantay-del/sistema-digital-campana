@@ -13,9 +13,11 @@ function conSede(sede: string, mensaje: string) {
   return `En ${sede}, ${texto}`;
 }
 
+import type { OpcionesErroresFichaProfesional } from "@/lib/erroresCamposFicha";
+
 export function validarBorradorProfesional(
   borrador: BorradorProfesional,
-  opts: { exigeHorario: boolean; tieneFoto: boolean },
+  opts: OpcionesErroresFichaProfesional,
 ): string | null {
   const errores = erroresCamposFichaProfesional(borrador, opts);
   if (!fichaTieneErrores(errores)) return null;
@@ -52,7 +54,7 @@ export function validarHorariosEnBorrador(horarios: HorarioBorrador[]): string |
 
 export function validarAntesDeGuardar(
   borrador: BorradorProfesional,
-  opts: { exigeHorario: boolean; tieneFoto: boolean },
+  opts: OpcionesErroresFichaProfesional,
 ): string | null {
   return validarBorradorProfesional(borrador, opts);
 }

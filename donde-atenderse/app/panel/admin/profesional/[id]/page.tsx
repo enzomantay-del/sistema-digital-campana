@@ -5,6 +5,7 @@ import { AccionesAdmin } from "@/components/AccionesAdmin";
 import { requiereAdmin } from "@/lib/auth";
 import { borradorDesdeProfesional } from "@/lib/cargarBorradorProfesional";
 import { prisma } from "@/lib/prisma";
+import { matriculaListaParaPublicar } from "@/lib/matricula";
 import { catalogoObras } from "@/lib/search";
 
 export default async function EditarProfesionalAdmin({
@@ -26,6 +27,8 @@ export default async function EditarProfesionalAdmin({
     },
   });
   if (!persona) notFound();
+
+  const faltaMatricula = !matriculaListaParaPublicar(persona.license);
 
   const [lugares, obras] = await Promise.all([
     prisma.place.findMany({
@@ -69,6 +72,12 @@ export default async function EditarProfesionalAdmin({
             )}
           </p>
         ) : null}
+        {faltaMatricula ? (
+          <p className="rounded-xl border border-amber-200/90 bg-amber-50 px-3 py-2 text-sm text-ink">
+            Esta ficha no tiene matrícula cargada. Podés guardarla como borrador, pero no se publicará en el sitio hasta
+            que completes la matrícula y uses «Publicar».
+          </p>
+        ) : null}
         <AccionesAdmin
           compacto
           acciones={[
@@ -98,6 +107,9 @@ export default async function EditarProfesionalAdmin({
         />
         {ok === "publicar" ? <p className="text-sm text-menta">Ficha publicada.</p> : null}
         {ok === "bajar" ? <p className="text-sm text-muted">Ficha sin publicar en la web.</p> : null}
+        {error === "matricula" ? (
+          <p className="text-sm text-warn">No se puede publicar sin matrícula. Cargala arriba, guardá y volvé a publicar.</p>
+        ) : null}
         {error === "accion" ? <p className="text-sm text-warn">No se pudo completar la acción. Probá de nuevo.</p> : null}
         {persona.example ? (
           <p className="text-sm text-muted">

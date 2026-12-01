@@ -1,5 +1,9 @@
 import { esAdmin, usuarioActual } from "@/lib/auth";
-import { ejecutarAccionProfesional, type AccionAdminProfesional } from "@/lib/adminOperaciones";
+import {
+  ErrorPublicacionProfesional,
+  ejecutarAccionProfesional,
+  type AccionAdminProfesional,
+} from "@/lib/adminOperaciones";
 import { redirigirSolicitud } from "@/lib/urlSolicitud";
 
 function esAccion(valor: string): valor is AccionAdminProfesional {
@@ -20,6 +24,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     await ejecutarAccionProfesional(accion, [id]);
   } catch (error) {
+    if (error instanceof ErrorPublicacionProfesional) {
+      return redirigirSolicitud(request, `/panel/admin/profesional/${id}?error=matricula`);
+    }
     console.error("api/profesional/admin:", error);
     return redirigirSolicitud(request, `/panel/admin/profesional/${id}?error=accion`);
   }

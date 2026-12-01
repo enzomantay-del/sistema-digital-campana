@@ -66,9 +66,16 @@ export function errorHorarioEnSede(horario: HorarioBorrador): string | null {
   return null;
 }
 
+export type OpcionesErroresFichaProfesional = {
+  exigeHorario: boolean;
+  tieneFoto: boolean;
+  /** Admin o secretaría: permite guardar borrador sin matrícula (no publicable). */
+  matriculaOpcional?: boolean;
+};
+
 export function erroresCamposFichaProfesional(
   borrador: BorradorProfesional,
-  opts: { exigeHorario: boolean; tieneFoto: boolean },
+  opts: OpcionesErroresFichaProfesional,
 ): ErroresCamposFicha {
   const porHorario: Record<string, ErroresPorHorario> = {};
   const errores: ErroresCamposFicha = { porHorario };
@@ -76,7 +83,7 @@ export function erroresCamposFichaProfesional(
   if (borrador.fullName.trim().length < 2) {
     errores.fullName = "Escribí el nombre completo del profesional.";
   }
-  if (borrador.license.trim().length < 3) {
+  if (!opts.matriculaOpcional && borrador.license.trim().length < 3) {
     errores.license = "Indicá la matrícula profesional.";
   }
   const especialidades = [...(borrador.specialties ?? []), borrador.specialty.trim()].filter(Boolean);

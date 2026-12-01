@@ -98,13 +98,15 @@ export function EditorProfesional({
     () => mensajeSolapamientoEntreSedes(borrador.horarios.filter((h) => h.placeId)),
     [borrador.horarios],
   );
+  const matriculaOpcional = modoAdmin || modoSecretaria;
   const erroresCampos = useMemo(
-  () =>
+    () =>
       erroresCamposFichaProfesional(borrador, {
         exigeHorario: true,
         tieneFoto: Boolean(borrador.photoUrl?.trim()),
+        matriculaOpcional,
       }),
-    [borrador],
+    [borrador, matriculaOpcional],
   );
   const erroresVisibles = marcarCamposEnRojo ? erroresCampos : null;
 
@@ -421,6 +423,11 @@ export function EditorProfesional({
               onChange={(event) => cambiar({ license: event.target.value })}
             />
             <AvisoCampo mensaje={avisoCampo(erroresVisibles?.license)} />
+            {matriculaOpcional ? (
+              <span className="text-xs text-muted">
+                Podés guardar sin matrícula; la ficha no se publica en la web hasta que la cargues.
+              </span>
+            ) : null}
           </label>
           {modoPropio ? <AvisoMatriculaEditor matricula={borrador.license} professionalId={professionalId} /> : null}
           <label className="grid gap-1">

@@ -65,7 +65,7 @@ function filaProfesional(
     extra:
       extra ??
       [
-        persona.license ? `Mat. ${persona.license}` : null,
+        persona.license ? `Mat. ${persona.license}` : "Sin matrícula · no publicable",
         persona.whatsapp ? `WhatsApp ${persona.whatsapp}` : null,
         persona.user?.email ?? null,
       ]
@@ -133,6 +133,7 @@ export default async function PanelAdmin({
     turnero_error?: string;
     ok?: string;
     error?: string;
+    parcial?: string;
   }>;
 }) {
   const admin = await requiereAdmin();
@@ -144,6 +145,7 @@ export default async function PanelAdmin({
     turnero_error: turneroError,
     ok,
     error,
+    parcial,
   } = await searchParams;
   const cargadosN = cargados ? Number(cargados) : undefined;
   const turneroSin = turneroSinRaw ? turneroSinRaw.split("|").filter(Boolean) : undefined;
@@ -247,7 +249,12 @@ export default async function PanelAdmin({
   );
 
   const hayAvisos =
-    ok === "usuario" || error === "usuario" || error === "correo" || error === "lugares" || error === "whatsapp";
+    ok === "usuario" ||
+    error === "usuario" ||
+    error === "correo" ||
+    error === "lugares" ||
+    error === "whatsapp" ||
+    error === "matricula";
 
   return (
     <div className="panel-admin mx-auto grid w-full max-w-4xl gap-5 px-1 sm:gap-6 sm:px-0">
@@ -296,6 +303,13 @@ export default async function PanelAdmin({
           ) : null}
           {error === "whatsapp" ? (
             <p className="text-sm text-warn">Las secretarias necesitan un WhatsApp válido para recordatorios.</p>
+          ) : null}
+          {error === "matricula" ? (
+            <p className="text-sm text-warn">
+              {parcial === "1"
+                ? "Se publicaron solo las fichas que tienen matrícula. El resto sigue sin publicar hasta completar la matrícula."
+                : "No se puede publicar sin matrícula. Editá la ficha, cargala, guardá y volvé a publicar."}
+            </p>
           ) : null}
         </div>
       ) : null}

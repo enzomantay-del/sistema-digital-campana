@@ -174,9 +174,11 @@ async function guardarProfesionalInterno(
     });
   }
 
+  const matriculaOpcional = modoAdmin || modoSecretaria;
   const errorValidacion = validarBorradorProfesional(borrador, {
     exigeHorario: true,
     tieneFoto: Boolean(borrador.photoUrl?.trim() || professional.photoUrl?.trim()),
+    matriculaOpcional,
   });
   if (errorValidacion) return { ok: false, error: errorValidacion };
 
@@ -224,6 +226,7 @@ async function guardarProfesionalInterno(
         agendaPhone: borrador.agendaPhone.trim(),
         price,
         priceUpdatedAt: precioCambio ? new Date() : professional.priceUpdatedAt,
+        ...(!licenseKey ? { published: false } : {}),
       },
     });
   }
