@@ -33,7 +33,9 @@ export function ImportarTurneroFarmacia({
     >
       <p className="text-sm text-muted">
         Los turnos los carga Cercalud desde la planilla oficial. Vos publicás las farmacias; acá importamos inicio y fin con
-        hora exacta (hora de Misiones). Formato por fila: localidad; nombre; inicio; fin; fuente.
+        hora exacta (hora de Misiones). Formato por fila: localidad; nombre; inicio; fin; fuente. Jardín América: archivos
+        listos en el repo en <code className="text-xs">data/turnero-jardin-america-2026-11.txt</code> y{" "}
+        <code className="text-xs">data/turnero-jardin-america-2026-12.txt</code>.
       </p>
       {turneroOk && typeof cargados === "number" ? (
         <div className="rounded-xl border border-menta bg-[#e8f7f3] px-3 py-2 text-sm" role="status">
