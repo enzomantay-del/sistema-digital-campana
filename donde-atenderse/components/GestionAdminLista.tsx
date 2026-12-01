@@ -314,14 +314,23 @@ export function GestionAdminLista({
                   </p>
                 ) : null}
               </div>
-              <details className="shrink-0 sm:col-span-1 sm:justify-self-end [&_summary::-webkit-details-marker]:hidden">
-                <summary className="cursor-pointer list-none rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-link">
-                  Acciones
-                </summary>
-                <div className="mt-1.5 flex min-w-[9rem] flex-col items-stretch gap-1 rounded-lg border border-line bg-paper p-2 shadow-sm [&_form]:block [&_button]:w-full [&_button]:justify-start">
-                  <AccionesAdmin
-                    compacto
-                    acciones={[
+              <div className="flex flex-wrap items-start justify-end gap-1.5 sm:col-span-1">
+                {fila.hrefEditar ? (
+                  <Link
+                    href={fila.hrefEditar}
+                    className="boton !px-2 !py-0.5 !text-xs"
+                  >
+                    Revisar
+                  </Link>
+                ) : null}
+                <details className="shrink-0 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="cursor-pointer list-none rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-link">
+                    Más
+                  </summary>
+                  <div className="mt-1.5 flex min-w-[9rem] flex-col items-stretch gap-1 rounded-lg border border-line bg-paper p-2 shadow-sm [&_form]:block [&_button]:w-full [&_button]:justify-start">
+                    <AccionesAdmin
+                      compacto
+                      acciones={[
                       {
                         label: "Publicar",
                         action: acciones.hrefLote ? undefined : acciones.publicar,
@@ -346,10 +355,11 @@ export function GestionAdminLista({
                         tono: "peligro",
                         confirmar: `¿Eliminar ${fila.titulo}? No se puede deshacer.`,
                       },
-                    ]}
-                  />
-                </div>
-              </details>
+                      ]}
+                    />
+                  </div>
+                </details>
+              </div>
             </li>
           ))}
         </ul>

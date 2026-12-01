@@ -52,7 +52,7 @@ function filaProfesional(
 ): FilaAdmin {
   return {
     id: persona.id,
-    titulo: persona.fullName,
+    titulo: persona.fullName.trim() || "(Sin nombre — revisar)",
     detalle: [persona.specialty || "Sin especialidad", etiquetaArea(persona.area)].filter(Boolean).join(" · "),
     extra:
       extra ??
@@ -137,7 +137,10 @@ export default async function PanelAdmin({
     usuariosPanel,
   ] = await Promise.all([
     prisma.professional.findMany({
-      where: { reviewed: false },
+      where: {
+        reviewed: false,
+        OR: [{ fullName: { not: "" } }, { photoUrl: { not: "" } }, { attendances: { some: {} } }],
+      },
       include: { user: true },
       orderBy: { createdAt: "asc" },
     }),
