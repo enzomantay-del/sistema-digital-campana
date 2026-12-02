@@ -27,9 +27,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     openGraph: {
       title: titulo,
       description: descripcion,
-      type: "profile",
+      type: "website",
       url: urlFichaProfesional(id),
-      images: [{ url: urlVistaPreviaProfesional(id), width: 1200, height: 630, alt: titulo }],
+      images: [
+        {
+          url: urlVistaPreviaProfesional(id),
+          width: 1200,
+          height: 630,
+          alt: titulo,
+          type: "image/png",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",

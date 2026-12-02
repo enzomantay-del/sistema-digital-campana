@@ -3,6 +3,7 @@ export type DatosCartelCompartir = {
   subtitulo: string;
   detalle: string;
   urlFicha: string;
+  /** URL absoluta o data URL (recomendado en OG para no depender de HTTP interno). */
   fotoAbsoluta: string | null;
   mostrarFoto: boolean;
   iniciales: string;
@@ -17,21 +18,54 @@ export function inicialesDesdeNombre(nombre: string) {
   return `${partes[0][0] ?? ""}${partes[partes.length - 1][0] ?? ""}`.toUpperCase();
 }
 
-const NUNITO_LATIN_WOFF2 = "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKof4N-yGbss.woff2";
-const NUNITO_BOLD_TTF = "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM.ttf";
+import { readFile } from "fs/promises";
+import path from "path";
 
-async function descargarFuente(url: string) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
-  if (!res.ok) throw new Error(`fuente ${res.status}`);
-  return res.arrayBuffer();
+/** @vercel/og (Satori) solo admite TTF/OTF, no WOFF2. */
+const NUNITO_400_TTF =
+  "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM.ttf";
+const NUNITO_700_TTF =
+  "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM.ttf";
+
+function bufferATtf(buf: Buffer): ArrayBuffer {
+  return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+}
+
+async function fuentesNunitoLocales() {
+  const base = path.join(process.cwd(), "public/fonts");
+  const [regular, bold] = await Promise.all([
+    readFile(path.join(base, "nunito-400.ttf")),
+    readFile(path.join(base, "nunito-700.ttf")),
+  ]);
+  return [
+    { name: "Nunito", data: bufferATtf(regular), weight: 400 as const, style: "normal" as const },
+    { name: "Nunito", data: bufferATtf(bold), weight: 700 as const, style: "normal" as const },
+  ];
+}
+
+async function fuentesNunitoRemotas() {
+  const [regular, bold] = await Promise.all([
+    fetch(NUNITO_400_TTF, { signal: AbortSignal.timeout(12000) }),
+    fetch(NUNITO_700_TTF, { signal: AbortSignal.timeout(12000) }),
+  ]);
+  if (!regular.ok || !bold.ok) throw new Error("fuentes remotas");
+  return [
+    {
+      name: "Nunito",
+      data: await regular.arrayBuffer(),
+      weight: 400 as const,
+      style: "normal" as const,
+    },
+    { name: "Nunito", data: await bold.arrayBuffer(), weight: 700 as const, style: "normal" as const },
+  ];
 }
 
 export async function fuentesNunitoOg() {
-  const [regular, bold] = await Promise.all([descargarFuente(NUNITO_LATIN_WOFF2), descargarFuente(NUNITO_BOLD_TTF)]);
-  return [
-    { name: "Nunito", data: regular, weight: 400 as const, style: "normal" as const },
-    { name: "Nunito", data: bold, weight: 700 as const, style: "normal" as const },
-  ];
+  try {
+    return await fuentesNunitoLocales();
+  } catch {
+    return fuentesNunitoRemotas();
+  }
 }
 
 export async function remotaEsImagen(url: string | null) {

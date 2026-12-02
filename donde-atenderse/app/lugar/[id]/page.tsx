@@ -27,7 +27,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       description: descripcion,
       type: "website",
       url: urlFichaLugar(id),
-      images: [{ url: urlVistaPreviaLugar(id), width: 1200, height: 630, alt: titulo }],
+      images: [
+        {
+          url: urlVistaPreviaLugar(id),
+          width: 1200,
+          height: 630,
+          alt: titulo,
+          type: "image/png",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",

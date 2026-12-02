@@ -3,14 +3,19 @@ import type { ReactElement } from "react";
 import { fuentesNunitoOg } from "@/lib/ogCartel";
 
 export async function imagenOgDesdeCartel(elemento: ReactElement, width: number, height: number) {
-  const fonts = await fuentesNunitoOg();
-  return new ImageResponse(elemento, {
-    width,
-    height,
-    fonts,
-    headers: {
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
-      "Content-Type": "image/png",
-    },
-  });
+  try {
+    const fonts = await fuentesNunitoOg();
+    return new ImageResponse(elemento, {
+      width,
+      height,
+      fonts,
+      headers: {
+        "Cache-Control": "public, max-age=3600, s-maxage=86400",
+        "Content-Type": "image/png",
+      },
+    });
+  } catch (error) {
+    console.error("[opengraph] no se pudo generar la imagen", error);
+    return new Response("Error generando vista previa", { status: 500 });
+  }
 }

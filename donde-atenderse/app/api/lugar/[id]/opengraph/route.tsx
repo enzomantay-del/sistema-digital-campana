@@ -1,11 +1,7 @@
 import { urlFichaLugar } from "@/lib/compartirLugar";
 import { datosLugarPublicado } from "@/lib/fichaLugarPublica";
-import {
-  CartelEnlaceCompartir,
-  inicialesDesdeNombre,
-  remotaEsImagen,
-  type DatosCartelCompartir,
-} from "@/lib/ogCartel";
+import { fotoCartelDesdeEntidad } from "@/lib/fotoCartelCompartir";
+import { CartelEnlaceCompartir, inicialesDesdeNombre, type DatosCartelCompartir } from "@/lib/ogCartel";
 import { imagenOgDesdeCartel } from "@/lib/respuestaImagenOg";
 
 export const runtime = "nodejs";
@@ -20,14 +16,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new Response("No encontrado", { status: 404 });
   }
 
-  const mostrarFoto = await remotaEsImagen(datos.imagenAbsoluta);
+  const foto = await fotoCartelDesdeEntidad("logos", id, datos.imagenAbsoluta);
   const cartel: DatosCartelCompartir = {
     titulo: datos.nombre,
     subtitulo: `${datos.tipo} · ${datos.localidad}`,
     detalle: "Horarios, profesionales y contacto en Cercalud",
     urlFicha: urlFichaLugar(datos.id),
-    fotoAbsoluta: datos.imagenAbsoluta,
-    mostrarFoto,
+    fotoAbsoluta: foto.src,
+    mostrarFoto: foto.mostrarFoto,
     iniciales: inicialesDesdeNombre(datos.nombre),
     modoImagen: "contain",
   };

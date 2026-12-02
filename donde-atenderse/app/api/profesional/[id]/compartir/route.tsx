@@ -1,11 +1,7 @@
 import { urlFichaProfesional } from "@/lib/compartirProfesional";
 import { datosProfesionalPublicado } from "@/lib/fichaProfesionalPublica";
-import {
-  CartelCuadradoCompartir,
-  inicialesDesdeNombre,
-  remotaEsImagen,
-  type DatosCartelCompartir,
-} from "@/lib/ogCartel";
+import { fotoCartelDesdeEntidad } from "@/lib/fotoCartelCompartir";
+import { CartelCuadradoCompartir, inicialesDesdeNombre, type DatosCartelCompartir } from "@/lib/ogCartel";
 import { imagenOgDesdeCartel } from "@/lib/respuestaImagenOg";
 
 export const runtime = "nodejs";
@@ -20,7 +16,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new Response("No encontrado", { status: 404 });
   }
 
-  const mostrarFoto = await remotaEsImagen(datos.fotoAbsoluta);
+  const foto = await fotoCartelDesdeEntidad("profesionales", id, datos.fotoAbsoluta);
   const cartel: DatosCartelCompartir = {
     titulo: datos.nombre,
     subtitulo: datos.especialidad,
@@ -29,8 +25,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         ? datos.localidades.slice(0, 4).join(" · ")
         : "Horarios y contacto en Cercalud",
     urlFicha: urlFichaProfesional(datos.id),
-    fotoAbsoluta: datos.fotoAbsoluta,
-    mostrarFoto,
+    fotoAbsoluta: foto.src,
+    mostrarFoto: foto.mostrarFoto,
     iniciales: inicialesDesdeNombre(datos.nombre),
     modoImagen: "cover",
   };
