@@ -62,8 +62,23 @@ function rutaLocal(carpeta: CarpetaImagen) {
   return path.join(process.cwd(), "public", "uploads", carpeta);
 }
 
-function urlPublicaImagen(carpeta: CarpetaImagen, entidadId: string) {
-  return `/api/imagen/${carpeta}/${entidadId}?v=${Date.now()}`;
+export function urlPublicaImagen(carpeta: CarpetaImagen, entidadId: string, versionMs?: number) {
+  const v = versionMs ?? Date.now();
+  return `/api/imagen/${carpeta}/${entidadId}?v=${v}`;
+}
+
+/** Alinea la URL guardada en la ficha con la versión real del binario en la base (evita caché vieja). */
+export async function photoUrlProfesionalSincronizada(professionalId: string, photoUrlGuardada: string) {
+  const url = photoUrlGuardada.trim();
+  if (!url) return "";
+  const esApi = url.includes(`/api/imagen/profesionales/${professionalId}`);
+  if (!esApi) return url;
+  const fila = await prisma.imagenAlmacenada.findUnique({
+    where: { carpeta_entidadId: { carpeta: "profesionales", entidadId: professionalId } },
+    select: { updatedAt: true },
+  });
+  if (!fila) return "";
+  return urlPublicaImagen("profesionales", professionalId, fila.updatedAt.getTime());
 }
 
 async function quitarEnBaseDatos(carpeta: CarpetaImagen, entidadId: string) {
@@ -183,12 +198,12 @@ export async function guardarImagenEntidad(
   }
 
   if (almacenamientoEnBaseDatos()) {
-    await prisma.imagenAlmacenada.upsert({
+    const fila = await prisma.imagenAlmacenada.upsert({
       where: { carpeta_entidadId: { carpeta, entidadId } },
       create: { carpeta, entidadId, tipoMime, datos: contenido },
       update: { tipoMime, datos: contenido },
     });
-    return urlPublicaImagen(carpeta, entidadId);
+    return urlPublicaImagen(carpeta, entidadId, fila.updatedAt.getTime());
   }
 
   const dir = rutaLocal(carpeta);

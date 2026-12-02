@@ -1,4 +1,5 @@
 import type { BorradorProfesional, HorarioBorrador } from "@/lib/draft";
+import { photoUrlProfesionalSincronizada } from "@/lib/almacenamientoImagen";
 import { especialidadesDesdeCampo } from "@/lib/especialidades";
 import { horarioProfesional } from "@/lib/map";
 import { horarioLugarVacio } from "@/lib/placeSchedule";
@@ -88,5 +89,18 @@ export function borradorDesdeProfesional(
         (base.obras.length ? base.obras : fallbackObras);
       return { ...base, obras, otraObra: "" };
     }),
+  };
+}
+
+type ArgsBorrador = Parameters<typeof borradorDesdeProfesional>;
+
+export async function borradorDesdeProfesionalConFoto(
+  professionalId: string,
+  ...args: ArgsBorrador
+): Promise<ReturnType<typeof borradorDesdeProfesional>> {
+  const borrador = borradorDesdeProfesional(...args);
+  return {
+    ...borrador,
+    photoUrl: await photoUrlProfesionalSincronizada(professionalId, borrador.photoUrl),
   };
 }

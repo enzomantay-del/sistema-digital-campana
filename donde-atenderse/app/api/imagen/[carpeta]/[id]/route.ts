@@ -58,10 +58,12 @@ export async function GET(
     return new NextResponse(null, { status: 404 });
   }
   const bytes = fila.datos instanceof Buffer ? fila.datos : Buffer.from(fila.datos);
+  const etag = `"img-${fila.updatedAt.getTime()}"`;
   return new NextResponse(new Uint8Array(bytes), {
     headers: {
       "Content-Type": fila.tipoMime,
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "public, max-age=3600, must-revalidate",
+      ETag: etag,
     },
   });
 }

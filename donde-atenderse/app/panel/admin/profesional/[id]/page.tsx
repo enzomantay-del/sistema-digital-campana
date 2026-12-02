@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { EditorProfesional } from "@/components/EditorProfesional";
 import { AccionesAdmin } from "@/components/AccionesAdmin";
 import { requiereAdmin } from "@/lib/auth";
-import { borradorDesdeProfesional } from "@/lib/cargarBorradorProfesional";
+import { borradorDesdeProfesionalConFoto } from "@/lib/cargarBorradorProfesional";
 import { prisma } from "@/lib/prisma";
 import { matriculaListaParaPublicar } from "@/lib/matricula";
 import { catalogoObras } from "@/lib/search";
@@ -27,6 +27,8 @@ export default async function EditarProfesionalAdmin({
     },
   });
   if (!persona) notFound();
+
+  const borradorInicial = await borradorDesdeProfesionalConFoto(persona.id, persona, { editorEnLugar: () => false });
 
   const faltaMatricula = !matriculaListaParaPublicar(persona.license);
 
@@ -126,7 +128,7 @@ export default async function EditarProfesionalAdmin({
         lugares={lugares}
         revisada={persona.reviewed}
         publicada={persona.published}
-        inicial={borradorDesdeProfesional(persona, { editorEnLugar: () => false })}
+        inicial={borradorInicial}
       />
     </div>
   );

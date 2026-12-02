@@ -6,7 +6,7 @@ import { AvisoFotosHosting } from "@/components/AvisoFotosHosting";
 import { esSecretaria, usuarioActual } from "@/lib/auth";
 import { secretariaPuedeTrabajarFichaEnLugar } from "@/lib/permisosProfesional";
 import { lugarPermiteCargaSecretaria } from "@/lib/lugarAsignacion";
-import { borradorDesdeProfesional, horarioBorradorParaLugar } from "@/lib/cargarBorradorProfesional";
+import { borradorDesdeProfesionalConFoto, horarioBorradorParaLugar } from "@/lib/cargarBorradorProfesional";
 import { prisma } from "@/lib/prisma";
 import { catalogoObras } from "@/lib/search";
 
@@ -38,7 +38,7 @@ export default async function EditarFichaEnLugar({
   if (!completo) notFound();
 
   const obras = await catalogoObras();
-  let borrador = borradorDesdeProfesional(completo, {
+  let borrador = await borradorDesdeProfesionalConFoto(professionalId, completo, {
     placeIds: [placeId],
     editorEnLugar: () => true,
   });

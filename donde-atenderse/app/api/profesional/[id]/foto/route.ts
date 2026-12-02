@@ -73,5 +73,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   await prisma.professional.update({ where: { id: professionalId }, data: { photoUrl: "" } });
   revalidatePath("/panel/profesional");
   revalidatePath(`/profesional/${professionalId}`);
-  return NextResponse.json({ ok: true });
+  revalidatePath("/panel/cargas");
+  revalidatePath(`/panel/admin/profesional/${professionalId}`);
+  return NextResponse.json({ ok: true, photoUrl: "" });
 }

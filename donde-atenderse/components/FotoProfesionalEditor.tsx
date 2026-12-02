@@ -22,6 +22,12 @@ export function FotoProfesionalEditor({
   const entrada = useRef<HTMLInputElement>(null);
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [versionVista, setVersionVista] = useState(0);
+
+  function avisarCambioFoto(url: string) {
+    setVersionVista((n) => n + 1);
+    onChange(url);
+  }
 
   async function elegirArchivo(event: React.ChangeEvent<HTMLInputElement>) {
     const archivo = event.target.files?.[0];
@@ -42,7 +48,7 @@ export function FotoProfesionalEditor({
         setMensaje(resultado.error ?? "No se pudo subir la foto.");
         return;
       }
-      onChange(resultado.photoUrl);
+      avisarCambioFoto(resultado.photoUrl);
       setMensaje("Foto guardada.");
     } catch {
       setMensaje("No se pudo subir la foto. Recargá la página e intentá de nuevo.");
@@ -62,12 +68,12 @@ export function FotoProfesionalEditor({
         method: "DELETE",
         credentials: "same-origin",
       });
-      const resultado = (await respuesta.json()) as { ok: boolean; error?: string };
+      const resultado = (await respuesta.json()) as { ok: boolean; photoUrl?: string; error?: string };
       if (!resultado.ok) {
         setMensaje(resultado.error ?? "No se pudo quitar la foto.");
         return;
       }
-      onChange("");
+      avisarCambioFoto(resultado.photoUrl ?? "");
       setMensaje("Foto quitada.");
     } catch {
       setMensaje("No se pudo quitar la foto.");
@@ -78,6 +84,10 @@ export function FotoProfesionalEditor({
   }
 
   const bordeFalta = avisoCampo && !photoUrl;
+  const srcVista =
+    photoUrl && photoUrl.includes("/api/imagen/")
+      ? `${photoUrl}${photoUrl.includes("?") ? "&" : "?"}_r=${versionVista}`
+      : photoUrl;
 
   return (
     <fieldset
@@ -91,7 +101,15 @@ export function FotoProfesionalEditor({
       <div className="flex flex-wrap items-center gap-4">
         {photoUrl ? (
           <div className="relative h-28 w-28 overflow-hidden rounded-full border border-line bg-white">
-            <Image src={photoUrl} alt="Foto del profesional" fill className="object-cover" sizes="112px" unoptimized />
+            <Image
+              key={`${professionalId}-${versionVista}-${photoUrl}`}
+              src={srcVista}
+              alt="Foto del profesional"
+              fill
+              className="object-cover"
+              sizes="112px"
+              unoptimized
+            />
           </div>
         ) : (
           <div className="flex h-28 w-28 items-center justify-center rounded-full border border-dashed border-line bg-[#f8fafc] text-xs text-muted">

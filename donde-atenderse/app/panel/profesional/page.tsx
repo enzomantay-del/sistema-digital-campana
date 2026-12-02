@@ -6,7 +6,7 @@ import { ConfirmarInsigniaBanner } from "@/components/ConfirmarInsigniaBanner";
 import { PanelProfesionalShell } from "@/components/PanelProfesionalShell";
 import { estadoInsigniaProfesional } from "@/lib/estadoInsigniaPanel";
 import { usuarioActual } from "@/lib/auth";
-import { borradorDesdeProfesional } from "@/lib/cargarBorradorProfesional";
+import { borradorDesdeProfesionalConFoto } from "@/lib/cargarBorradorProfesional";
 import { prisma } from "@/lib/prisma";
 import { catalogoObras } from "@/lib/search";
 
@@ -59,6 +59,10 @@ export default async function PaginaEditorProfesional() {
     attendances: completo.attendances.map((fila) => ({ professionalUpdatedAt: fila.professionalUpdatedAt })),
   });
 
+  const borradorInicial = await borradorDesdeProfesionalConFoto(completo.id, completo, {
+    editorEnLugar: (placeId) => propios.has(placeId),
+  });
+
   return (
     <div className="mx-auto grid max-w-6xl gap-4">
       <AvisoFotosHosting />
@@ -80,9 +84,7 @@ export default async function PaginaEditorProfesional() {
           lugares={lugares}
           revisada={completo.reviewed}
           publicada={completo.published}
-          inicial={borradorDesdeProfesional(completo, {
-            editorEnLugar: (placeId) => propios.has(placeId),
-          })}
+          inicial={borradorInicial}
         />
       </PanelProfesionalShell>
     </div>

@@ -177,7 +177,7 @@ async function guardarProfesionalInterno(
   const matriculaOpcional = modoAdmin || modoSecretaria;
   const errorValidacion = validarBorradorProfesional(borrador, {
     exigeHorario: true,
-    tieneFoto: Boolean(borrador.photoUrl?.trim() || professional.photoUrl?.trim()),
+    tieneFoto: Boolean(borrador.photoUrl?.trim()),
     matriculaOpcional,
   });
   if (errorValidacion) return { ok: false, error: errorValidacion };
@@ -424,5 +424,7 @@ export async function quitarFotoProfesional(
   await prisma.professional.update({ where: { id: professionalId }, data: { photoUrl: "" } });
   revalidatePath("/panel/profesional");
   revalidatePath(`/profesional/${professionalId}`);
+  revalidatePath("/panel/cargas");
+  revalidatePath(`/panel/admin/profesional/${professionalId}`);
   return { ok: true };
 }
