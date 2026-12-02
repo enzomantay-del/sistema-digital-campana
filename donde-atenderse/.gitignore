@@ -11,3 +11,4 @@ public/uploads/logos/*
 !public/uploads/logos/.gitkeep
 public/uploads/profesionales/*
 !public/uploads/profesionales/.gitkeep
+dev.db
