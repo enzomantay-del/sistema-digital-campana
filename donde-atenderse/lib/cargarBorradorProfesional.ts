@@ -1,6 +1,7 @@
 import type { BorradorProfesional, HorarioBorrador } from "@/lib/draft";
 import { photoUrlProfesionalSincronizada } from "@/lib/almacenamientoImagen";
 import { especialidadesDesdeCampo } from "@/lib/especialidades";
+import { prisma } from "@/lib/prisma";
 import { horarioProfesional } from "@/lib/map";
 import { horarioLugarVacio } from "@/lib/placeSchedule";
 
@@ -99,8 +100,15 @@ export async function borradorDesdeProfesionalConFoto(
   ...args: ArgsBorrador
 ): Promise<ReturnType<typeof borradorDesdeProfesional>> {
   const borrador = borradorDesdeProfesional(...args);
+  const photoUrl = await photoUrlProfesionalSincronizada(professionalId);
+  if (photoUrl !== borrador.photoUrl) {
+    await prisma.professional.update({
+      where: { id: professionalId },
+      data: { photoUrl },
+    });
+  }
   return {
     ...borrador,
-    photoUrl: await photoUrlProfesionalSincronizada(professionalId, borrador.photoUrl),
+    photoUrl,
   };
 }

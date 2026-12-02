@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { mkdir, readdir, readFile, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "./prisma";
@@ -62,23 +63,43 @@ function rutaLocal(carpeta: CarpetaImagen) {
   return path.join(process.cwd(), "public", "uploads", carpeta);
 }
 
+export function versionDesdeBytes(contenido: Buffer) {
+  const hash = createHash("sha256").update(contenido).digest();
+  return hash.readUInt32BE(0);
+}
+
 export function urlPublicaImagen(carpeta: CarpetaImagen, entidadId: string, versionMs?: number) {
   const v = versionMs ?? Date.now();
   return `/api/imagen/${carpeta}/${entidadId}?v=${v}`;
 }
 
-/** Alinea la URL guardada en la ficha con la versión real del binario en la base (evita caché vieja). */
-export async function photoUrlProfesionalSincronizada(professionalId: string, photoUrlGuardada: string) {
-  const url = photoUrlGuardada.trim();
-  if (!url) return "";
-  const esApi = url.includes(`/api/imagen/profesionales/${professionalId}`);
-  if (!esApi) return url;
-  const fila = await prisma.imagenAlmacenada.findUnique({
-    where: { carpeta_entidadId: { carpeta: "profesionales", entidadId: professionalId } },
-    select: { updatedAt: true },
-  });
-  if (!fila) return "";
-  return urlPublicaImagen("profesionales", professionalId, fila.updatedAt.getTime());
+/** Alinea la URL guardada en la ficha con el binario actual (evita caché y URLs legacy /uploads/). */
+export async function photoUrlProfesionalSincronizada(professionalId: string) {
+  const imagen = await leerImagenEntidad("profesionales", professionalId);
+  if (!imagen) return "";
+  let version = versionDesdeBytes(imagen.contenido);
+  if (almacenamientoEnBaseDatos()) {
+    const fila = await prisma.imagenAlmacenada.findUnique({
+      where: { carpeta_entidadId: { carpeta: "profesionales", entidadId: professionalId } },
+      select: { updatedAt: true },
+    });
+    if (fila) version = fila.updatedAt.getTime();
+  }
+  return urlPublicaImagen("profesionales", professionalId, version);
+}
+
+async function quitarArchivosDisco(carpeta: CarpetaImagen, entidadId: string) {
+  const dir = rutaLocal(carpeta);
+  try {
+    const archivos = await readdir(dir);
+    for (const nombre of archivos) {
+      if (nombre.startsWith(`${entidadId}.`)) {
+        await unlink(path.join(dir, nombre));
+      }
+    }
+  } catch {
+    /* sin carpeta */
+  }
 }
 
 async function quitarEnBaseDatos(carpeta: CarpetaImagen, entidadId: string) {
@@ -152,20 +173,11 @@ export async function quitarImagenesEntidad(carpeta: CarpetaImagen, entidadId: s
 
   if (almacenamientoEnBaseDatos()) {
     await quitarEnBaseDatos(carpeta, entidadId);
+    await quitarArchivosDisco(carpeta, entidadId);
     return;
   }
 
-  const dir = rutaLocal(carpeta);
-  try {
-    const archivos = await readdir(dir);
-    for (const nombre of archivos) {
-      if (nombre.startsWith(`${entidadId}.`)) {
-        await unlink(path.join(dir, nombre));
-      }
-    }
-  } catch {
-    /* sin carpeta */
-  }
+  await quitarArchivosDisco(carpeta, entidadId);
 }
 
 export async function guardarImagenEntidad(
@@ -210,5 +222,5 @@ export async function guardarImagenEntidad(
   await mkdir(dir, { recursive: true });
   const nombre = `${entidadId}.${extension}`;
   await writeFile(path.join(dir, nombre), contenido);
-  return `/uploads/${carpeta}/${nombre}?v=${Date.now()}`;
+  return urlPublicaImagen(carpeta, entidadId, versionDesdeBytes(contenido));
 }

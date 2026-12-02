@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function FotoProfesionalEditor({
   professionalId,
@@ -22,16 +21,26 @@ export function FotoProfesionalEditor({
   const entrada = useRef<HTMLInputElement>(null);
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
-  const [versionVista, setVersionVista] = useState(0);
+  const [vistaLocal, setVistaLocal] = useState<string | null>(null);
+
+  function revocarVistaLocal() {
+    setVistaLocal((actual) => {
+      if (actual) URL.revokeObjectURL(actual);
+      return null;
+    });
+  }
+
+  useEffect(() => () => revocarVistaLocal(), []);
 
   function avisarCambioFoto(url: string) {
-    setVersionVista((n) => n + 1);
     onChange(url);
   }
 
   async function elegirArchivo(event: React.ChangeEvent<HTMLInputElement>) {
     const archivo = event.target.files?.[0];
     if (!archivo) return;
+    revocarVistaLocal();
+    setVistaLocal(URL.createObjectURL(archivo));
     setCargando(true);
     setMensaje("Subiendo…");
     try {
@@ -42,15 +51,19 @@ export function FotoProfesionalEditor({
         method: "POST",
         body: datos,
         credentials: "same-origin",
+        cache: "no-store",
       });
       const resultado = (await respuesta.json()) as { ok: boolean; photoUrl?: string; error?: string };
       if (!resultado.ok || !resultado.photoUrl) {
+        revocarVistaLocal();
         setMensaje(resultado.error ?? "No se pudo subir la foto.");
         return;
       }
+      revocarVistaLocal();
       avisarCambioFoto(resultado.photoUrl);
       setMensaje("Foto guardada.");
     } catch {
+      revocarVistaLocal();
       setMensaje("No se pudo subir la foto. Recargá la página e intentá de nuevo.");
     } finally {
       setCargando(false);
@@ -60,6 +73,7 @@ export function FotoProfesionalEditor({
 
   async function quitar() {
     setCargando(true);
+    revocarVistaLocal();
     try {
       const deleteUrl = placeIdEnfoque
         ? `/api/profesional/${professionalId}/foto?placeIdEnfoque=${encodeURIComponent(placeIdEnfoque)}`
@@ -67,6 +81,7 @@ export function FotoProfesionalEditor({
       const respuesta = await fetch(deleteUrl, {
         method: "DELETE",
         credentials: "same-origin",
+        cache: "no-store",
       });
       const resultado = (await respuesta.json()) as { ok: boolean; photoUrl?: string; error?: string };
       if (!resultado.ok) {
@@ -83,11 +98,9 @@ export function FotoProfesionalEditor({
     }
   }
 
-  const bordeFalta = avisoCampo && !photoUrl;
-  const srcVista =
-    photoUrl && photoUrl.includes("/api/imagen/")
-      ? `${photoUrl}${photoUrl.includes("?") ? "&" : "?"}_r=${versionVista}`
-      : photoUrl;
+  const bordeFalta = avisoCampo && !photoUrl && !vistaLocal;
+  const hayFoto = Boolean(vistaLocal || photoUrl.trim());
+  const srcMostrar = vistaLocal ?? photoUrl;
 
   return (
     <fieldset
@@ -99,16 +112,15 @@ export function FotoProfesionalEditor({
         Aparece en la ficha pública. JPG, JPEG, JFIF, PNG, WebP o GIF, hasta 2 MB.
       </p>
       <div className="flex flex-wrap items-center gap-4">
-        {photoUrl ? (
-          <div className="relative h-28 w-28 overflow-hidden rounded-full border border-line bg-white">
-            <Image
-              key={`${professionalId}-${versionVista}-${photoUrl}`}
-              src={srcVista}
+        {hayFoto ? (
+          <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border border-line bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={vistaLocal ?? photoUrl}
+              src={srcMostrar}
               alt="Foto del profesional"
-              fill
-              className="object-cover"
-              sizes="112px"
-              unoptimized
+              className="h-full w-full object-cover"
+              decoding="async"
             />
           </div>
         ) : (
@@ -130,7 +142,7 @@ export function FotoProfesionalEditor({
               Descargar foto original
             </a>
           ) : null}
-          {photoUrl ? (
+          {hayFoto ? (
             <button type="button" className="w-fit text-sm font-semibold text-accent" disabled={cargando} onClick={() => void quitar()}>
               Quitar foto
             </button>

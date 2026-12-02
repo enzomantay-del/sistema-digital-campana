@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { esAdmin, usuarioActual } from "@/lib/auth";
 import { mostrarDatosEjemplo } from "@/lib/config";
 import type { CarpetaImagen } from "@/lib/almacenamientoImagen";
+import { leerImagenEntidad, versionDesdeBytes } from "@/lib/almacenamientoImagen";
 import { puedeEditarProfesional } from "@/lib/permisosProfesional";
 import { prisma } from "@/lib/prisma";
 
@@ -10,7 +11,7 @@ function carpetaValida(valor: string): valor is CarpetaImagen {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ carpeta: string; id: string }> },
 ) {
   const { carpeta, id } = await params;
@@ -51,18 +52,21 @@ export async function GET(
     }
   }
 
-  const fila = await prisma.imagenAlmacenada.findUnique({
-    where: { carpeta_entidadId: { carpeta, entidadId: id } },
-  });
-  if (!fila) {
+  const imagen = await leerImagenEntidad(carpeta, id);
+  if (!imagen) {
     return new NextResponse(null, { status: 404 });
   }
-  const bytes = fila.datos instanceof Buffer ? fila.datos : Buffer.from(fila.datos);
-  const etag = `"img-${fila.updatedAt.getTime()}"`;
-  return new NextResponse(new Uint8Array(bytes), {
+
+  const etag = `"img-${versionDesdeBytes(imagen.contenido)}"`;
+  const ifNoneMatch = request.headers.get("if-none-match");
+  if (ifNoneMatch === etag) {
+    return new NextResponse(null, { status: 304, headers: { ETag: etag } });
+  }
+
+  return new NextResponse(new Uint8Array(imagen.contenido), {
     headers: {
-      "Content-Type": fila.tipoMime,
-      "Cache-Control": "public, max-age=3600, must-revalidate",
+      "Content-Type": imagen.tipoMime,
+      "Cache-Control": "private, no-cache, must-revalidate",
       ETag: etag,
     },
   });
