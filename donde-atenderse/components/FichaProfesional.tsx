@@ -3,16 +3,20 @@ import { IconoCercalud, iconoArea } from "@/components/iconos/IconoCercalud";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { SedesProfesionalFicha } from "@/components/SedesProfesionalFicha";
+import { CompartirFichaProfesional } from "@/components/CompartirFichaProfesional";
 import type { VistaProfesional } from "@/lib/view";
 
 export function FichaProfesional({
   vista,
   ejemplo = false,
   enlazar = true,
+  compartir,
 }: {
   vista: VistaProfesional;
   ejemplo?: boolean;
   enlazar?: boolean;
+  /** Datos para compartir en WhatsApp (solo fichas publicadas en la web). */
+  compartir?: { id: string; urlFicha: string };
 }) {
   const cantidadSedes = vista.sedes.length;
   const fichaDensa = cantidadSedes >= 3;
@@ -88,6 +92,15 @@ export function FichaProfesional({
             etiquetaTelefono="Teléfono agenda"
           />
         </section>
+      ) : null}
+      {compartir ? (
+        <CompartirFichaProfesional
+          id={compartir.id}
+          urlFicha={compartir.urlFicha}
+          nombre={vista.nombre}
+          especialidad={vista.especialidad}
+          localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
+        />
       ) : null}
       <p className="text-xs text-muted">{vista.actualizacion}</p>
     </article>
