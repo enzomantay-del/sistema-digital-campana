@@ -17,13 +17,17 @@ export function inicialesDesdeNombre(nombre: string) {
   return `${partes[0][0] ?? ""}${partes[partes.length - 1][0] ?? ""}`.toUpperCase();
 }
 
+const NUNITO_LATIN_WOFF2 = "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKof4N-yGbss.woff2";
+const NUNITO_BOLD_TTF = "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM.ttf";
+
+async function descargarFuente(url: string) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error(`fuente ${res.status}`);
+  return res.arrayBuffer();
+}
+
 export async function fuentesNunitoOg() {
-  const [regular, bold] = await Promise.all([
-    fetch(new URL("https://fonts.gstatic.com/s/nunito/v26/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshdTQ3j6zbX9jig.woff")).then(
-      (res) => res.arrayBuffer(),
-    ),
-    fetch(new URL("https://fonts.gstatic.com/s/nunito/v26/XRXV3I6Li01BKofjMeYGYXdlVA.woff")).then((res) => res.arrayBuffer()),
-  ]);
+  const [regular, bold] = await Promise.all([descargarFuente(NUNITO_LATIN_WOFF2), descargarFuente(NUNITO_BOLD_TTF)]);
   return [
     { name: "Nunito", data: regular, weight: 400 as const, style: "normal" as const },
     { name: "Nunito", data: bold, weight: 700 as const, style: "normal" as const },

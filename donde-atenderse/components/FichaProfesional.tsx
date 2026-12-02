@@ -46,8 +46,19 @@ export function FichaProfesional({
               </span>
             </p>
             <div className="flex items-start justify-between gap-3">
-              <h1 className="min-w-0 text-4xl font-bold tracking-tight">{vista.nombre}</h1>
-              <InsigniaVerificacion activa={vista.datosVerificados} />
+              <h1 className="min-w-0 flex-1 text-4xl font-bold tracking-tight">{vista.nombre}</h1>
+              <div className="flex shrink-0 items-center gap-2">
+                {compartir ? (
+                  <CompartirFichaProfesional
+                    id={compartir.id}
+                    urlFicha={compartir.urlFicha}
+                    nombre={vista.nombre}
+                    especialidad={vista.especialidad}
+                    localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
+                  />
+                ) : null}
+                <InsigniaVerificacion activa={vista.datosVerificados} />
+              </div>
             </div>
             {vista.matricula ? (
               <p className="enlace-icono text-sm text-muted">
@@ -94,15 +105,6 @@ export function FichaProfesional({
             etiquetaTelefono="Teléfono agenda"
           />
         </section>
-      ) : null}
-      {compartir ? (
-        <CompartirFichaProfesional
-          id={compartir.id}
-          urlFicha={compartir.urlFicha}
-          nombre={vista.nombre}
-          especialidad={vista.especialidad}
-          localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
-        />
       ) : null}
       <p className="text-xs text-muted">{vista.actualizacion}</p>
     </article>

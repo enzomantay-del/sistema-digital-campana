@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { IconoCercalud } from "@/components/iconos/IconoCercalud";
+import { useId, useState } from "react";
+import { IconoCompartir } from "@/components/iconos/IconoCompartir";
 import { compartirImagenYEnlaceWhatsApp } from "@/lib/compartirWhatsAppCliente";
 
 type Props = {
@@ -10,7 +10,6 @@ type Props = {
   titulo: string;
   mensaje: string;
   urlFicha: string;
-  textoAyuda?: string;
 };
 
 export function CompartirFichaWhatsApp({
@@ -19,9 +18,9 @@ export function CompartirFichaWhatsApp({
   titulo,
   mensaje,
   urlFicha,
-  textoAyuda = "Cartel con la foto grande, marca Cercalud y enlace a la ficha. Ideal para WhatsApp (chat o estado).",
 }: Props) {
-  const [estado, setEstado] = useState<"idle" | "compartiendo" | "listo">("idle");
+  const idTooltip = useId();
+  const [estado, setEstado] = useState<"idle" | "compartiendo">("idle");
   const [aviso, setAviso] = useState<string | null>(null);
 
   async function compartir() {
@@ -36,24 +35,31 @@ export function CompartirFichaWhatsApp({
         urlFicha,
       });
       setAviso(resultado.aviso);
-      setEstado("listo");
-    } catch {
-      setAviso("No pudimos preparar la imagen. Probá de nuevo.");
+    } finally {
       setEstado("idle");
     }
   }
 
   return (
-    <section className="grid gap-2 rounded-2xl border border-line bg-paper/80 p-4">
-      <h2 className="enlace-icono text-lg font-semibold">
-        <IconoCercalud nombre="mensaje" size={20} className="shrink-0 text-menta" />
-        Compartir ficha
-      </h2>
-      <p className="text-sm text-muted">{textoAyuda}</p>
-      <button type="button" className="boton w-full sm:w-auto" disabled={estado === "compartiendo"} onClick={compartir}>
-        {estado === "compartiendo" ? "Preparando imagen…" : "Compartir en WhatsApp"}
+    <span className="relative inline-flex shrink-0 flex-col items-end gap-1">
+      <button
+        type="button"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted shadow-sm transition hover:border-menta/50 hover:text-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+        aria-labelledby={idTooltip}
+        aria-busy={estado === "compartiendo"}
+        disabled={estado === "compartiendo"}
+        onClick={compartir}
+      >
+        <IconoCompartir size={18} className={estado === "compartiendo" ? "animate-pulse" : undefined} />
+        <span id={idTooltip} className="sr-only">
+          Compartir esta ficha en WhatsApp (no es para pedir turno)
+        </span>
       </button>
-      {aviso ? <p className="text-sm text-muted">{aviso}</p> : null}
-    </section>
+      {aviso ? (
+        <span role="status" className="absolute right-0 top-full z-10 mt-1 max-w-[14rem] rounded-lg border border-line bg-white px-2 py-1 text-left text-xs text-muted shadow-sm">
+          {aviso}
+        </span>
+      ) : null}
+    </span>
   );
 }

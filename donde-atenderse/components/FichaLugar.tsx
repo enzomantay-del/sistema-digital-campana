@@ -48,8 +48,19 @@ export function FichaLugar({
               </span>
             </p>
             <div className="flex items-start justify-between gap-3">
-              <h1 className="min-w-0 text-4xl font-bold tracking-tight">{vista.nombre}</h1>
-              <InsigniaVerificacion activa={vista.datosVerificados} />
+              <h1 className="min-w-0 flex-1 text-4xl font-bold tracking-tight">{vista.nombre}</h1>
+              <div className="flex shrink-0 items-center gap-2">
+                {compartir ? (
+                  <CompartirFichaLugar
+                    id={compartir.id}
+                    urlFicha={compartir.urlFicha}
+                    nombre={vista.nombre}
+                    tipo={vista.tipo}
+                    localidad={vista.localidad}
+                  />
+                ) : null}
+                <InsigniaVerificacion activa={vista.datosVerificados} />
+              </div>
             </div>
           </div>
         </div>
@@ -174,15 +185,6 @@ export function FichaLugar({
           </h2>
           <EnlacesContactoLugar whatsapp={vista.whatsapp} telefono={vista.telefono} ejemplo={ejemplo} />
         </section>
-      ) : null}
-      {compartir ? (
-        <CompartirFichaLugar
-          id={compartir.id}
-          urlFicha={compartir.urlFicha}
-          nombre={vista.nombre}
-          tipo={vista.tipo}
-          localidad={vista.localidad}
-        />
       ) : null}
       <p className="text-xs text-muted">{vista.actualizacion}</p>
     </article>
