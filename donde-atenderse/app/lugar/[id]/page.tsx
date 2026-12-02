@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mostrarDatosEjemplo } from "@/lib/config";
+import { urlFichaLugar, urlVistaPreviaLugar } from "@/lib/compartirLugar";
+import { datosLugarPublicado } from "@/lib/fichaLugarPublica";
 import { FichaLugar } from "@/components/FichaLugar";
 import { LayoutFichaPublica } from "@/components/LayoutFichaPublica";
 import { filaHorario } from "@/lib/map";
@@ -7,6 +10,33 @@ import { equipoPublicadoEnLugar } from "@/lib/lugarEquipo";
 import { obrasModoEfectivo } from "@/lib/placeObras";
 import { prisma } from "@/lib/prisma";
 import { armarVistaLugar } from "@/lib/view";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const datos = await datosLugarPublicado(id);
+  if (!datos) {
+    return { title: "Lugar | Cercalud" };
+  }
+  const titulo = `${datos.nombre} · ${datos.localidad} | Cercalud`;
+  const descripcion = `Ficha de ${datos.nombre} (${datos.tipo}) en ${datos.localidad}. Horarios, profesionales y contacto en Cercalud.`;
+  return {
+    title: titulo,
+    description: descripcion,
+    openGraph: {
+      title: titulo,
+      description: descripcion,
+      type: "website",
+      url: urlFichaLugar(id),
+      images: [{ url: urlVistaPreviaLugar(id), width: 1200, height: 630, alt: titulo }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: titulo,
+      description: descripcion,
+      images: [urlVistaPreviaLugar(id)],
+    },
+  };
+}
 
 export default async function PaginaLugar({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,7 +76,11 @@ export default async function PaginaLugar({ params }: { params: Promise<{ id: st
   });
   return (
     <LayoutFichaPublica>
-      <FichaLugar vista={vista} ejemplo={lugar.example} />
+      <FichaLugar
+        vista={vista}
+        ejemplo={lugar.example}
+        compartir={{ id, urlFicha: urlFichaLugar(id) }}
+      />
     </LayoutFichaPublica>
   );
 }

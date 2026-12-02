@@ -7,6 +7,7 @@ import { ListaObrasCompacta } from "@/components/ListaObrasCompacta";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { enlaceMaps, etiquetaLugar } from "@/lib/format";
+import { CompartirFichaLugar } from "@/components/CompartirFichaLugar";
 import type { VistaLugar } from "@/lib/view";
 
 export function FichaLugar({
@@ -14,12 +15,14 @@ export function FichaLugar({
   ejemplo = false,
   enlazar = true,
   mostrarProfesionalesEnFicha = false,
+  compartir,
 }: {
   vista: VistaLugar;
   ejemplo?: boolean;
   enlazar?: boolean;
   /** En el panel se puede previsualizar el listado; en la ficha pública va solo el resumen. */
   mostrarProfesionalesEnFicha?: boolean;
+  compartir?: { id: string; urlFicha: string };
 }) {
   return (
     <article className="tarjeta grid gap-8">
@@ -171,6 +174,15 @@ export function FichaLugar({
           </h2>
           <EnlacesContactoLugar whatsapp={vista.whatsapp} telefono={vista.telefono} ejemplo={ejemplo} />
         </section>
+      ) : null}
+      {compartir ? (
+        <CompartirFichaLugar
+          id={compartir.id}
+          urlFicha={compartir.urlFicha}
+          nombre={vista.nombre}
+          tipo={vista.tipo}
+          localidad={vista.localidad}
+        />
       ) : null}
       <p className="text-xs text-muted">{vista.actualizacion}</p>
     </article>

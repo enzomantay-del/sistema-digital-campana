@@ -9,3 +9,8 @@ export function urlFichaProfesional(id: string) {
 export function urlImagenCompartirProfesional(id: string) {
   return `${urlSitioPublico()}/api/profesional/${id}/compartir`;
 }
+
+/** Vista previa al pegar el link (foto grande en horizontal). */
+export function urlVistaPreviaProfesional(id: string) {
+  return `${urlSitioPublico()}/api/profesional/${id}/opengraph`;
+}

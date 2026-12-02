@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mostrarDatosEjemplo } from "@/lib/config";
-import { urlImagenCompartirProfesional, urlFichaProfesional } from "@/lib/compartirProfesional";
+import { urlFichaProfesional, urlVistaPreviaProfesional } from "@/lib/compartirProfesional";
 import { datosProfesionalPublicado } from "@/lib/fichaProfesionalPublica";
 import { asistenciasEnLugaresPublicados } from "@/lib/publico";
 import { FichaProfesional } from "@/components/FichaProfesional";
@@ -29,13 +29,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       description: descripcion,
       type: "profile",
       url: urlFichaProfesional(id),
-      images: [{ url: urlImagenCompartirProfesional(id), width: 1080, height: 1920, alt: titulo }],
+      images: [{ url: urlVistaPreviaProfesional(id), width: 1200, height: 630, alt: titulo }],
     },
     twitter: {
       card: "summary_large_image",
       title: titulo,
       description: descripcion,
-      images: [urlImagenCompartirProfesional(id)],
+      images: [urlVistaPreviaProfesional(id)],
     },
   };
 }
