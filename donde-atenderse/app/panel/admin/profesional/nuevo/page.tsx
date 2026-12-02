@@ -55,6 +55,7 @@ export default async function NuevoProfesionalAdmin() {
           area: "cuerpo",
           specialty: "",
           specialties: [],
+          subespecialidades: [],
           photoUrl: "",
           whatsapp: "",
           phone: "",

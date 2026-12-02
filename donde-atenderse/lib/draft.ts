@@ -31,6 +31,8 @@ export type BorradorProfesional = {
   area: string;
   specialty: string;
   specialties: string[];
+  /** Enfoque: { madre, sub } validado contra catálogo. */
+  subespecialidades: { madre: string; sub: string }[];
   photoUrl: string;
   whatsapp: string;
   phone: string;

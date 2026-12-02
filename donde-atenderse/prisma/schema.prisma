@@ -32,6 +32,8 @@ model Professional {
   area           String             @default("cuerpo")
   specialty      String             @default("")
   specialties    String             @default("")
+  // Madre>sub|madre>sub — enfoques opcionales por especialidad.
+  subspecialties String             @default("")
   photoUrl       String             @default("")
   whatsapp       String             @default("")
   phone          String             @default("")

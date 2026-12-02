@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { esAdmin, esSecretaria, usuarioActual } from "@/lib/auth";
 import type { BorradorProfesional } from "@/lib/draft";
 import { campoDesdeEspecialidades } from "@/lib/especialidades";
+import { campoDesdeSubespecialidades, filtrarSubespecialidadesValidas } from "@/lib/subespecialidades";
 import { claveMatricula } from "@/lib/matricula";
 import { camposLegacyDesdeHorario } from "@/lib/professionalSchedule";
 import {
@@ -97,6 +98,7 @@ function normalizarBorradorProfesional(borrador: BorradorProfesional): BorradorP
     license: borrador.license ?? "",
     specialty: borrador.specialty ?? "",
     specialties: borrador.specialties ?? [],
+    subespecialidades: borrador.subespecialidades ?? [],
     photoUrl: borrador.photoUrl ?? "",
     whatsapp: borrador.whatsapp ?? "",
     phone: borrador.phone ?? "",
@@ -207,6 +209,9 @@ async function guardarProfesionalInterno(
   ].filter(Boolean);
   const specialtiesCampo = campoDesdeEspecialidades(listaEspecialidades);
   const specialtyPrincipal = listaEspecialidades[0] ?? "";
+  const subespecialidadesCampo = campoDesdeSubespecialidades(
+    filtrarSubespecialidadesValidas(listaEspecialidades, borrador.subespecialidades ?? []),
+  );
 
   if (editarDatosGlobales) {
     const price = borrador.price.trim();
@@ -220,6 +225,7 @@ async function guardarProfesionalInterno(
         area: borrador.area || "cuerpo",
         specialty: specialtyPrincipal,
         specialties: specialtiesCampo,
+        subspecialties: subespecialidadesCampo,
         whatsapp: borrador.whatsapp.trim(),
         phone: borrador.phone.trim(),
         agendaWhatsapp: borrador.agendaWhatsapp.trim(),

@@ -1,4 +1,10 @@
 import { etiquetaEspecialidades, especialidadesDesdeCampo } from "./especialidades";
+import {
+  agruparSubespecialidades,
+  filtrarSubespecialidadesValidas,
+  resumenEnfoquesTexto,
+  subespecialidadesDesdeCampo,
+} from "./subespecialidades";
 import { etiquetaArea, etiquetaTurno, fecha, textoPrecio } from "./format";
 import { lineasHorarioLegacy, textoHorarioUnido } from "./horarioTexto";
 import { datosActualizadosRecientes, fechaMasReciente } from "./verificacion";
@@ -28,10 +34,15 @@ export type VistaSedeProfesional = {
   turnos: VistaTurnoEnSede[];
 };
 
+export type VistaEnfoqueProfesional = { madre: string; subs: string[] };
+
 export type VistaProfesional = {
   nombre: string;
   especialidad: string;
   especialidades: string[];
+  enfoques: VistaEnfoqueProfesional[];
+  /** Texto breve para listados (máx. unos pocos enfoques). */
+  resumenEnfoque: string;
   /** Código interno del área (cuerpo, mental, odontología) para íconos. */
   areaCodigo: string;
   area: string;
@@ -156,6 +167,7 @@ export function armarVistaProfesional(input: {
   fullName: string;
   specialty: string;
   specialties?: string | null;
+  subspecialties?: string | null;
   area: string;
   license: string;
   photoUrl?: string;
@@ -179,17 +191,23 @@ export function armarVistaProfesional(input: {
     if (!max || linea.updatedAt > max) return linea.updatedAt;
     return max;
   }, null) ?? input.updatedAt;
-  return {
-    nombre,
-    especialidades: especialidadesDesdeCampo(input.specialties).length
+  const listaEspecialidades =
+    especialidadesDesdeCampo(input.specialties).length > 0
       ? especialidadesDesdeCampo(input.specialties)
       : input.specialty.trim()
         ? [input.specialty.trim()]
-        : [],
-    especialidad: etiquetaEspecialidades(
-      especialidadesDesdeCampo(input.specialties),
-      input.specialty,
-    ),
+        : [];
+  const paresEnfoque = filtrarSubespecialidadesValidas(
+    listaEspecialidades,
+    subespecialidadesDesdeCampo(input.subspecialties),
+  );
+  const enfoques = agruparSubespecialidades(paresEnfoque);
+  return {
+    nombre,
+    especialidades: listaEspecialidades,
+    enfoques,
+    resumenEnfoque: resumenEnfoquesTexto(paresEnfoque),
+    especialidad: etiquetaEspecialidades(listaEspecialidades, input.specialty),
     areaCodigo: input.area,
     area: etiquetaArea(input.area),
     matricula: input.license.trim(),

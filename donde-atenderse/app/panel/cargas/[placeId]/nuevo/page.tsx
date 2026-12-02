@@ -49,6 +49,7 @@ export default async function NuevaFichaEnLugar({ params }: { params: Promise<{ 
           area: "cuerpo",
           specialty: "",
           specialties: [],
+          subespecialidades: [],
           photoUrl: "",
           whatsapp: "",
           phone: "",

@@ -29,6 +29,9 @@ export function TarjetaListadoProfesional({
               {ejemplo ? " · Dato de ejemplo" : ""}
             </span>
           </p>
+          {vista.resumenEnfoque ? (
+            <p className="mt-0.5 text-sm text-muted">Enfoque: {vista.resumenEnfoque}</p>
+          ) : null}
           <ul className="mt-2 grid gap-2 text-sm">
             {vista.sedes.map((sede) => {
               const detalle = sede.turnos

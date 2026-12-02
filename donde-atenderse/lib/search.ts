@@ -5,6 +5,7 @@ import { incluye } from "./format";
 import { distanciaALocalidad } from "./geo";
 import { prisma } from "./prisma";
 import { asistenciasEnLugaresPublicados, filtroLugarPublico, filtroProfesionalPublico } from "./publico";
+import { subespecialidadesDesdeCampo } from "./subespecialidades";
 
 const profesionalConRelaciones = {
   obras: { include: { obra: true } },
@@ -39,10 +40,17 @@ function especialidadesDePersona(persona: { specialty: string; specialties: stri
   return lista;
 }
 
-function coincideEspecialidad(persona: { specialty: string; specialties: string | null }, filtro: string) {
+function coincideEspecialidad(
+  persona: { specialty: string; specialties: string | null; subspecialties?: string | null },
+  filtro: string,
+) {
   const buscada = filtro.trim();
   if (!buscada) return true;
-  return especialidadesDePersona(persona).some((item) => item === buscada || incluye(item, buscada));
+  const madres = especialidadesDePersona(persona);
+  if (madres.some((item) => item === buscada || incluye(item, buscada))) return true;
+  return subespecialidadesDesdeCampo(persona.subspecialties).some(
+    (p) => p.sub === buscada || incluye(p.sub, buscada) || incluye(p.madre, buscada),
+  );
 }
 
 export async function catalogoObras() {
@@ -93,9 +101,13 @@ export async function buscar(filtros: {
   const personas = professionals.filter((persona) => {
     const obras = persona.obras.map((item) => item.obra.name);
     const lugares = asistenciasEnLugaresPublicados(persona.attendances).map((item) => item.place);
-    const texto = [persona.fullName, persona.specialty, persona.specialties, ...lugares.map((lugar) => lugar.name)].join(
-      " ",
-    );
+    const texto = [
+      persona.fullName,
+      persona.specialty,
+      persona.specialties,
+      persona.subspecialties?.replaceAll(">", " ").replaceAll("|", " "),
+      ...lugares.map((lugar) => lugar.name),
+    ].join(" ");
     if (q && !incluye(texto, q)) return false;
     if (especialidad && !coincideEspecialidad(persona, especialidad)) return false;
     if (area && persona.area !== area) return false;

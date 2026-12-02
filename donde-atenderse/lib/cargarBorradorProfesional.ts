@@ -1,6 +1,7 @@
 import type { BorradorProfesional, HorarioBorrador } from "@/lib/draft";
 import { photoUrlProfesionalSincronizada } from "@/lib/almacenamientoImagen";
 import { especialidadesDesdeCampo } from "@/lib/especialidades";
+import { filtrarSubespecialidadesValidas, subespecialidadesDesdeCampo } from "@/lib/subespecialidades";
 import { prisma } from "@/lib/prisma";
 import { horarioProfesional } from "@/lib/map";
 import { horarioLugarVacio } from "@/lib/placeSchedule";
@@ -46,6 +47,7 @@ export function borradorDesdeProfesional(
     area: string;
     specialty: string;
     specialties: string;
+    subspecialties: string;
     photoUrl: string;
     whatsapp: string;
     phone: string;
@@ -63,6 +65,10 @@ export function borradorDesdeProfesional(
   opts: { placeIds?: string[]; editorEnLugar: (placeId: string) => boolean },
 ): BorradorProfesional & { priceUpdatedAt: string | null } {
   const especialidades = especialidadesDesdeCampo(completo.specialties);
+  const subespecialidades = filtrarSubespecialidadesValidas(
+    especialidades.length > 0 ? especialidades : completo.specialty ? [completo.specialty] : [],
+    subespecialidadesDesdeCampo(completo.subspecialties),
+  );
   const fallbackObras = completo.obras.map((item) => item.obra.name);
   const attendances = opts.placeIds
     ? completo.attendances.filter((item) => opts.placeIds!.includes(item.placeId))
@@ -74,6 +80,7 @@ export function borradorDesdeProfesional(
     area: completo.area,
     specialty: completo.specialty,
     specialties: especialidades.length > 0 ? especialidades : completo.specialty ? [completo.specialty] : [],
+    subespecialidades,
     photoUrl: completo.photoUrl,
     whatsapp: completo.whatsapp,
     phone: completo.phone,

@@ -32,6 +32,8 @@ export default async function PaginaProfesionalEjemplo() {
   const vista = armarVistaProfesional({
     fullName: persona.fullName,
     specialty: persona.specialty,
+    specialties: persona.specialties,
+    subspecialties: persona.subspecialties,
     area: persona.area,
     license: persona.license,
     photoUrl: persona.photoUrl,

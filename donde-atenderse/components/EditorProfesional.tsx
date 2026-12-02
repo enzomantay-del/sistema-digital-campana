@@ -15,7 +15,9 @@ import type { BorradorProfesional, HorarioBorrador } from "@/lib/draft";
 import { horarioLugarParaGuardar, horarioLugarVacio, notaHorarioParaGuardar } from "@/lib/placeSchedule";
 import { armarVistaProfesional } from "@/lib/view";
 import { AvisoCampo, claseCampoConError } from "@/components/AvisoCampo";
+import { EditorSubespecialidades } from "@/components/EditorSubespecialidades";
 import { erroresCamposFichaProfesional, idPrimerCampoConError } from "@/lib/erroresCamposFicha";
+import { campoDesdeSubespecialidades, filtrarSubespecialidadesValidas } from "@/lib/subespecialidades";
 import { mensajeSolapamientoEntreSedes } from "@/lib/solapamientoHorarios";
 import { validarAntesDeGuardar } from "@/lib/validarProfesional";
 import type { FilaHorario } from "@/lib/schedule";
@@ -348,6 +350,7 @@ export function EditorProfesional({
     fullName: borrador.fullName,
     specialty: borrador.specialty,
     specialties: campoDesdeEspecialidades(borrador.specialties ?? []),
+    subspecialties: campoDesdeSubespecialidades(borrador.subespecialidades ?? []),
     area: borrador.area,
     license: borrador.license,
     photoUrl: borrador.photoUrl,
@@ -456,14 +459,20 @@ export function EditorProfesional({
                       className="sr-only"
                       type="checkbox"
                       checked={activa}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        const specialties = event.target.checked
+                          ? [...lista, item]
+                          : lista.filter((esp) => esp !== item);
+                        const subespecialidades = filtrarSubespecialidadesValidas(
+                          specialties,
+                          borrador.subespecialidades ?? [],
+                        );
                         cambiar({
-                          specialties: event.target.checked
-                            ? [...lista, item]
-                            : lista.filter((esp) => esp !== item),
-                          specialty: event.target.checked ? item : lista.filter((esp) => esp !== item)[0] ?? "",
-                        })
-                      }
+                          specialties,
+                          subespecialidades,
+                          specialty: event.target.checked ? item : specialties[0] ?? "",
+                        });
+                      }}
                     />
                     {item}
                   </label>
@@ -472,6 +481,11 @@ export function EditorProfesional({
             </div>
             <AvisoCampo mensaje={avisoCampo(erroresVisibles?.specialties)} />
           </fieldset>
+          <EditorSubespecialidades
+            madres={borrador.specialties ?? []}
+            pares={borrador.subespecialidades ?? []}
+            onChange={(subespecialidades) => cambiar({ subespecialidades })}
+          />
           <fieldset className="grid gap-3 rounded-2xl border border-line bg-[#f8fafc] p-4">
             <legend className="font-semibold">Secretaría / agenda del profesional (opcional)</legend>
             <p className="text-sm text-muted">

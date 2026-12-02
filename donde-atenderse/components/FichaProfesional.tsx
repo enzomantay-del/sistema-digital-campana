@@ -4,6 +4,7 @@ import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { SedesProfesionalFicha } from "@/components/SedesProfesionalFicha";
 import { CompartirFichaProfesional } from "@/components/CompartirFichaProfesional";
+import { EnfoquesProfesionalFicha } from "@/components/EnfoquesProfesionalFicha";
 import type { VistaProfesional } from "@/lib/view";
 
 export function FichaProfesional({
@@ -54,6 +55,7 @@ export function FichaProfesional({
                 Matrícula {vista.matricula}
               </p>
             ) : null}
+            <EnfoquesProfesionalFicha enfoques={vista.enfoques} />
           </div>
         </div>
         {ejemplo ? <p className="text-base text-warn">Dato de ejemplo.</p> : null}

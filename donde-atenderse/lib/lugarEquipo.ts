@@ -1,4 +1,9 @@
 import { especialidadesDesdeCampo } from "./especialidades";
+import {
+  filtrarSubespecialidadesValidas,
+  resumenEnfoquesTexto,
+  subespecialidadesDesdeCampo,
+} from "./subespecialidades";
 import { prisma } from "./prisma";
 import { filtroProfesionalPublico } from "./publico";
 import { lineasHorarioAtencion } from "./horarioTexto";
@@ -14,6 +19,7 @@ export type ProfesionalEnLugar = {
   license: string;
   horarioLineas: string[];
   datosVerificados: boolean;
+  enfoqueResumen: string;
 };
 
 function horarioEnLugar(fila: {
@@ -41,6 +47,8 @@ export function filaAProfesionalEnLugar(
       id: string;
       fullName: string;
       specialty: string;
+      specialties: string;
+      subspecialties: string;
       area: string;
       photoUrl: string;
       whatsapp: string;
@@ -49,10 +57,16 @@ export function filaAProfesionalEnLugar(
     };
   },
 ): ProfesionalEnLugar {
+  const madres = especialidadesDePersona(fila.professional);
+  const paresEnfoque = filtrarSubespecialidadesValidas(
+    madres,
+    subespecialidadesDesdeCampo(fila.professional.subspecialties),
+  );
   return {
     id: fila.professional.id,
     fullName: fila.professional.fullName,
-    specialty: especialidadesDePersona(fila.professional).join(" · "),
+    specialty: madres.join(" · "),
+    enfoqueResumen: resumenEnfoquesTexto(paresEnfoque, 2),
     area: fila.professional.area,
     photoUrl: fila.professional.photoUrl.trim(),
     whatsapp: fila.professional.whatsapp.trim(),

@@ -61,6 +61,7 @@ export default async function PaginaBuscar({
       fullName: persona.fullName,
       specialty: persona.specialty,
       specialties: persona.specialties,
+      subspecialties: persona.subspecialties,
       area: persona.area,
       license: persona.license,
       photoUrl: persona.photoUrl,

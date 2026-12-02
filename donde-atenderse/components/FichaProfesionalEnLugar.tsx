@@ -38,6 +38,9 @@ export function FichaProfesionalEnLugar({
                 {persona.license ? ` · Mat. ${persona.license}` : ""}
               </span>
             </p>
+            {persona.enfoqueResumen ? (
+              <p className="text-xs text-muted">Enfoque: {persona.enfoqueResumen}</p>
+            ) : null}
           </div>
           <InsigniaVerificacion activa={persona.datosVerificados} compacta />
         </div>

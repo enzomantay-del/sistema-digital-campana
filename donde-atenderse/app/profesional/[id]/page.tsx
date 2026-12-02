@@ -54,6 +54,7 @@ export default async function PaginaProfesional({ params }: { params: Promise<{ 
     fullName: persona.fullName,
     specialty: persona.specialty,
     specialties: persona.specialties,
+    subspecialties: persona.subspecialties,
     area: persona.area,
     license: persona.license,
     photoUrl: persona.photoUrl,
