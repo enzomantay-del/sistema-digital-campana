@@ -56,7 +56,10 @@ export function CompartirFichaWhatsApp({
         </span>
       </button>
       {aviso ? (
-        <span role="status" className="absolute right-0 top-full z-10 mt-1 max-w-[14rem] rounded-lg border border-line bg-white px-2 py-1 text-left text-xs text-muted shadow-sm">
+        <span
+          role="status"
+          className="absolute right-0 top-full z-10 mt-1 w-max max-w-[min(16rem,calc(100vw-2rem))] rounded-lg border border-line bg-white px-2 py-1 text-left text-xs text-muted shadow-sm sm:max-w-[14rem]"
+        >
           {aviso}
         </span>
       ) : null}

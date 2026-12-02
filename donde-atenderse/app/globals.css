@@ -76,7 +76,7 @@ button {
 }
 
 .tarjeta {
-  @apply rounded-3xl border border-line bg-white p-6 shadow-[0_10px_30px_rgba(16,36,62,0.06)];
+  @apply overflow-hidden rounded-3xl border border-line bg-white p-4 shadow-[0_10px_30px_rgba(16,36,62,0.06)] sm:p-6;
 }
 
 /* Avisos en video */

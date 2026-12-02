@@ -23,31 +23,33 @@ export function FichaProfesional({
   const fichaDensa = cantidadSedes >= 3;
 
   return (
-    <article className={`tarjeta grid ${fichaDensa ? "gap-5" : "gap-8"}`}>
-      <header className="grid gap-2">
-        <div className="flex flex-wrap items-start gap-4">
+    <article className={`tarjeta grid min-w-0 ${fichaDensa ? "gap-5" : "gap-6 sm:gap-8"}`}>
+      <header className="grid min-w-0 gap-2">
+        <div className="flex items-start gap-3 sm:gap-4">
           {vista.fotoUrl ? (
-            <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border border-line bg-white shadow-sm sm:h-32 sm:w-32">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-line bg-white shadow-sm sm:h-28 sm:w-28 md:h-32 md:w-32">
               <Image
                 src={vista.fotoUrl}
                 alt={`Foto de ${vista.nombre}`}
                 fill
                 className="object-cover"
-                sizes="(max-width: 640px) 112px, 128px"
+                sizes="(max-width: 640px) 80px, (max-width: 768px) 112px, 128px"
                 unoptimized
               />
             </div>
           ) : null}
-          <div className="grid min-w-0 flex-1 gap-2">
-            <p className="enlace-icono text-sm font-semibold uppercase tracking-[0.08em] text-menta">
-              <IconoCercalud nombre={iconoArea(vista.areaCodigo)} size={16} className="shrink-0 text-menta" />
-              <span>
+          <div className="grid min-w-0 flex-1 gap-1.5 sm:gap-2">
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold leading-snug text-menta sm:text-sm sm:uppercase sm:tracking-[0.08em]">
+              <IconoCercalud nombre={iconoArea(vista.areaCodigo)} size={15} className="shrink-0 text-menta" />
+              <span className="min-w-0 break-words">
                 {vista.especialidad} · {vista.area}
               </span>
             </p>
-            <div className="flex items-start justify-between gap-3">
-              <h1 className="min-w-0 flex-1 text-4xl font-bold tracking-tight">{vista.nombre}</h1>
-              <div className="flex shrink-0 items-center gap-2">
+            <div className="flex flex-wrap items-start gap-x-2 gap-y-1.5">
+              <h1 className="min-w-0 basis-full break-words text-[1.35rem] font-bold leading-tight tracking-tight sm:basis-auto sm:flex-1 sm:text-3xl lg:text-4xl">
+                {vista.nombre}
+              </h1>
+              <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0">
                 {compartir ? (
                   <CompartirFichaProfesional
                     id={compartir.id}
@@ -57,7 +59,7 @@ export function FichaProfesional({
                     localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
                   />
                 ) : null}
-                <InsigniaVerificacion activa={vista.datosVerificados} />
+                <InsigniaVerificacion activa={vista.datosVerificados} compacta />
               </div>
             </div>
             {vista.matricula ? (

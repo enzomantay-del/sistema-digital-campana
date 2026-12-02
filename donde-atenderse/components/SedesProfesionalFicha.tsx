@@ -43,7 +43,7 @@ export function SedesProfesionalFicha({
   return (
     <div className={fichaDensa ? "grid gap-3" : "grid gap-6"}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className={`enlace-icono ${fichaDensa ? "text-xl font-semibold" : "text-2xl font-semibold"}`}>
+        <h2 className={`enlace-icono ${fichaDensa ? "text-lg font-semibold sm:text-xl" : "text-xl font-semibold sm:text-2xl"}`}>
           <IconoCercalud nombre="ubicacion" size={fichaDensa ? 20 : 24} className="shrink-0 text-menta" />
           Dónde atiende
         </h2>
@@ -59,7 +59,9 @@ export function SedesProfesionalFicha({
         {ordenadas.map((sede) => (
           <section
             key={sede.placeId}
-            className={fichaDensa ? "grid gap-2 px-3 py-3" : "grid gap-3 rounded-2xl border border-line px-4 py-4"}
+            className={
+              fichaDensa ? "grid gap-2 px-2.5 py-2.5 sm:px-3 sm:py-3" : "grid gap-3 rounded-2xl border border-line px-3 py-3 sm:px-4 sm:py-4"
+            }
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0">
               <div className="enlace-icono min-w-0">
