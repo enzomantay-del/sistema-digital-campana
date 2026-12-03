@@ -1,7 +1,7 @@
-import { mostrarDatosEjemplo } from "@/lib/config";
+import { mostrarDatosEjemplo, urlSitioPublico } from "@/lib/config";
 import { etiquetaEspecialidades, especialidadesDesdeCampo } from "@/lib/especialidades";
 import { prisma } from "@/lib/prisma";
-import { urlSitioPublico } from "@/lib/config";
+import { profesionalVerificadoEnListado } from "@/lib/verificacion";
 
 export type DatosCompartirProfesional = {
   id: string;
@@ -13,6 +13,7 @@ export type DatosCompartirProfesional = {
   fotoAbsoluta: string | null;
   /** Para ?v= en cartel OG (invalida caché de WhatsApp al editar la ficha). */
   estampaFicha: number;
+  datosVerificados: boolean;
 };
 
 export async function datosProfesionalPublicado(id: string): Promise<DatosCompartirProfesional | null> {
@@ -29,7 +30,10 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
       example: true,
       attendances: {
         where: { place: { published: true } },
-        select: { place: { select: { name: true, locality: true } } },
+        select: {
+          professionalUpdatedAt: true,
+          place: { select: { name: true, locality: true } },
+        },
       },
     },
   });
@@ -70,6 +74,10 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
     lugaresAtencion,
     fotoAbsoluta,
     estampaFicha: persona.updatedAt.getTime(),
+    datosVerificados: profesionalVerificadoEnListado({
+      updatedAt: persona.updatedAt,
+      attendances: persona.attendances,
+    }),
   };
 }
 

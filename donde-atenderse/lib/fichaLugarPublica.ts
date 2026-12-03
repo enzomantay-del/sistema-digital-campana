@@ -1,6 +1,7 @@
 import { mostrarDatosEjemplo, urlSitioPublico } from "@/lib/config";
 import { etiquetaLugar } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { lugarVerificadoEnListado } from "@/lib/verificacion";
 
 export type DatosCompartirLugar = {
   id: string;
@@ -10,6 +11,7 @@ export type DatosCompartirLugar = {
   direccion: string;
   imagenAbsoluta: string | null;
   estampaFicha: number;
+  datosVerificados: boolean;
 };
 
 export async function datosLugarPublicado(id: string): Promise<DatosCompartirLugar | null> {
@@ -25,6 +27,10 @@ export async function datosLugarPublicado(id: string): Promise<DatosCompartirLug
       updatedAt: true,
       published: true,
       example: true,
+      attendances: {
+        where: { professional: { published: true } },
+        select: { placeUpdatedAt: true },
+      },
     },
   });
   if (!lugar || !lugar.published || lugar.kind === "farmacia" || (!mostrarDatosEjemplo() && lugar.example)) {
@@ -48,6 +54,10 @@ export async function datosLugarPublicado(id: string): Promise<DatosCompartirLug
     direccion: lugar.address?.trim() ?? "",
     imagenAbsoluta,
     estampaFicha: lugar.updatedAt.getTime(),
+    datosVerificados: lugarVerificadoEnListado({
+      updatedAt: lugar.updatedAt,
+      attendances: lugar.attendances,
+    }),
   };
 }
 

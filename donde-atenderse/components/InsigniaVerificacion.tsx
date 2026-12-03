@@ -1,16 +1,4 @@
-function contornoSello(picos = 12) {
-  const cx = 28;
-  const cy = 28;
-  const exterior = 26;
-  const interior = 22;
-  const coords: string[] = [];
-  for (let i = 0; i < picos * 2; i++) {
-    const angulo = (Math.PI * 2 * i) / (picos * 2) - Math.PI / 2;
-    const radio = i % 2 === 0 ? exterior : interior;
-    coords.push(`${(cx + radio * Math.cos(angulo)).toFixed(2)},${(cy + radio * Math.sin(angulo)).toFixed(2)}`);
-  }
-  return `M ${coords.join(" L ")} Z`;
-}
+import { contornoSelloInsignia } from "@/lib/insigniaSello";
 
 export function InsigniaVerificacion({
   activa,
@@ -32,7 +20,7 @@ export function InsigniaVerificacion({
   return (
     <svg width={pixeles} height={pixeles} viewBox="0 0 56 56" className={clase} role="img" aria-hidden>
       <title>Insignia de verificación: ficha actualizada en los últimos 30 días</title>
-      <path fill="#1d9bf0" d={contornoSello()} />
+      <path fill="#1d9bf0" d={contornoSelloInsignia()} />
       <path
         fill="none"
         stroke="#fff"
