@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="es">
       <body className={`${nunito.variable} font-sans antialiased`}>
         <Encabezado ejemplo={ejemplo} />
-        <main className="mx-auto min-h-[70vh] max-w-page px-3 py-5 sm:px-4 sm:py-8">{children}</main>
+        <main className="mx-auto min-h-[70vh] w-full min-w-0 max-w-page px-3 py-5 sm:px-4 sm:py-8">{children}</main>
         <Pie ejemplo={ejemplo} />
       </body>
     </html>

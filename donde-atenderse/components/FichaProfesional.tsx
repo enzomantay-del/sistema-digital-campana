@@ -25,7 +25,7 @@ export function FichaProfesional({
   return (
     <article className={`tarjeta grid min-w-0 ${fichaDensa ? "gap-5" : "gap-6 sm:gap-8"}`}>
       <header className="grid min-w-0 gap-2">
-        <div className="flex items-start gap-3 sm:gap-4">
+        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
           {vista.fotoUrl ? (
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-line bg-white shadow-sm sm:h-28 sm:w-28 md:h-32 md:w-32">
               <Image
@@ -45,11 +45,11 @@ export function FichaProfesional({
                 {vista.especialidad} · {vista.area}
               </span>
             </p>
-            <div className="flex flex-wrap items-start gap-x-2 gap-y-1.5">
-              <h1 className="min-w-0 basis-full break-words text-[1.35rem] font-bold leading-tight tracking-tight sm:basis-auto sm:flex-1 sm:text-3xl lg:text-4xl">
+            <div className="flex min-w-0 items-start gap-2">
+              <h1 className="min-w-0 flex-1 break-words text-[1.35rem] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
                 {vista.nombre}
               </h1>
-              <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0">
+              <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
                 {compartir ? (
                   <CompartirFichaProfesional
                     id={compartir.id}
