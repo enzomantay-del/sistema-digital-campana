@@ -14,3 +14,8 @@ export function urlConVersion(url: string, version: string) {
   const sep = url.includes("?") ? "&" : "?";
   return `${url}${sep}v=${encodeURIComponent(version)}`;
 }
+
+/** Enlace de ficha en mensajes de WhatsApp (URL distinta → vista previa sin caché vieja). */
+export function urlFichaParaWhatsApp(urlFicha: string, estampaFicha?: number | null) {
+  return urlConVersion(urlFicha, versionVistaPrevia(estampaFicha));
+}

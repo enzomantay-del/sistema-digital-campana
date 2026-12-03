@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { CompartirFichaWhatsApp } from "@/components/CompartirFichaWhatsApp";
+import { urlFichaParaWhatsApp } from "@/lib/estampaCompartir";
 import { rutaImagenCompartirLugar } from "@/lib/rutasCompartir";
 import { mensajeCompartirLugarWhatsApp } from "@/lib/compartirLugarTexto";
 
@@ -16,9 +17,10 @@ type Props = {
 };
 
 export function CompartirFichaLugar({ id, urlFicha, nombre, tipo, localidad, direccion, estampaFicha }: Props) {
+  const urlWhatsApp = useMemo(() => urlFichaParaWhatsApp(urlFicha, estampaFicha), [urlFicha, estampaFicha]);
   const mensaje = useMemo(
-    () => mensajeCompartirLugarWhatsApp({ nombre, tipo, localidad, direccion, urlFicha }),
-    [urlFicha, nombre, tipo, localidad, direccion],
+    () => mensajeCompartirLugarWhatsApp({ nombre, tipo, localidad, direccion, urlFicha: urlWhatsApp }),
+    [urlWhatsApp, nombre, tipo, localidad, direccion],
   );
 
   return (
@@ -27,7 +29,7 @@ export function CompartirFichaLugar({ id, urlFicha, nombre, tipo, localidad, dir
       nombreArchivo={`cercalud-lugar-${id}.png`}
       titulo={nombre}
       mensaje={mensaje}
-      urlFicha={urlFicha}
+      urlFicha={urlWhatsApp}
     />
   );
 }

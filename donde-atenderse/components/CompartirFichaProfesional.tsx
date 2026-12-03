@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { CompartirFichaWhatsApp } from "@/components/CompartirFichaWhatsApp";
+import { urlFichaParaWhatsApp } from "@/lib/estampaCompartir";
 import { rutaImagenCompartirProfesional } from "@/lib/rutasCompartir";
 import { mensajeCompartirWhatsApp } from "@/lib/compartirProfesionalTexto";
 
@@ -24,6 +25,7 @@ export function CompartirFichaProfesional({
   lugaresAtencion = [],
   estampaFicha,
 }: Props) {
+  const urlWhatsApp = useMemo(() => urlFichaParaWhatsApp(urlFicha, estampaFicha), [urlFicha, estampaFicha]);
   const mensaje = useMemo(
     () =>
       mensajeCompartirWhatsApp({
@@ -31,9 +33,9 @@ export function CompartirFichaProfesional({
         especialidad,
         lugaresAtencion,
         localidades,
-        urlFicha,
+        urlFicha: urlWhatsApp,
       }),
-    [urlFicha, nombre, especialidad, localidades, lugaresAtencion],
+    [urlWhatsApp, nombre, especialidad, localidades, lugaresAtencion],
   );
 
   return (
@@ -42,7 +44,7 @@ export function CompartirFichaProfesional({
       nombreArchivo={`cercalud-profesional-${id}.png`}
       titulo={nombre}
       mensaje={mensaje}
-      urlFicha={urlFicha}
+      urlFicha={urlWhatsApp}
     />
   );
 }
