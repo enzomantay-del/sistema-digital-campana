@@ -58,6 +58,13 @@ export async function guardarProfesional(borrador: BorradorProfesional): Promise
     const user = await usuarioActual();
     if (!user) return { ok: false, error: "Tenés que entrar de nuevo." };
     if (esSecretaria(user)) return { ok: false, error: "Las secretarias cargan desde el panel de su lugar." };
+    if (!user.professional) {
+      return {
+        ok: false,
+        error:
+          "Tu cuenta no está vinculada a una ficha. Pedí a administración que vincule tu cuenta con la ficha que ya existe en Cercalud.",
+      };
+    }
     return await guardarProfesionalInterno(user, borrador, null, "propio");
   } catch {
     return { ok: false, error: "No se pudo guardar la ficha. Probá de nuevo en unos minutos." };
@@ -166,9 +173,16 @@ async function guardarProfesionalInterno(
   }
 
   if (!professional) {
+    if (modo === "propio") {
+      return {
+        ok: false,
+        error:
+          "Tu cuenta no está vinculada a una ficha. Pedí a administración que vincule tu cuenta con la ficha existente.",
+      };
+    }
     professional = await prisma.professional.create({
       data: {
-        userId: modo === "propio" ? user.id : null,
+        userId: null,
         fullName: borrador.fullName.trim() || user.name,
         published: false,
         reviewed: false,

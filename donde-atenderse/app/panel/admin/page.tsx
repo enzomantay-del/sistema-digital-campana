@@ -303,7 +303,7 @@ export default async function PanelAdmin({
 
       <PanelAdminSeccion
         titulo="Crear usuario"
-        descripcion="Cuentas para secretarias (cargan profesionales del lugar) o profesionales (solo su ficha)."
+        descripcion="Secretarias: asigná lugares. Profesionales: solo creá la cuenta; después vinculala a la ficha existente al editar esa ficha."
       >
         <CrearUsuarioAdmin lugares={lugares.filter((lugar) => lugarPermiteCargaSecretaria(lugar.kind))} />
       </PanelAdminSeccion>

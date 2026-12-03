@@ -40,7 +40,7 @@ export function CrearUsuarioAdmin({
         Tipo de cuenta
         <select name="role" className="campo" defaultValue="secretaria" id="rol-usuario">
           <option value="secretaria">Secretaria de lugar (carga profesionales de su/s lugar/es)</option>
-          <option value="profesional">Profesional (edita solo su ficha)</option>
+          <option value="profesional">Profesional (cuenta; vincular a ficha existente en admin)</option>
         </select>
       </label>
       <fieldset className="grid gap-2 rounded-xl border border-line bg-paper/60 p-3">

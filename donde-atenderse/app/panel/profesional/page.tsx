@@ -9,23 +9,20 @@ import { usuarioActual } from "@/lib/auth";
 import { borradorDesdeProfesionalConFoto } from "@/lib/cargarBorradorProfesional";
 import { prisma } from "@/lib/prisma";
 import { catalogoObras } from "@/lib/search";
+import { SinFichaVinculadaProfesional } from "@/components/SinFichaVinculadaProfesional";
 
 export default async function PaginaEditorProfesional() {
   const usuario = await usuarioActual();
   if (!usuario) redirect("/entrar");
   if (esAdmin(usuario)) redirect("/panel/admin");
   if (esSecretaria(usuario)) redirect("/panel/cargas");
-  if (!esProfesional(usuario) && !usuario.professional) redirect("/panel");
-  const professional =
-    usuario.professional ??
-    (await prisma.professional.create({
-      data: {
-        userId: usuario.id,
-        fullName: usuario.name,
-        published: false,
-        reviewed: false,
-      },
-    }));
+  if (!esProfesional(usuario)) redirect("/panel");
+  if (!usuario.professional) {
+    return (
+      <SinFichaVinculadaProfesional nombre={usuario.name} email={usuario.email} />
+    );
+  }
+  const professional = usuario.professional;
   const completo = await prisma.professional.findUniqueOrThrow({
     where: { id: professional.id },
     include: {
