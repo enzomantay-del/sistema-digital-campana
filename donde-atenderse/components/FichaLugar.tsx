@@ -8,6 +8,7 @@ import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { enlaceMaps, etiquetaLugar } from "@/lib/format";
 import { CompartirFichaLugar } from "@/components/CompartirFichaLugar";
+import { CompartirFichaPie } from "@/components/CompartirFichaPie";
 import { EncabezadoFichaPublica } from "@/components/EncabezadoFichaPublica";
 import type { VistaLugar } from "@/lib/view";
 
@@ -52,20 +53,7 @@ export function FichaLugar({
             </p>
           }
           titulo={vista.nombre}
-          acciones={
-            <>
-              {compartir ? (
-                <CompartirFichaLugar
-                  id={compartir.id}
-                  urlFicha={compartir.urlFicha}
-                  nombre={vista.nombre}
-                  tipo={vista.tipo}
-                  localidad={vista.localidad}
-                />
-              ) : null}
-              <InsigniaVerificacion activa={vista.datosVerificados} compacta />
-            </>
-          }
+          insignia={<InsigniaVerificacion activa={vista.datosVerificados} tamanoFicha />}
         />
         {vista.direccion ? (
           ejemplo ? (
@@ -188,6 +176,19 @@ export function FichaLugar({
           </h2>
           <EnlacesContactoLugar whatsapp={vista.whatsapp} telefono={vista.telefono} ejemplo={ejemplo} />
         </section>
+      ) : null}
+      {compartir ? (
+        <CompartirFichaPie
+          boton={
+            <CompartirFichaLugar
+              id={compartir.id}
+              urlFicha={compartir.urlFicha}
+              nombre={vista.nombre}
+              tipo={vista.tipo}
+              localidad={vista.localidad}
+            />
+          }
+        />
       ) : null}
       <p className="text-xs text-muted">{vista.actualizacion}</p>
     </article>

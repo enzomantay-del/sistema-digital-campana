@@ -26,7 +26,7 @@ export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
   const textoPanel = usuario ? (admin ? "Administración" : secretaria ? "Mis cargas" : "Mi ficha") : "Soy profesional";
   const demo = mostrarDatosEjemplo();
   return (
-    <header className="sticky top-0 z-20 overflow-hidden border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex min-w-0 max-w-page flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-4">
         <Marca />
         <nav className="ml-0 hidden items-center gap-5 text-[15px] font-medium sm:ml-4 lg:flex">
@@ -54,17 +54,13 @@ export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
         </div>
       </div>
       <nav
-        className="mx-auto grid min-w-0 max-w-page grid-cols-2 gap-x-3 gap-y-2.5 px-4 pb-3 text-xs font-medium sm:text-sm lg:hidden"
+        className="nav-movil-corrediza mx-auto flex min-w-0 max-w-page gap-4 overflow-x-auto px-4 pb-3 text-sm font-medium lg:hidden"
         aria-label="Secciones"
       >
-        {ENLACES.map((enlace, indice) => (
-          <Link
-            key={enlace.href}
-            href={enlace.href}
-            className={`enlace-icono max-w-full min-w-0 text-ink ${indice === ENLACES.length - 1 ? "col-span-2" : ""}`}
-          >
-            <IconoCercalud nombre={ICONO_NAV[enlace.href]} size={18} className="shrink-0 text-menta" />
-            <span className="min-w-0 break-words leading-snug">{enlace.label}</span>
+        {ENLACES.map((enlace) => (
+          <Link key={enlace.href} href={enlace.href} className="enlace-icono shrink-0 whitespace-nowrap text-ink">
+            <IconoCercalud nombre={ICONO_NAV[enlace.href]} size={20} className="shrink-0 text-menta" />
+            {enlace.label}
           </Link>
         ))}
       </nav>
