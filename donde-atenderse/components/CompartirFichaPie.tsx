@@ -9,7 +9,8 @@ export function CompartirFichaPie({ boton }: { boton: ReactNode }) {
         {boton}
       </div>
       <p className="text-xs leading-snug text-muted">
-        Enviá la imagen y el enlace de esta ficha. No reemplaza pedir turno por WhatsApp con el consultorio.
+        Se abre WhatsApp con el texto y el enlace; la vista previa muestra el cartel de la ficha. No reemplaza pedir
+        turno con el consultorio.
       </p>
     </section>
   );

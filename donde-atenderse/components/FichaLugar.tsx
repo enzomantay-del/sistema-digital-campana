@@ -181,7 +181,6 @@ export function FichaLugar({
         <CompartirFichaPie
           boton={
             <CompartirFichaLugar
-              id={compartir.id}
               urlFicha={compartir.urlFicha}
               estampaFicha={compartir.estampaFicha}
               nombre={vista.nombre}
