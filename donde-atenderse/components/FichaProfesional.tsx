@@ -3,6 +3,7 @@ import { IconoCercalud, iconoArea } from "@/components/iconos/IconoCercalud";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { SedesProfesionalFicha } from "@/components/SedesProfesionalFicha";
+import { CabeceraTituloFicha } from "@/components/CabeceraTituloFicha";
 import { CompartirFichaProfesional } from "@/components/CompartirFichaProfesional";
 import { EnfoquesProfesionalFicha } from "@/components/EnfoquesProfesionalFicha";
 import type { VistaProfesional } from "@/lib/view";
@@ -45,23 +46,23 @@ export function FichaProfesional({
                 {vista.especialidad} · {vista.area}
               </span>
             </p>
-            <div className="flex min-w-0 items-start gap-2">
-              <h1 className="min-w-0 flex-1 break-words text-[1.35rem] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
-                {vista.nombre}
-              </h1>
-              <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
-                {compartir ? (
-                  <CompartirFichaProfesional
-                    id={compartir.id}
-                    urlFicha={compartir.urlFicha}
-                    nombre={vista.nombre}
-                    especialidad={vista.especialidad}
-                    localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
-                  />
-                ) : null}
-                <InsigniaVerificacion activa={vista.datosVerificados} compacta />
-              </div>
-            </div>
+            <CabeceraTituloFicha
+              titulo={vista.nombre}
+              acciones={
+                <>
+                  {compartir ? (
+                    <CompartirFichaProfesional
+                      id={compartir.id}
+                      urlFicha={compartir.urlFicha}
+                      nombre={vista.nombre}
+                      especialidad={vista.especialidad}
+                      localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
+                    />
+                  ) : null}
+                  <InsigniaVerificacion activa={vista.datosVerificados} compacta />
+                </>
+              }
+            />
             {vista.matricula ? (
               <p className="enlace-icono text-sm text-muted">
                 <IconoCercalud nombre="sello" size={15} className="shrink-0 text-menta" />

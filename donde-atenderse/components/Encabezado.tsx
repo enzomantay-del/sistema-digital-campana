@@ -27,9 +27,9 @@ export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
   const demo = mostrarDatosEjemplo();
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-      <div className="mx-auto flex min-w-0 max-w-page items-center gap-3 px-4 py-3 sm:gap-4">
+      <div className="mx-auto flex min-w-0 max-w-page flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-4">
         <Marca />
-        <nav className="ml-4 hidden items-center gap-5 text-[15px] font-medium lg:flex">
+        <nav className="ml-0 hidden items-center gap-5 text-[15px] font-medium sm:ml-4 lg:flex">
           {ENLACES.map((enlace) => (
             <Link key={enlace.href} href={enlace.href} className="enlace-icono text-ink hover:text-link">
               <IconoCercalud nombre={ICONO_NAV[enlace.href]} size={22} className="shrink-0 text-menta" />
@@ -37,7 +37,7 @@ export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="flex w-full min-w-0 items-center justify-end gap-3 sm:ml-auto sm:w-auto">
           {demo && ejemplo ? (
             <Link
               href={RUTA_PROFESIONAL_EJEMPLO}
@@ -54,7 +54,7 @@ export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
         </div>
       </div>
       <nav
-        className="mx-auto flex min-w-0 max-w-page flex-wrap gap-x-3 gap-y-2 px-4 pb-3 text-xs font-medium sm:gap-x-4 sm:text-sm lg:hidden"
+        className="mx-auto grid min-w-0 max-w-page grid-cols-2 gap-x-3 gap-y-2.5 px-4 pb-3 text-xs font-medium min-[480px]:flex min-[480px]:flex-wrap sm:text-sm lg:hidden"
         aria-label="Secciones"
       >
         {ENLACES.map((enlace) => (

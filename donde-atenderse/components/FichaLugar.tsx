@@ -7,6 +7,7 @@ import { ListaObrasCompacta } from "@/components/ListaObrasCompacta";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { enlaceMaps, etiquetaLugar } from "@/lib/format";
+import { CabeceraTituloFicha } from "@/components/CabeceraTituloFicha";
 import { CompartirFichaLugar } from "@/components/CompartirFichaLugar";
 import type { VistaLugar } from "@/lib/view";
 
@@ -47,23 +48,23 @@ export function FichaLugar({
                 {etiquetaLugar(vista.kind)} · {vista.localidad}
               </span>
             </p>
-            <div className="flex min-w-0 items-start gap-2">
-              <h1 className="min-w-0 flex-1 break-words text-[1.35rem] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
-                {vista.nombre}
-              </h1>
-              <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
-                {compartir ? (
-                  <CompartirFichaLugar
-                    id={compartir.id}
-                    urlFicha={compartir.urlFicha}
-                    nombre={vista.nombre}
-                    tipo={vista.tipo}
-                    localidad={vista.localidad}
-                  />
-                ) : null}
-                <InsigniaVerificacion activa={vista.datosVerificados} compacta />
-              </div>
-            </div>
+            <CabeceraTituloFicha
+              titulo={vista.nombre}
+              acciones={
+                <>
+                  {compartir ? (
+                    <CompartirFichaLugar
+                      id={compartir.id}
+                      urlFicha={compartir.urlFicha}
+                      nombre={vista.nombre}
+                      tipo={vista.tipo}
+                      localidad={vista.localidad}
+                    />
+                  ) : null}
+                  <InsigniaVerificacion activa={vista.datosVerificados} compacta />
+                </>
+              }
+            />
           </div>
         </div>
         {vista.direccion ? (

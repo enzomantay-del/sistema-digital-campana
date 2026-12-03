@@ -41,7 +41,7 @@ export function CompartirFichaWhatsApp({
   }
 
   return (
-    <span className="relative inline-flex shrink-0 flex-col items-end gap-1">
+    <span className="relative inline-flex shrink-0 flex-col items-start gap-1 sm:items-end">
       <button
         type="button"
         className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted shadow-sm transition hover:border-menta/50 hover:text-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
