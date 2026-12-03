@@ -1,0 +1,32 @@
+localidad;farmacia;inicio;fin;fuente
+Jardín América;SAN MATTEO;01/12/2026 08:00;02/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ARGUS II;02/12/2026 08:00;03/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ALMEYER;03/12/2026 08:00;04/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;CENTRO;04/12/2026 08:00;05/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;LIBERTAD;05/12/2026 08:00;06/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SAN BENITO;06/12/2026 08:00;07/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;JARDIN;07/12/2026 08:00;08/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SOLEMAR;08/12/2026 08:00;09/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SAN MATTEO;09/12/2026 08:00;10/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ARGUS II;10/12/2026 08:00;11/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ALMEYER;11/12/2026 08:00;12/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SAN BENITO;12/12/2026 08:00;13/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;CENTRO;13/12/2026 08:00;14/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;LIBERTAD;14/12/2026 08:00;15/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;JARDIN;15/12/2026 08:00;16/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SOLEMAR;16/12/2026 08:00;17/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SAN MATTEO;17/12/2026 08:00;18/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ARGUS II;18/12/2026 08:00;19/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ALMEYER;19/12/2026 08:00;20/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;LIBERTAD;20/12/2026 08:00;21/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;CENTRO;21/12/2026 08:00;22/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SAN BENITO;22/12/2026 08:00;23/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;JARDIN;23/12/2026 08:00;24/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SOLEMAR;24/12/2026 08:00;25/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SAN MATTEO;25/12/2026 08:00;26/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ARGUS II;26/12/2026 08:00;27/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;ALMEYER;27/12/2026 08:00;28/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;SAN BENITO;28/12/2026 08:00;29/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;CENTRO;29/12/2026 08:00;30/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;LIBERTAD;30/12/2026 08:00;31/12/2026 08:00;Turnero Jardín América diciembre 2026
+Jardín América;JARDIN;31/12/2026 08:00;01/01/2027 08:00;Turnero Jardín América diciembre 2026
