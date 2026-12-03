@@ -149,9 +149,9 @@ function BloqueFotoHero({
   );
 }
 
-/** 1200×1200: foto alta (ideal para adjuntar en WhatsApp). */
+/** 1200×1200: cartel para adjuntar en WhatsApp (foto moderada, texto grande). */
 export function CartelCuadradoCompartir({ datos }: { datos: DatosCartelCompartir }) {
-  const altoFoto = 820;
+  const altoFoto = 580;
   return (
     <div
       style={{
@@ -171,21 +171,35 @@ export function CartelCuadradoCompartir({ datos }: { datos: DatosCartelCompartir
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "28px 40px 36px",
+          padding: "32px 44px 40px",
           background: "white",
           borderTop: "4px solid #45c0a8",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <p style={{ fontSize: 42, fontWeight: 700, margin: 0, lineHeight: 1.1 }}>{datos.titulo}</p>
-          <p style={{ fontSize: 30, fontWeight: 700, margin: 0, color: "#45c0a8" }}>{datos.subtitulo}</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <p style={{ fontSize: 52, fontWeight: 700, margin: 0, lineHeight: 1.08 }}>{datos.titulo}</p>
+          <p style={{ fontSize: 38, fontWeight: 700, margin: 0, color: "#45c0a8", lineHeight: 1.12 }}>
+            {datos.subtitulo}
+          </p>
           {datos.detalle ? (
-            <p style={{ fontSize: 24, margin: 0, color: "#5a6d86", lineHeight: 1.25 }}>{datos.detalle}</p>
+            <p
+              style={{
+                fontSize: 32,
+                fontWeight: 700,
+                margin: 0,
+                color: "#12275c",
+                lineHeight: 1.28,
+              }}
+            >
+              {datos.detalle}
+            </p>
           ) : null}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 20 }}>
           <MarcaCercalud compacta />
-          <p style={{ fontSize: 22, margin: 0, color: "#1478c0", wordBreak: "break-all" }}>{datos.urlFicha}</p>
+          <p style={{ fontSize: 20, margin: 0, color: "#1478c0", wordBreak: "break-all", lineHeight: 1.2 }}>
+            {datos.urlFicha}
+          </p>
         </div>
       </div>
     </div>
@@ -194,7 +208,7 @@ export function CartelCuadradoCompartir({ datos }: { datos: DatosCartelCompartir
 
 /** 1200×630: foto a ancho completo (vista previa de enlace en WhatsApp). */
 export function CartelEnlaceCompartir({ datos }: { datos: DatosCartelCompartir }) {
-  const anchoFoto = 520;
+  const anchoFoto = 400;
   return (
     <div
       style={{
@@ -219,14 +233,20 @@ export function CartelEnlaceCompartir({ datos }: { datos: DatosCartelCompartir }
         }}
       >
         <MarcaCercalud />
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <p style={{ fontSize: 38, fontWeight: 700, margin: 0, lineHeight: 1.12 }}>{datos.titulo}</p>
-          <p style={{ fontSize: 26, fontWeight: 700, margin: 0, color: "#45c0a8" }}>{datos.subtitulo}</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <p style={{ fontSize: 48, fontWeight: 700, margin: 0, lineHeight: 1.1 }}>{datos.titulo}</p>
+          <p style={{ fontSize: 36, fontWeight: 700, margin: 0, color: "#45c0a8", lineHeight: 1.12 }}>
+            {datos.subtitulo}
+          </p>
           {datos.detalle ? (
-            <p style={{ fontSize: 22, margin: 0, color: "#5a6d86", lineHeight: 1.3 }}>{datos.detalle}</p>
+            <p style={{ fontSize: 30, fontWeight: 700, margin: 0, color: "#12275c", lineHeight: 1.28 }}>
+              {datos.detalle}
+            </p>
           ) : null}
         </div>
-        <p style={{ fontSize: 18, margin: 0, color: "#1478c0", wordBreak: "break-all" }}>{datos.urlFicha}</p>
+        <p style={{ fontSize: 20, margin: 0, color: "#1478c0", wordBreak: "break-all", lineHeight: 1.2 }}>
+          {datos.urlFicha}
+        </p>
       </div>
     </div>
   );

@@ -186,6 +186,7 @@ export function FichaLugar({
               nombre={vista.nombre}
               tipo={vista.tipo}
               localidad={vista.localidad}
+              direccion={vista.direccion}
             />
           }
         />

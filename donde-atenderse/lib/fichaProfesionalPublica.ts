@@ -8,6 +8,8 @@ export type DatosCompartirProfesional = {
   nombre: string;
   especialidad: string;
   localidades: string[];
+  /** Nombres de lugares donde atiende (para cartel de WhatsApp). */
+  lugaresAtencion: string[];
   fotoAbsoluta: string | null;
 };
 
@@ -24,7 +26,7 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
       example: true,
       attendances: {
         where: { place: { published: true } },
-        select: { place: { select: { locality: true } } },
+        select: { place: { select: { name: true, locality: true } } },
       },
     },
   });
@@ -38,6 +40,15 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
     persona.specialty,
   );
   const localidades = [...new Set(persona.attendances.map((a) => a.place.locality).filter(Boolean))];
+  const lugaresAtencion: string[] = [];
+  const lugaresVistos = new Set<string>();
+  for (const fila of persona.attendances) {
+    const nombre = fila.place.name?.trim();
+    if (!nombre || lugaresVistos.has(nombre)) continue;
+    lugaresVistos.add(nombre);
+    const loc = fila.place.locality?.trim();
+    lugaresAtencion.push(loc && loc !== nombre ? `${nombre} · ${loc}` : nombre);
+  }
 
   const base = urlSitioPublico();
   let fotoAbsoluta: string | null = null;
@@ -53,6 +64,17 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
     nombre: persona.fullName.trim(),
     especialidad,
     localidades,
+    lugaresAtencion,
     fotoAbsoluta,
   };
+}
+
+export function detalleCartelProfesional(datos: Pick<DatosCompartirProfesional, "lugaresAtencion" | "localidades">) {
+  if (datos.lugaresAtencion.length > 0) {
+    return `Atiende en ${datos.lugaresAtencion.slice(0, 5).join(" · ")}`;
+  }
+  if (datos.localidades.length > 0) {
+    return `Atiende en ${datos.localidades.slice(0, 4).join(" · ")}`;
+  }
+  return "Consultá dónde atiende en Cercalud";
 }

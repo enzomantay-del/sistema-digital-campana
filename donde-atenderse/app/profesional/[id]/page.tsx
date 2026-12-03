@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mostrarDatosEjemplo } from "@/lib/config";
 import { urlFichaProfesional, urlVistaPreviaProfesional } from "@/lib/compartirProfesional";
-import { datosProfesionalPublicado } from "@/lib/fichaProfesionalPublica";
+import { datosProfesionalPublicado, detalleCartelProfesional } from "@/lib/fichaProfesionalPublica";
 import { asistenciasEnLugaresPublicados } from "@/lib/publico";
 import { FichaProfesional } from "@/components/FichaProfesional";
 import { LayoutFichaPublica } from "@/components/LayoutFichaPublica";
@@ -20,10 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: "Profesional | Cercalud" };
   }
   const titulo = `${datos.nombre} · ${datos.especialidad} | Cercalud`;
-  const descripcion =
-    datos.localidades.length > 0
-      ? `Ficha de ${datos.nombre}, ${datos.especialidad}. Atiende en ${datos.localidades.join(", ")}. Horarios y contacto en Cercalud.`
-      : `Ficha de ${datos.nombre}, ${datos.especialidad}. Horarios y contacto en Cercalud.`;
+  const descripcion = `Ficha de ${datos.nombre}, ${datos.especialidad}. ${detalleCartelProfesional(datos)}.`;
   return {
     title: titulo,
     description: descripcion,
