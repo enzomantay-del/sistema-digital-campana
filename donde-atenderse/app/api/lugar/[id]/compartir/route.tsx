@@ -26,6 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     mostrarFoto: foto.mostrarFoto,
     iniciales: inicialesDesdeNombre(datos.nombre),
     modoImagen: "contain",
+    datosVerificados: datos.datosVerificados,
   };
 
   return imagenOgDesdeCartel(<CartelCuadradoCompartir datos={cartel} />, ANCHO, ALTO);

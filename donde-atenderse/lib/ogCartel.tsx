@@ -1,8 +1,11 @@
+import { contornoSelloInsignia } from "@/lib/insigniaSello";
+
 export type DatosCartelCompartir = {
   titulo: string;
   subtitulo: string;
   detalle: string;
   urlFicha: string;
+  datosVerificados?: boolean;
   /** URL absoluta o data URL (recomendado en OG para no depender de HTTP interno). */
   fotoAbsoluta: string | null;
   mostrarFoto: boolean;
@@ -77,6 +80,32 @@ export async function remotaEsImagen(url: string | null) {
   } catch {
     return false;
   }
+}
+
+function InsigniaVerificacionOg({ pixeles }: { pixeles: number }) {
+  return (
+    <svg width={pixeles} height={pixeles} viewBox="0 0 56 56">
+      <path fill="#1d9bf0" d={contornoSelloInsignia()} />
+      <path
+        fill="none"
+        stroke="#fff"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M17.5 28 25 35.5 40.5 19.5"
+      />
+    </svg>
+  );
+}
+
+function TituloConInsignia({ titulo, verificado, fontSize }: { titulo: string; verificado: boolean; fontSize: number }) {
+  const insignia = Math.round(fontSize * 0.92);
+  return (
+    <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", gap: 14, width: "100%" }}>
+      <p style={{ fontSize, fontWeight: 700, margin: 0, lineHeight: 1.08, flex: 1 }}>{titulo}</p>
+      {verificado ? <div style={{ display: "flex", flexShrink: 0, marginTop: 4 }}><InsigniaVerificacionOg pixeles={insignia} /></div> : null}
+    </div>
+  );
 }
 
 function MarcaCercalud({ compacta = false }: { compacta?: boolean }) {
@@ -177,7 +206,7 @@ export function CartelCuadradoCompartir({ datos }: { datos: DatosCartelCompartir
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <p style={{ fontSize: 52, fontWeight: 700, margin: 0, lineHeight: 1.08 }}>{datos.titulo}</p>
+          <TituloConInsignia titulo={datos.titulo} verificado={Boolean(datos.datosVerificados)} fontSize={52} />
           <p style={{ fontSize: 38, fontWeight: 700, margin: 0, color: "#45c0a8", lineHeight: 1.12 }}>
             {datos.subtitulo}
           </p>
@@ -234,7 +263,7 @@ export function CartelEnlaceCompartir({ datos }: { datos: DatosCartelCompartir }
       >
         <MarcaCercalud />
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <p style={{ fontSize: 48, fontWeight: 700, margin: 0, lineHeight: 1.1 }}>{datos.titulo}</p>
+          <TituloConInsignia titulo={datos.titulo} verificado={Boolean(datos.datosVerificados)} fontSize={48} />
           <p style={{ fontSize: 36, fontWeight: 700, margin: 0, color: "#45c0a8", lineHeight: 1.12 }}>
             {datos.subtitulo}
           </p>
