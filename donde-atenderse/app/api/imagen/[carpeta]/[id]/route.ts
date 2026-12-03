@@ -19,6 +19,8 @@ export async function GET(
     return new NextResponse(null, { status: 404 });
   }
 
+  let visibleEnWeb = false;
+
   if (carpeta === "profesionales") {
     const persona = await prisma.professional.findUnique({
       where: { id },
@@ -27,7 +29,7 @@ export async function GET(
     if (!persona) {
       return new NextResponse(null, { status: 404 });
     }
-    const visibleEnWeb = persona.published && (!persona.example || mostrarDatosEjemplo());
+    visibleEnWeb = persona.published && (!persona.example || mostrarDatosEjemplo());
     if (!visibleEnWeb) {
       const user = await usuarioActual();
       if (!user || !(await puedeEditarProfesional(user, id))) {
@@ -41,7 +43,11 @@ export async function GET(
       where: { id },
       select: { published: true },
     });
-    if (!lugar?.published) {
+    if (!lugar) {
+      return new NextResponse(null, { status: 404 });
+    }
+    visibleEnWeb = lugar.published;
+    if (!visibleEnWeb) {
       const user = await usuarioActual();
       const puede =
         user &&
@@ -60,13 +66,21 @@ export async function GET(
   const etag = `"img-${versionDesdeBytes(imagen.contenido)}"`;
   const ifNoneMatch = request.headers.get("if-none-match");
   if (ifNoneMatch === etag) {
-    return new NextResponse(null, { status: 304, headers: { ETag: etag } });
+    const cache =
+      visibleEnWeb
+        ? "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400"
+        : "private, no-cache";
+    return new NextResponse(null, { status: 304, headers: { ETag: etag, "Cache-Control": cache } });
   }
+
+  const cacheControl = visibleEnWeb
+    ? "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400"
+    : "private, no-cache, must-revalidate";
 
   return new NextResponse(new Uint8Array(imagen.contenido), {
     headers: {
       "Content-Type": imagen.tipoMime,
-      "Cache-Control": "private, no-cache, must-revalidate",
+      "Cache-Control": cacheControl,
       ETag: etag,
     },
   });

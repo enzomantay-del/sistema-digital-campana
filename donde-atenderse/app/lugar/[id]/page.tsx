@@ -11,6 +11,8 @@ import { obrasModoEfectivo } from "@/lib/placeObras";
 import { prisma } from "@/lib/prisma";
 import { armarVistaLugar } from "@/lib/view";
 
+export const revalidate = 120;
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const datos = await datosLugarPublicado(id);

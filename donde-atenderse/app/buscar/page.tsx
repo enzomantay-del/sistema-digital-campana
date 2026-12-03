@@ -11,6 +11,8 @@ import { asistenciasEnLugaresPublicados } from "@/lib/publico";
 import { buscar, catalogoEspecialidades, catalogoObras } from "@/lib/search";
 import { armarVistaProfesional } from "@/lib/view";
 
+export const revalidate = 60;
+
 function encabezadoBuscar(estudios: boolean, centrosSalud: boolean) {
   if (estudios) {
     return {

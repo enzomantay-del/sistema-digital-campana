@@ -10,6 +10,9 @@ import { filaHorario } from "@/lib/map";
 import { prisma } from "@/lib/prisma";
 import { armarVistaProfesional } from "@/lib/view";
 
+/** Ficha estable: regenera como mucho cada 2 min (mejor TTFB en Netlify). */
+export const revalidate = 120;
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const datos = await datosProfesionalPublicado(id);
