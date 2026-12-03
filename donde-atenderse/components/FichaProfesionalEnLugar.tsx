@@ -23,11 +23,11 @@ export function FichaProfesionalEnLugar({
     <article className={enLista ? "fila-profesional-lista" : "fila-profesional flex gap-3"}>
       <AvatarProfesionalListado nombre={persona.fullName} photoUrl={persona.photoUrl} tamano="lista" />
       <div className="min-w-0 flex-1">
-        <div className="flex items-start gap-2">
+        <div className="flex min-w-0 items-start gap-2">
           <div className="min-w-0 flex-1">
             <Link
               href={`/profesional/${persona.id}`}
-              className="text-base font-bold leading-tight text-link hover:underline"
+              className="break-words text-base font-bold leading-tight text-link hover:underline"
             >
               {persona.fullName}
             </Link>
