@@ -9,6 +9,7 @@ export type DatosCompartirLugar = {
   localidad: string;
   direccion: string;
   imagenAbsoluta: string | null;
+  estampaFicha: number;
 };
 
 export async function datosLugarPublicado(id: string): Promise<DatosCompartirLugar | null> {
@@ -21,6 +22,7 @@ export async function datosLugarPublicado(id: string): Promise<DatosCompartirLug
       locality: true,
       address: true,
       logoUrl: true,
+      updatedAt: true,
       published: true,
       example: true,
     },
@@ -45,6 +47,7 @@ export async function datosLugarPublicado(id: string): Promise<DatosCompartirLug
     localidad: lugar.locality.trim(),
     direccion: lugar.address?.trim() ?? "",
     imagenAbsoluta,
+    estampaFicha: lugar.updatedAt.getTime(),
   };
 }
 

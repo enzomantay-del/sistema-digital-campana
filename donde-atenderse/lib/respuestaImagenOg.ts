@@ -10,7 +10,7 @@ export async function imagenOgDesdeCartel(elemento: ReactElement, width: number,
       height,
       fonts,
       headers: {
-        "Cache-Control": "public, max-age=3600, s-maxage=86400",
+        "Cache-Control": "public, max-age=300, s-maxage=1800, stale-while-revalidate=60",
         "Content-Type": "image/png",
       },
     });

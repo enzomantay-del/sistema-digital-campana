@@ -19,7 +19,7 @@ export function FichaProfesional({
   ejemplo?: boolean;
   enlazar?: boolean;
   /** Datos para compartir en WhatsApp (solo fichas publicadas en la web). */
-  compartir?: { id: string; urlFicha: string };
+  compartir?: { id: string; urlFicha: string; estampaFicha: number };
 }) {
   const cantidadSedes = vista.sedes.length;
   const fichaDensa = cantidadSedes >= 3;
@@ -103,6 +103,7 @@ export function FichaProfesional({
             <CompartirFichaProfesional
               id={compartir.id}
               urlFicha={compartir.urlFicha}
+              estampaFicha={compartir.estampaFicha}
               nombre={vista.nombre}
               especialidad={vista.especialidad}
               localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { CompartirFichaWhatsApp } from "@/components/CompartirFichaWhatsApp";
+import { rutaImagenCompartirProfesional } from "@/lib/rutasCompartir";
 import { mensajeCompartirWhatsApp } from "@/lib/compartirProfesionalTexto";
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
   especialidad: string;
   localidades: string[];
   lugaresAtencion?: string[];
+  estampaFicha: number;
 };
 
 export function CompartirFichaProfesional({
@@ -20,6 +22,7 @@ export function CompartirFichaProfesional({
   especialidad,
   localidades,
   lugaresAtencion = [],
+  estampaFicha,
 }: Props) {
   const mensaje = useMemo(
     () =>
@@ -35,7 +38,7 @@ export function CompartirFichaProfesional({
 
   return (
     <CompartirFichaWhatsApp
-      urlImagen={`/api/profesional/${id}/compartir`}
+      urlImagen={rutaImagenCompartirProfesional(id, estampaFicha)}
       nombreArchivo={`cercalud-profesional-${id}.png`}
       titulo={nombre}
       mensaje={mensaje}
