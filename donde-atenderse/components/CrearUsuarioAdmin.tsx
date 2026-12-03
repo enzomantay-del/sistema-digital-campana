@@ -26,7 +26,7 @@ export function CrearUsuarioAdmin({
         <input name="password" type="text" className="campo" autoComplete="new-password" required minLength={8} />
       </label>
       <label className="grid gap-1 text-sm">
-        WhatsApp (secretaría: recordatorios de insignia; profesional: opcional)
+        WhatsApp (secretaría: obligatorio; profesional: para enviar usuario y contraseña por WhatsApp)
         <input
           name="whatsapp"
           type="tel"
