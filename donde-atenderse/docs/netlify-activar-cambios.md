@@ -1,45 +1,62 @@
 # Activar en producción los cambios ya mergeados en `main`
 
-Si el sitio en Netlify sigue mostrando el diseño viejo en el celular, casi siempre es **deploy**, no CSS.
+Si el sitio en Netlify sigue mostrando el diseño viejo, casi siempre es **configuración de deploy** o **créditos**, no CSS.
 
-## 1. Rama de producción
+## Lo que suele fallar (comprobar en la pantalla Deploys)
+
+En la caja superior del sitio **cercalud** podés leer:
+
+- **Published … `@faa9f65`** u otro commit viejo → producción no se actualizó.
+- **Deploys from `cursor/...` are published automatically** → la rama de producción está **mal** (tiene que ser `main`).
+- En la lista, **Production: Skipped** / *Skipped due to account credit usage exceeded* → **no se publicó** a `cercalud.netlify.app` (solo puede existir Deploy Preview #1).
+
+Los **Deploy Preview** se ven bien cuando abrís el enlace del deploy; **cercalud.netlify.app** solo cambia cuando hay un **Production** publicado.
+
+---
+
+## Paso 1 — Rama de producción (obligatorio)
 
 **Site configuration → Build & deploy → Continuous deployment → Production branch**
 
-Debe ser **`main`**, no una rama de trabajo (`cursor/...`).
+1. Cambiar de `cursor/donde-atenderse-77b7` (o cualquier `cursor/...`) a **`main`**.
+2. Guardar.
 
-## 2. Base directory
+Sin esto, los merges a `main` **nunca** van a producción automáticamente.
+
+## Paso 2 — Base directory
 
 Raíz del repo con `netlify.toml` que define `base = "donde-atenderse"`, **o** en la UI: **Base directory = `donde-atenderse`**.
 
-## 3. Disparar build (plan con créditos activos)
+## Paso 3 — Créditos (plan Pro)
 
-**Deploys → Trigger deploy → Deploy project**  
-(o **Clear cache and deploy site** si ya hay un build reciente).
+**Usage & billing** → confirmar que hay créditos disponibles este ciclo.
 
-El último commit útil en `main` debe incluir los cambios de UI (menú corredizo, compartir al pie, PR #3).
+Si **Production** sigue en **Skipped** por créditos, no hay forma de actualizar la URL principal hasta que Netlify pueda correr ese build.
 
-## 3b. Si el deploy nuevo se ve en Netlify pero NO en `cercalud.netlify.app`
+## Paso 4 — Un deploy de producción en verde
 
-Eso significa que abriste la **URL de un deploy concreto**, no la **producción** del sitio.
+**Deploys → Trigger deploy → Clear cache and deploy site**
 
-1. **Deploys** → buscá el deploy verde del commit más reciente de `main`.
-2. Tocá el deploy → **Open production deploy** o confirmá que dice **Published to production**.
-3. Si el deploy es verde pero la URL principal sigue vieja: menú **⋮** en ese deploy → **Publish deploy** (pasar ese build a producción).
-4. **Deploys → Trigger deploy → Clear cache and deploy site** (por las dudas).
-5. Probá `https://cercalud.netlify.app` en incógnito otra vez.
+En la lista debe aparecer algo como:
 
-No sirve comparar con `https://algo-random--cercalud.netlify.app` del listado: esa URL siempre muestra solo ese build; la marca del sitio es `https://cercalud.netlify.app`.
+- **Production: main @…** → **Published** (o al menos deploy exitoso, no **Skipped**).
 
-## 4. Comprobar que ya está publicado
+Si solo ves **Deploy Preview #1** en verde y **Production: Skipped**, la web pública no cambió.
 
-Abrí una ficha en `https://cercalud.netlify.app` y mirá el HTML (o “ver código fuente”):
+## Paso 5 — Publicar si hace falta
 
-- **Viejo:** menú móvil con `overflow-x-auto`, columna con `min-w-[280px]` visible en móvil.
-- **Nuevo:** menú con `grid-cols-2`, publicidad lateral con `hidden lg:block`.
+En un deploy verde de **main**:
 
-En el celular: recarga forzada o pestaña de incógnito.
+- Menú **⋮** → **Publish deploy** (si la URL principal no se actualizó sola).
 
-## 5. Créditos
+## Paso 6 — Probar
 
-Sin créditos Netlify **no publica** builds nuevos; tras pasar a Pro, hace falta al menos un deploy manual si no se disparó solo por el push.
+Abrí **solo** `https://cercalud.netlify.app` (incógnito).
+
+En la cabecera de Deploys debería decir **Published `main`@…** con un commit reciente (p. ej. merge del PR #3).
+
+En una ficha pública deberías ver:
+
+- Menú móvil **corredizo** (scroll horizontal).
+- Insignia junto al título (mismo tamaño que el botón circular).
+- **Compartir en WhatsApp** al **final** de la ficha.
