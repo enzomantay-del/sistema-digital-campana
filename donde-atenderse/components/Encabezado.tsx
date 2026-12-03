@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { IconoCercalud, ICONO_NAV } from "@/components/iconos/IconoCercalud";
 import { Marca } from "@/components/Marca";
-import { destinoPanelTrasLogin, esAdmin, esSecretaria, usuarioActual } from "@/lib/auth";
+import { destinoPanelTrasLogin, esAdmin, esSecretaria } from "@/lib/auth";
+import { usuarioActualEncabezado } from "@/lib/authEncabezado";
 import { mostrarDatosEjemplo } from "@/lib/config";
 import { RUTA_PROFESIONAL_EJEMPLO } from "@/lib/ejemplo";
 
@@ -16,7 +17,7 @@ const ENLACES = [
 export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
   let usuario = null;
   try {
-    usuario = await usuarioActual();
+    usuario = await usuarioActualEncabezado();
   } catch {
     usuario = null;
   }

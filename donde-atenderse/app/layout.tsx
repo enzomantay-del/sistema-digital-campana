@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import { Nunito } from "next/font/google";
 import { Encabezado } from "@/components/Encabezado";
 import { Pie } from "@/components/Pie";
 import { mostrarDatosEjemplo, urlSitioPublico } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 import "./globals.css";
+
+const hayEjemploPublicado = unstable_cache(
+  async () => prisma.professional.count({ where: { example: true, published: true } }),
+  ["cercalud-ejemplo-publicado"],
+  { revalidate: 300 },
+);
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -19,14 +26,11 @@ export const metadata: Metadata = {
     "Profesionales, consultorios, hospitales, sanatorios, laboratorios e imágenes y farmacia de turno en el corredor de Jardín América.",
 };
 
-export const dynamic = "force-dynamic";
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let ejemplo = false;
   if (mostrarDatosEjemplo()) {
     try {
-      ejemplo =
-        (await prisma.professional.count({ where: { example: true, published: true } })) > 0;
+      ejemplo = (await hayEjemploPublicado()) > 0;
     } catch {
       ejemplo = false;
     }

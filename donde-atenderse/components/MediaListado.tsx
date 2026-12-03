@@ -31,6 +31,7 @@ export function AvatarProfesionalListado({
           fill
           className="object-cover"
           sizes={tamano === "chico" ? "44px" : tamano === "lista" ? "56px" : "64px"}
+          loading="lazy"
           unoptimized
         />
       </div>
@@ -67,6 +68,7 @@ export function LogoLugarListado({
           fill
           className="object-contain p-1"
           sizes={tamano === "chico" ? "44px" : tamano === "lista" ? "56px" : "64px"}
+          loading="lazy"
           unoptimized
         />
       </div>
