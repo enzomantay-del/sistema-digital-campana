@@ -53,21 +53,9 @@ export async function POST(request: Request) {
       notaAcceso:
         role === "secretaria" && placeIds.length > 0
           ? `Secretaría · lugares asignados al crear la cuenta`
-          : "Profesional · cuenta creada desde administración",
+          : "Profesional · vincular cuenta a ficha existente (admin → ficha → Vincular)",
     },
   });
-
-  if (role === "profesional") {
-    await prisma.professional.create({
-      data: {
-        userId: user.id,
-        fullName: name,
-        whatsapp: whatsapp.length >= 10 ? whatsapp : "",
-        published: false,
-        reviewed: false,
-      },
-    });
-  }
 
   if (role === "secretaria" && placeIds.length > 0) {
     const lugares = await prisma.place.findMany({

@@ -7,17 +7,18 @@ import { borradorDesdeProfesionalConFoto } from "@/lib/cargarBorradorProfesional
 import { prisma } from "@/lib/prisma";
 import { matriculaListaParaPublicar } from "@/lib/matricula";
 import { catalogoObras } from "@/lib/search";
+import { VincularCuentaProfesionalAdmin } from "@/components/VincularCuentaProfesionalAdmin";
 
 export default async function EditarProfesionalAdmin({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; ok?: string }>;
+  searchParams: Promise<{ error?: string; ok?: string; motivo?: string }>;
 }) {
   await requiereAdmin();
   const { id } = await params;
-  const { error, ok } = await searchParams;
+  const { error, ok, motivo } = await searchParams;
   const persona = await prisma.professional.findUnique({
     where: { id },
     include: {
@@ -32,13 +33,20 @@ export default async function EditarProfesionalAdmin({
 
   const faltaMatricula = !matriculaListaParaPublicar(persona.license);
 
-  const [lugares, obras] = await Promise.all([
+  const [lugares, obras, cuentasSinFicha] = await Promise.all([
     prisma.place.findMany({
       where: { published: true, kind: { not: "farmacia" } },
       select: { id: true, name: true, locality: true, kind: true, whatsapp: true, phone: true },
       orderBy: [{ locality: "asc" }, { name: "asc" }],
     }),
     catalogoObras(),
+    persona.user
+      ? []
+      : prisma.user.findMany({
+          where: { role: "profesional", professional: { is: null } },
+          select: { id: true, name: true, email: true },
+          orderBy: { name: "asc" },
+        }),
   ]);
 
   return (
@@ -113,6 +121,12 @@ export default async function EditarProfesionalAdmin({
           <p className="text-sm text-warn">No se puede publicar sin matrícula. Cargala arriba, guardá y volvé a publicar.</p>
         ) : null}
         {error === "accion" ? <p className="text-sm text-warn">No se pudo completar la acción. Probá de nuevo.</p> : null}
+        {ok === "vincular" ? (
+          <p className="text-sm text-menta">Cuenta vinculada. El profesional ya puede entrar en «Mi ficha».</p>
+        ) : null}
+        {error === "vincular" ? (
+          <p className="text-sm text-warn">{motivo ?? "No se pudo vincular la cuenta."}</p>
+        ) : null}
         {persona.example ? (
           <p className="text-sm text-muted">
             Podés editar esta ficha de ejemplo como administrador. Sigue marcada como dato de ejemplo hasta que la
@@ -120,6 +134,12 @@ export default async function EditarProfesionalAdmin({
           </p>
         ) : null}
       </section>
+      {!persona.user ? (
+        <section className="grid gap-3 rounded-2xl border border-line bg-white p-4">
+          <h2 className="text-lg font-semibold text-ink">Vincular cuenta del profesional</h2>
+          <VincularCuentaProfesionalAdmin professionalId={persona.id} cuentas={cuentasSinFicha} />
+        </section>
+      ) : null}
       <EditorProfesional
         modoAdmin
         professionalId={persona.id}
