@@ -7,6 +7,7 @@ export type DatosCompartirLugar = {
   nombre: string;
   tipo: string;
   localidad: string;
+  direccion: string;
   imagenAbsoluta: string | null;
 };
 
@@ -18,6 +19,7 @@ export async function datosLugarPublicado(id: string): Promise<DatosCompartirLug
       name: true,
       kind: true,
       locality: true,
+      address: true,
       logoUrl: true,
       published: true,
       example: true,
@@ -41,6 +43,12 @@ export async function datosLugarPublicado(id: string): Promise<DatosCompartirLug
     nombre: lugar.name.trim(),
     tipo: etiquetaLugar(lugar.kind),
     localidad: lugar.locality.trim(),
+    direccion: lugar.address?.trim() ?? "",
     imagenAbsoluta,
   };
+}
+
+export function detalleCartelLugar(datos: Pick<DatosCompartirLugar, "direccion" | "localidad">) {
+  const partes = [datos.direccion, datos.localidad].filter(Boolean);
+  return partes.length > 0 ? partes.join(" · ") : "Contacto y profesionales en Cercalud";
 }

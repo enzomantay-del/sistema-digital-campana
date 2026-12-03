@@ -106,6 +106,10 @@ export function FichaProfesional({
               nombre={vista.nombre}
               especialidad={vista.especialidad}
               localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
+              lugaresAtencion={vista.sedes.map((s) => {
+                const loc = s.locality?.trim();
+                return loc && loc !== s.placeName ? `${s.placeName} · ${loc}` : s.placeName;
+              })}
             />
           }
         />

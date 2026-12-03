@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mostrarDatosEjemplo } from "@/lib/config";
 import { urlFichaLugar, urlVistaPreviaLugar } from "@/lib/compartirLugar";
-import { datosLugarPublicado } from "@/lib/fichaLugarPublica";
+import { datosLugarPublicado, detalleCartelLugar } from "@/lib/fichaLugarPublica";
 import { FichaLugar } from "@/components/FichaLugar";
 import { LayoutFichaPublica } from "@/components/LayoutFichaPublica";
 import { filaHorario } from "@/lib/map";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: "Lugar | Cercalud" };
   }
   const titulo = `${datos.nombre} · ${datos.localidad} | Cercalud`;
-  const descripcion = `Ficha de ${datos.nombre} (${datos.tipo}) en ${datos.localidad}. Horarios, profesionales y contacto en Cercalud.`;
+  const descripcion = `Ficha de ${datos.nombre} (${datos.tipo}). ${detalleCartelLugar(datos)}.`;
   return {
     title: titulo,
     description: descripcion,

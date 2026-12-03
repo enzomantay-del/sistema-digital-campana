@@ -10,12 +10,13 @@ type Props = {
   nombre: string;
   tipo: string;
   localidad: string;
+  direccion?: string;
 };
 
-export function CompartirFichaLugar({ id, urlFicha, nombre, tipo, localidad }: Props) {
+export function CompartirFichaLugar({ id, urlFicha, nombre, tipo, localidad, direccion }: Props) {
   const mensaje = useMemo(
-    () => mensajeCompartirLugarWhatsApp({ nombre, tipo, localidad, urlFicha }),
-    [urlFicha, nombre, tipo, localidad],
+    () => mensajeCompartirLugarWhatsApp({ nombre, tipo, localidad, direccion, urlFicha }),
+    [urlFicha, nombre, tipo, localidad, direccion],
   );
 
   return (
