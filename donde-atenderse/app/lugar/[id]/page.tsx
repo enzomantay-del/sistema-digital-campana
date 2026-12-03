@@ -11,7 +11,7 @@ import { obrasModoEfectivo } from "@/lib/placeObras";
 import { prisma } from "@/lib/prisma";
 import { armarVistaLugar } from "@/lib/view";
 
-export const revalidate = 120;
+export const revalidate = 30;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       url: urlFichaLugar(id),
       images: [
         {
-          url: urlVistaPreviaLugar(id),
+          url: urlVistaPreviaLugar(id, datos.estampaFicha),
           width: 1200,
           height: 630,
           alt: titulo,
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       card: "summary_large_image",
       title: titulo,
       description: descripcion,
-      images: [urlVistaPreviaLugar(id)],
+      images: [urlVistaPreviaLugar(id, datos.estampaFicha)],
     },
   };
 }
@@ -89,7 +89,7 @@ export default async function PaginaLugar({ params }: { params: Promise<{ id: st
       <FichaLugar
         vista={vista}
         ejemplo={lugar.example}
-        compartir={{ id, urlFicha: urlFichaLugar(id) }}
+        compartir={{ id, urlFicha: urlFichaLugar(id), estampaFicha: lugar.updatedAt.getTime() }}
       />
     </LayoutFichaPublica>
   );

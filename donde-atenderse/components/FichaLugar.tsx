@@ -24,7 +24,7 @@ export function FichaLugar({
   enlazar?: boolean;
   /** En el panel se puede previsualizar el listado; en la ficha pública va solo el resumen. */
   mostrarProfesionalesEnFicha?: boolean;
-  compartir?: { id: string; urlFicha: string };
+  compartir?: { id: string; urlFicha: string; estampaFicha: number };
 }) {
   return (
     <article className="tarjeta grid w-full max-w-full min-w-0 gap-6 sm:gap-8">
@@ -183,6 +183,7 @@ export function FichaLugar({
             <CompartirFichaLugar
               id={compartir.id}
               urlFicha={compartir.urlFicha}
+              estampaFicha={compartir.estampaFicha}
               nombre={vista.nombre}
               tipo={vista.tipo}
               localidad={vista.localidad}

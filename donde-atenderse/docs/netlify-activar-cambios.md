@@ -1,3 +1,18 @@
+# Producción automática (cambios visibles en la web)
+
+## Flujo habitual (después del PR #5 y del workflow de auto-merge)
+
+1. El agente (o vos) abre un **PR** de una rama `cursor/...-77b7` hacia **`main`**.
+2. Netlify corre el **Deploy Preview** y los checks.
+3. Si los checks pasan, GitHub Actions **mergea solo** el PR en `main` (workflow `.github/workflows/auto-merge-cursor-prs.yml`).
+4. Netlify publica **Production** desde `main` en unos minutos (`cercalud.netlify.app`).
+
+**Requisito en Netlify:** Production branch = **`main`** (ver paso 1 abajo). Sin eso, el auto-merge no actualiza la URL pública.
+
+Cada deploy lleva una **estampa de commit** en las imágenes de vista previa (`?v=…`), para que WhatsApp y el CDN no muestren carteles viejos indefinidamente. Al editar una ficha, `updatedAt` también cambia esa versión.
+
+---
+
 # Activar en producción los cambios ya mergeados en `main`
 
 Si el sitio en Netlify sigue mostrando el diseño viejo, casi siempre es **configuración de deploy** o **créditos**, no CSS.

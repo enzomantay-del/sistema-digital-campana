@@ -6,8 +6,17 @@ import type { NextConfig } from "next";
  */
 const esBuildProduccion = process.env.NEXT_BUILD_DIR === "prod";
 
+const refDeploy =
+  process.env.COMMIT_REF?.trim() ||
+  process.env.DEPLOY_ID?.trim() ||
+  process.env.VERCEL_GIT_COMMIT_SHA?.trim() ||
+  "local";
+
 const nextConfig: NextConfig = {
   distDir: esBuildProduccion ? ".next-prod" : ".next",
+  env: {
+    NEXT_PUBLIC_ESTAMPA_DESPLIEGUE: refDeploy.slice(0, 12),
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "4mb",

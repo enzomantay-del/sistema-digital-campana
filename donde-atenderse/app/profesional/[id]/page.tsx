@@ -10,8 +10,8 @@ import { filaHorario } from "@/lib/map";
 import { prisma } from "@/lib/prisma";
 import { armarVistaProfesional } from "@/lib/view";
 
-/** Ficha estable: regenera como mucho cada 2 min (mejor TTFB en Netlify). */
-export const revalidate = 120;
+/** Ficha pública: como mucho 30 s en caché (cambios visibles rápido tras guardar o deploy). */
+export const revalidate = 30;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       url: urlFichaProfesional(id),
       images: [
         {
-          url: urlVistaPreviaProfesional(id),
+          url: urlVistaPreviaProfesional(id, datos.estampaFicha),
           width: 1200,
           height: 630,
           alt: titulo,
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       card: "summary_large_image",
       title: titulo,
       description: descripcion,
-      images: [urlVistaPreviaProfesional(id)],
+      images: [urlVistaPreviaProfesional(id, datos.estampaFicha)],
     },
   };
 }
@@ -81,7 +81,7 @@ export default async function PaginaProfesional({ params }: { params: Promise<{ 
       <FichaProfesional
         vista={vista}
         ejemplo={persona.example}
-        compartir={{ id, urlFicha: urlFichaProfesional(id) }}
+        compartir={{ id, urlFicha: urlFichaProfesional(id), estampaFicha: persona.updatedAt.getTime() }}
       />
     </LayoutFichaPublica>
   );

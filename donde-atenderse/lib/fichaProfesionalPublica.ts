@@ -11,6 +11,8 @@ export type DatosCompartirProfesional = {
   /** Nombres de lugares donde atiende (para cartel de WhatsApp). */
   lugaresAtencion: string[];
   fotoAbsoluta: string | null;
+  /** Para ?v= en cartel OG (invalida caché de WhatsApp al editar la ficha). */
+  estampaFicha: number;
 };
 
 export async function datosProfesionalPublicado(id: string): Promise<DatosCompartirProfesional | null> {
@@ -22,6 +24,7 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
       specialty: true,
       specialties: true,
       photoUrl: true,
+      updatedAt: true,
       published: true,
       example: true,
       attendances: {
@@ -66,6 +69,7 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
     localidades,
     lugaresAtencion,
     fotoAbsoluta,
+    estampaFicha: persona.updatedAt.getTime(),
   };
 }
 
