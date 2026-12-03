@@ -15,14 +15,22 @@ function contornoSello(picos = 12) {
 export function InsigniaVerificacion({
   activa,
   compacta = false,
+  /** Misma huella que el botón de compartir (36×36) en fichas públicas. */
+  tamanoFicha = false,
 }: {
   activa: boolean;
   compacta?: boolean;
+  tamanoFicha?: boolean;
 }) {
   if (!activa) return null;
-  const clase = compacta ? "h-7 w-7 shrink-0" : "h-14 w-14 shrink-0";
+  const pixeles = tamanoFicha ? 36 : compacta ? 28 : 56;
+  const clase = tamanoFicha
+    ? "h-9 w-9 shrink-0"
+    : compacta
+      ? "h-7 w-7 shrink-0"
+      : "h-14 w-14 shrink-0";
   return (
-    <svg width={compacta ? 28 : 56} height={compacta ? 28 : 56} viewBox="0 0 56 56" className={clase} role="img" aria-hidden>
+    <svg width={pixeles} height={pixeles} viewBox="0 0 56 56" className={clase} role="img" aria-hidden>
       <title>Insignia de verificación: ficha actualizada en los últimos 30 días</title>
       <path fill="#1d9bf0" d={contornoSello()} />
       <path

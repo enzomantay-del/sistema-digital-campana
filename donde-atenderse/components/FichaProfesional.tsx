@@ -3,6 +3,7 @@ import { IconoCercalud, iconoArea } from "@/components/iconos/IconoCercalud";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { SedesProfesionalFicha } from "@/components/SedesProfesionalFicha";
+import { CompartirFichaPie } from "@/components/CompartirFichaPie";
 import { CompartirFichaProfesional } from "@/components/CompartirFichaProfesional";
 import { EncabezadoFichaPublica } from "@/components/EncabezadoFichaPublica";
 import { EnfoquesProfesionalFicha } from "@/components/EnfoquesProfesionalFicha";
@@ -50,20 +51,7 @@ export function FichaProfesional({
             </p>
           }
           titulo={vista.nombre}
-          acciones={
-            <>
-              {compartir ? (
-                <CompartirFichaProfesional
-                  id={compartir.id}
-                  urlFicha={compartir.urlFicha}
-                  nombre={vista.nombre}
-                  especialidad={vista.especialidad}
-                  localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
-                />
-              ) : null}
-              <InsigniaVerificacion activa={vista.datosVerificados} compacta />
-            </>
-          }
+          insignia={<InsigniaVerificacion activa={vista.datosVerificados} tamanoFicha />}
         />
         {vista.matricula ? (
           <p className="enlace-icono text-sm text-muted">
@@ -108,6 +96,19 @@ export function FichaProfesional({
             etiquetaTelefono="Teléfono agenda"
           />
         </section>
+      ) : null}
+      {compartir ? (
+        <CompartirFichaPie
+          boton={
+            <CompartirFichaProfesional
+              id={compartir.id}
+              urlFicha={compartir.urlFicha}
+              nombre={vista.nombre}
+              especialidad={vista.especialidad}
+              localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
+            />
+          }
+        />
       ) : null}
       <p className="text-xs text-muted">{vista.actualizacion}</p>
     </article>
