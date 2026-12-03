@@ -101,7 +101,6 @@ export function FichaProfesional({
         <CompartirFichaPie
           boton={
             <CompartirFichaProfesional
-              id={compartir.id}
               urlFicha={compartir.urlFicha}
               estampaFicha={compartir.estampaFicha}
               nombre={vista.nombre}

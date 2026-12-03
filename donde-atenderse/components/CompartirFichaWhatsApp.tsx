@@ -2,39 +2,20 @@
 
 import { useId, useState } from "react";
 import { IconoCompartir } from "@/components/iconos/IconoCompartir";
-import { compartirImagenYEnlaceWhatsApp } from "@/lib/compartirWhatsAppCliente";
+import { compartirMensajeWhatsApp } from "@/lib/compartirWhatsAppCliente";
 
 type Props = {
-  urlImagen: string;
-  nombreArchivo: string;
-  titulo: string;
   mensaje: string;
-  urlFicha: string;
 };
 
-export function CompartirFichaWhatsApp({
-  urlImagen,
-  nombreArchivo,
-  titulo,
-  mensaje,
-  urlFicha,
-}: Props) {
+export function CompartirFichaWhatsApp({ mensaje }: Props) {
   const idTooltip = useId();
   const [estado, setEstado] = useState<"idle" | "compartiendo">("idle");
-  const [aviso, setAviso] = useState<string | null>(null);
 
-  async function compartir() {
+  function compartir() {
     setEstado("compartiendo");
-    setAviso(null);
     try {
-      const resultado = await compartirImagenYEnlaceWhatsApp({
-        urlImagen,
-        nombreArchivo,
-        titulo,
-        mensaje,
-        urlFicha,
-      });
-      setAviso(resultado.aviso);
+      compartirMensajeWhatsApp(mensaje);
     } finally {
       setEstado("idle");
     }
@@ -55,14 +36,6 @@ export function CompartirFichaWhatsApp({
           Compartir esta ficha en WhatsApp (no es para pedir turno)
         </span>
       </button>
-      {aviso ? (
-        <span
-          role="status"
-          className="absolute right-0 top-full z-10 mt-1 w-max max-w-[min(16rem,calc(100vw-2rem))] rounded-lg border border-line bg-white px-2 py-1 text-left text-xs text-muted shadow-sm sm:max-w-[14rem]"
-        >
-          {aviso}
-        </span>
-      ) : null}
     </span>
   );
 }

@@ -2,7 +2,7 @@ import { urlFichaLugar } from "@/lib/compartirLugar";
 import { datosLugarPublicado, detalleCartelLugar } from "@/lib/fichaLugarPublica";
 import { fotoCartelDesdeEntidad } from "@/lib/fotoCartelCompartir";
 import { CartelEnlaceCompartir, inicialesDesdeNombre, type DatosCartelCompartir } from "@/lib/ogCartel";
-import { imagenOgDesdeCartel } from "@/lib/respuestaImagenOg";
+import { imagenCartelConRespaldo } from "@/lib/respuestaImagenOg";
 
 export const runtime = "nodejs";
 
@@ -29,5 +29,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     datosVerificados: datos.datosVerificados,
   };
 
-  return imagenOgDesdeCartel(<CartelEnlaceCompartir datos={cartel} />, ANCHO, ALTO);
+  return imagenCartelConRespaldo((d) => <CartelEnlaceCompartir datos={d} />, cartel, ANCHO, ALTO);
 }

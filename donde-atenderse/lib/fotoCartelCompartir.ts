@@ -12,6 +12,9 @@ export async function fotoCartelDesdeEntidad(
     const src = `data:${bytes.tipoMime};base64,${bytes.contenido.toString("base64")}`;
     return { src, mostrarFoto: true };
   }
+  if (urlRemota?.includes(`/api/imagen/${carpeta}/${entidadId}`)) {
+    return { src: null, mostrarFoto: false };
+  }
   const remotaOk = urlRemota ? await remotaEsImagen(urlRemota) : false;
-  return { src: urlRemota, mostrarFoto: remotaOk };
+  return { src: remotaOk ? urlRemota : null, mostrarFoto: remotaOk };
 }
