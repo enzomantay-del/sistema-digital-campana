@@ -18,8 +18,10 @@ export function TarjetaListadoProfesional({
       <div className="flex gap-3">
         <AvatarProfesionalListado nombre={vista.nombre} photoUrl={vista.fotoUrl} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="text-2xl font-bold leading-tight tracking-tight text-ink">{vista.nombre}</h2>
+          <div className="flex min-w-0 items-start gap-2">
+            <h2 className="min-w-0 flex-1 break-words text-xl font-bold leading-tight tracking-tight text-ink sm:text-2xl">
+              {vista.nombre}
+            </h2>
             <InsigniaVerificacion activa={vista.datosVerificados} compacta />
           </div>
           <p className="enlace-icono mt-0.5 text-muted">

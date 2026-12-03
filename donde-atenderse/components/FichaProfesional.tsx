@@ -3,8 +3,8 @@ import { IconoCercalud, iconoArea } from "@/components/iconos/IconoCercalud";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
 import { SedesProfesionalFicha } from "@/components/SedesProfesionalFicha";
-import { CabeceraTituloFicha } from "@/components/CabeceraTituloFicha";
 import { CompartirFichaProfesional } from "@/components/CompartirFichaProfesional";
+import { EncabezadoFichaPublica } from "@/components/EncabezadoFichaPublica";
 import { EnfoquesProfesionalFicha } from "@/components/EnfoquesProfesionalFicha";
 import type { VistaProfesional } from "@/lib/view";
 
@@ -24,56 +24,56 @@ export function FichaProfesional({
   const fichaDensa = cantidadSedes >= 3;
 
   return (
-    <article className={`tarjeta grid min-w-0 ${fichaDensa ? "gap-5" : "gap-6 sm:gap-8"}`}>
-      <header className="grid min-w-0 gap-2">
-        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-          {vista.fotoUrl ? (
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-line bg-white shadow-sm sm:h-28 sm:w-28 md:h-32 md:w-32">
-              <Image
-                src={vista.fotoUrl}
-                alt={`Foto de ${vista.nombre}`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 80px, (max-width: 768px) 112px, 128px"
-                unoptimized
-              />
-            </div>
-          ) : null}
-          <div className="grid min-w-0 flex-1 gap-1.5 sm:gap-2">
+    <article className={`tarjeta grid w-full max-w-full min-w-0 ${fichaDensa ? "gap-5" : "gap-6 sm:gap-8"}`}>
+      <div className="grid min-w-0 gap-2">
+        <EncabezadoFichaPublica
+          media={
+            vista.fotoUrl ? (
+              <div className="relative h-20 w-20 overflow-hidden rounded-full border border-line bg-white shadow-sm sm:h-28 sm:w-28 md:h-32 md:w-32">
+                <Image
+                  src={vista.fotoUrl}
+                  alt={`Foto de ${vista.nombre}`}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 80px, (max-width: 768px) 112px, 128px"
+                  unoptimized
+                />
+              </div>
+            ) : undefined
+          }
+          etiqueta={
             <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold leading-snug text-menta sm:text-sm sm:uppercase sm:tracking-[0.08em]">
               <IconoCercalud nombre={iconoArea(vista.areaCodigo)} size={15} className="shrink-0 text-menta" />
               <span className="min-w-0 break-words">
                 {vista.especialidad} · {vista.area}
               </span>
             </p>
-            <CabeceraTituloFicha
-              titulo={vista.nombre}
-              acciones={
-                <>
-                  {compartir ? (
-                    <CompartirFichaProfesional
-                      id={compartir.id}
-                      urlFicha={compartir.urlFicha}
-                      nombre={vista.nombre}
-                      especialidad={vista.especialidad}
-                      localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
-                    />
-                  ) : null}
-                  <InsigniaVerificacion activa={vista.datosVerificados} compacta />
-                </>
-              }
-            />
-            {vista.matricula ? (
-              <p className="enlace-icono text-sm text-muted">
-                <IconoCercalud nombre="sello" size={15} className="shrink-0 text-menta" />
-                Matrícula {vista.matricula}
-              </p>
-            ) : null}
-            <EnfoquesProfesionalFicha enfoques={vista.enfoques} />
-          </div>
-        </div>
+          }
+          titulo={vista.nombre}
+          acciones={
+            <>
+              {compartir ? (
+                <CompartirFichaProfesional
+                  id={compartir.id}
+                  urlFicha={compartir.urlFicha}
+                  nombre={vista.nombre}
+                  especialidad={vista.especialidad}
+                  localidades={[...new Set(vista.sedes.map((s) => s.locality).filter(Boolean))]}
+                />
+              ) : null}
+              <InsigniaVerificacion activa={vista.datosVerificados} compacta />
+            </>
+          }
+        />
+        {vista.matricula ? (
+          <p className="enlace-icono text-sm text-muted">
+            <IconoCercalud nombre="sello" size={15} className="shrink-0 text-menta" />
+            Matrícula {vista.matricula}
+          </p>
+        ) : null}
+        <EnfoquesProfesionalFicha enfoques={vista.enfoques} />
         {ejemplo ? <p className="text-base text-warn">Dato de ejemplo.</p> : null}
-      </header>
+      </div>
 
       {vista.sedes.length === 0 ? (
         <p>Todavía no cargó dónde atiende.</p>
