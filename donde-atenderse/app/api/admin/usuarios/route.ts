@@ -74,5 +74,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return redirigirSolicitud(request, "/panel/admin?ok=usuario");
+  return redirigirSolicitud(request, `/panel/admin?ok=usuario&nuevo=${encodeURIComponent(user.id)}`);
 }
