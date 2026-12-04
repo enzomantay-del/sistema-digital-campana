@@ -5,8 +5,9 @@ import {
   guardarProfesionalSecretaria,
 } from "@/actions/professional";
 import type { BorradorProfesional } from "@/lib/draft";
-import { esAdmin, esSecretaria, usuarioActual } from "@/lib/auth";
+import { esAdmin, esProfesional, esSecretaria, usuarioActual } from "@/lib/auth";
 import { secretariaPuedeGuardarFicha } from "@/lib/permisosProfesional";
+import { prisma } from "@/lib/prisma";
 
 type CuerpoGuardado = {
   borrador: BorradorProfesional;
@@ -49,7 +50,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         return NextResponse.json({ ok: false, error: "Solo administración." }, { status: 403 });
       }
       resultado = await guardarProfesionalAdmin(professionalId, cuerpo.borrador);
-    } else if (user.professional?.id === professionalId) {
+    } else if (
+      user.professional?.id === professionalId ||
+      (esProfesional(user) &&
+        (await prisma.professional.findFirst({
+          where: { id: professionalId, userId: user.id },
+          select: { id: true },
+        })))
+    ) {
       resultado = await guardarProfesional(cuerpo.borrador);
     } else if (esAdmin(user)) {
       resultado = await guardarProfesionalAdmin(professionalId, cuerpo.borrador);

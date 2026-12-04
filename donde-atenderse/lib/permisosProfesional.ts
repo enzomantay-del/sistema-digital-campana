@@ -10,6 +10,13 @@ function lugaresAsignados(user: UsuarioSesion) {
 export async function puedeEditarProfesional(user: UsuarioSesion, professionalId: string) {
   if (esAdmin(user)) return true;
   if (user.professional?.id === professionalId) return true;
+  if (esProfesional(user)) {
+    const propia = await prisma.professional.findFirst({
+      where: { id: professionalId, userId: user.id },
+      select: { id: true },
+    });
+    if (propia) return true;
+  }
   if (esSecretaria(user)) {
     const lugares = lugaresAsignados(user);
     if (lugares.length === 0) return false;

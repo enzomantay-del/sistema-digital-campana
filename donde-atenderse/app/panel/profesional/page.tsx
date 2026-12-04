@@ -9,7 +9,7 @@ import { usuarioActual } from "@/lib/auth";
 import { borradorDesdeProfesionalConFoto } from "@/lib/cargarBorradorProfesional";
 import { prisma } from "@/lib/prisma";
 import { catalogoObras } from "@/lib/search";
-import { SinFichaVinculadaProfesional } from "@/components/SinFichaVinculadaProfesional";
+import { AvisoCrearOVincularFicha } from "@/components/AvisoCrearO_VincularFicha";
 
 export default async function PaginaEditorProfesional() {
   const usuario = await usuarioActual();
@@ -17,12 +17,17 @@ export default async function PaginaEditorProfesional() {
   if (esAdmin(usuario)) redirect("/panel/admin");
   if (esSecretaria(usuario)) redirect("/panel/cargas");
   if (!esProfesional(usuario)) redirect("/panel");
-  if (!usuario.professional) {
-    return (
-      <SinFichaVinculadaProfesional nombre={usuario.name} email={usuario.email} />
-    );
-  }
-  const professional = usuario.professional;
+  const primeraVez = !usuario.professional;
+  const professional =
+    usuario.professional ??
+    (await prisma.professional.create({
+      data: {
+        userId: usuario.id,
+        fullName: usuario.name,
+        published: false,
+        reviewed: false,
+      },
+    }));
   const completo = await prisma.professional.findUniqueOrThrow({
     where: { id: professional.id },
     include: {
@@ -68,6 +73,7 @@ export default async function PaginaEditorProfesional() {
         publicada={completo.published}
         revisada={completo.reviewed}
       >
+        <AvisoCrearOVincularFicha primeraVez={primeraVez} />
         {insignia.mostrarAviso ? (
           <ConfirmarInsigniaBanner
             modo="profesional"
