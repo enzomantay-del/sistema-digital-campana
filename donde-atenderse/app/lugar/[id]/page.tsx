@@ -9,6 +9,7 @@ import { filaHorario } from "@/lib/map";
 import { equipoPublicadoEnLugar } from "@/lib/lugarEquipo";
 import { obrasModoEfectivo } from "@/lib/placeObras";
 import { prisma } from "@/lib/prisma";
+import { vinculosPresenciaPublicos } from "@/lib/placePresence";
 import { armarVistaLugar } from "@/lib/view";
 
 export const revalidate = 30;
@@ -61,7 +62,10 @@ export default async function PaginaLugar({ params }: { params: Promise<{ id: st
     },
   });
   if (!lugar || !lugar.published || lugar.kind === "farmacia" || (!mostrarDatosEjemplo() && lugar.example)) notFound();
-  const equipo = await equipoPublicadoEnLugar(id);
+  const [equipo, presencias] = await Promise.all([
+    equipoPublicadoEnLugar(id),
+    vinculosPresenciaPublicos(id, lugar.kind),
+  ]);
   const vista = armarVistaLugar({
     placeId: lugar.id,
     name: lugar.name,
@@ -80,6 +84,8 @@ export default async function PaginaLugar({ params }: { params: Promise<{ id: st
     updatedAt: lugar.updatedAt,
     services: lugar.services,
     studies: lugar.studies,
+    sedesDondeAtiende: presencias.sedesDondeAtiende,
+    serviciosEnCentro: presencias.serviciosEnCentro,
     filas: lugar.attendances
       .filter((item) => item.professional.published)
       .map((item) => filaHorario({ ...item, professional: item.professional })),

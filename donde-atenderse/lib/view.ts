@@ -9,7 +9,7 @@ import { etiquetaArea, etiquetaTurno, fecha, textoPrecio } from "./format";
 import { lineasHorarioLegacy, textoHorarioUnido } from "./horarioTexto";
 import { datosActualizadosRecientes, fechaMasReciente } from "./verificacion";
 import { ObrasModoLugar, obrasModoEfectivo, presentacionObrasLugar } from "./placeObras";
-import { etiquetasServiciosLugar, serviciosIdsDesdeCampo } from "./placeServices";
+import { etiquetasServiciosLugar, serviciosIdsDesdeCampo, serviciosIdsParaVista } from "./placeServices";
 import { lineasHorarioLugar, textoHorarioLugarPublico } from "./placeSchedule";
 import { lineaHorario, ordenarTurnos, type FilaHorario, type LineaHorario } from "./schedule";
 
@@ -85,6 +85,8 @@ export type VistaLugar = {
   actualizacion: string;
   datosVerificados: boolean;
   servicios: string[];
+  sedesDondeAtiende: { placeId: string; nombre: string; localidad: string; etiquetaTipo: string }[];
+  serviciosEnCentro: { placeId: string; nombre: string; localidad: string; etiquetaTipo: string }[];
   estudios: { nombre: string; preparacion: string; atencion: string }[];
   bloques: { shift: string; titulo: string; lineas: VistaLinea[] }[];
 };
@@ -248,6 +250,8 @@ export function armarVistaLugar(input: {
   updatedAt: Date | null;
   services?: string | null;
   servicios?: string[];
+  sedesDondeAtiende?: VistaLugar["sedesDondeAtiende"];
+  serviciosEnCentro?: VistaLugar["serviciosEnCentro"];
   studies: { name: string; preparation: string; attention: string }[];
   filas: (FilaHorario & { professionalName: string; professionalId: string })[];
 }): VistaLugar {
@@ -286,8 +290,13 @@ export function armarVistaLugar(input: {
       fechaMasReciente(input.updatedAt, ...input.filas.map((fila) => fila.placeUpdatedAt)),
     ),
     servicios: etiquetasServiciosLugar(
-      input.servicios ?? serviciosIdsDesdeCampo(input.services ?? ""),
+      serviciosIdsParaVista(
+        input.kind,
+        input.servicios ?? serviciosIdsDesdeCampo(input.services ?? ""),
+      ),
     ),
+    sedesDondeAtiende: input.sedesDondeAtiende ?? [],
+    serviciosEnCentro: input.serviciosEnCentro ?? [],
     estudios: input.studies
       .filter((estudio) => estudio.name.trim())
       .map((estudio) => ({

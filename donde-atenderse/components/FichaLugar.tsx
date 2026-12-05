@@ -131,6 +131,55 @@ export function FichaLugar({
         </div>
       ) : null}
 
+      {vista.sedesDondeAtiende.length > 0 ? (
+        <section className="grid gap-3">
+          <h2 className="enlace-icono text-2xl font-semibold">
+            <IconoCercalud nombre="ubicacion" size={24} className="shrink-0 text-menta" />
+            Dónde atendés
+          </h2>
+          <ul className="grid gap-2">
+            {vista.sedesDondeAtiende.map((sede) => (
+              <li key={sede.placeId}>
+                {enlazar ? (
+                  <Link href={`/lugar/${sede.placeId}`} className="font-semibold text-link">
+                    {sede.nombre}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{sede.nombre}</span>
+                )}
+                <span className="text-muted">
+                  {" "}
+                  · {sede.localidad} ({sede.etiquetaTipo})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {vista.serviciosEnCentro.length > 0 ? (
+        <section className="grid gap-3">
+          <h2 className="enlace-icono text-2xl font-semibold">
+            <IconoCercalud nombre="estudios" size={24} className="shrink-0 text-menta" />
+            Laboratorio e imágenes en el lugar
+          </h2>
+          <ul className="grid gap-2">
+            {vista.serviciosEnCentro.map((servicio) => (
+              <li key={servicio.placeId}>
+                {enlazar ? (
+                  <Link href={`/lugar/${servicio.placeId}`} className="font-semibold text-link">
+                    {servicio.nombre}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{servicio.nombre}</span>
+                )}
+                <span className="text-muted"> · {servicio.etiquetaTipo}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {vista.servicios.length > 0 ? (
         <section className="grid gap-3">
           <h2 className="enlace-icono text-2xl font-semibold">

@@ -19,6 +19,7 @@ export type RespaldoCercalud = {
     attendanceObras: Prisma.AttendanceObraCreateManyInput[];
     studies: Prisma.StudyCreateManyInput[];
     pharmacyDuties: Prisma.PharmacyDutyCreateManyInput[];
+    placePresences: Prisma.PlacePresenceCreateManyInput[];
     authRateLimits: Prisma.AuthRateLimitCreateManyInput[];
     imagenes: (Omit<ImagenAlmacenada, "datos"> & { datosBase64: string })[];
   };
@@ -52,6 +53,7 @@ export async function exportarRespaldoBase(): Promise<RespaldoCercalud> {
     attendanceObras,
     studies,
     pharmacyDuties,
+    placePresences,
     authRateLimits,
     imagenesRaw,
   ] = await Promise.all([
@@ -66,6 +68,7 @@ export async function exportarRespaldoBase(): Promise<RespaldoCercalud> {
     prisma.attendanceObra.findMany(),
     prisma.study.findMany(),
     prisma.pharmacyDuty.findMany(),
+    prisma.placePresence.findMany(),
     prisma.authRateLimit.findMany(),
     prisma.imagenAlmacenada.findMany(),
   ]);
@@ -94,6 +97,7 @@ export async function exportarRespaldoBase(): Promise<RespaldoCercalud> {
       attendanceObras,
       studies,
       pharmacyDuties,
+      placePresences,
       authRateLimits,
       imagenes,
     },
@@ -121,6 +125,7 @@ export async function restaurarRespaldoBase(respaldo: RespaldoCercalud) {
     if (data.attendanceObras.length) await tx.attendanceObra.createMany({ data: data.attendanceObras });
     if (data.studies.length) await tx.study.createMany({ data: data.studies });
     if (data.pharmacyDuties.length) await tx.pharmacyDuty.createMany({ data: data.pharmacyDuties });
+    if (data.placePresences?.length) await tx.placePresence.createMany({ data: data.placePresences });
     if (data.authRateLimits.length) await tx.authRateLimit.createMany({ data: data.authRateLimits });
     if (data.imagenes.length) {
       await tx.imagenAlmacenada.createMany({ data: data.imagenes.map(imagenDesdeJson) });
@@ -136,6 +141,7 @@ async function vaciarTablasEnTx(tx: Prisma.TransactionClient) {
   await tx.professionalObra.deleteMany();
   await tx.placeObra.deleteMany();
   await tx.study.deleteMany();
+  await tx.placePresence.deleteMany();
   await tx.pharmacyDuty.deleteMany();
   await tx.placeEditor.deleteMany();
   await tx.imagenAlmacenada.deleteMany();
