@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Marca } from "@/components/Marca";
 import { RUTA_PROFESIONAL_EJEMPLO } from "@/lib/ejemplo";
+import { sitioEnPrelanzamiento } from "@/lib/config";
 
 export function Pie({ ejemplo }: { ejemplo: boolean }) {
+  const prelanzamiento = sitioEnPrelanzamiento();
   return (
     <footer className="mt-20 border-t border-line bg-white">
       <div className="mx-auto grid max-w-page gap-6 px-4 py-10">
@@ -23,15 +25,27 @@ export function Pie({ ejemplo }: { ejemplo: boolean }) {
           </p>
         ) : null}
         <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-link">
-          <Link href="/">Inicio</Link>
-          <Link href="/buscar">Profesionales</Link>
-          <Link href="/buscar?centros=1">Centros de salud</Link>
-          <Link href="/buscar?estudios=1">Laboratorios e imágenes</Link>
-          <Link href="/farmacia">Farmacia de turno</Link>
-          <Link href="/contacto">Contacto</Link>
-          <Link href="/privacidad">Privacidad</Link>
-          <Link href="/terminos">Términos</Link>
-          <Link href="/soy-profesional">Soy profesional</Link>
+          {prelanzamiento ? (
+            <>
+              <Link href="/entrar">Ingresar</Link>
+              <Link href="/soy-profesional">Soy profesional</Link>
+              <Link href="/contacto">Contacto</Link>
+              <Link href="/privacidad">Privacidad</Link>
+              <Link href="/terminos">Términos</Link>
+            </>
+          ) : (
+            <>
+              <Link href="/">Inicio</Link>
+              <Link href="/buscar">Profesionales</Link>
+              <Link href="/buscar?centros=1">Centros de salud</Link>
+              <Link href="/buscar?estudios=1">Laboratorios e imágenes</Link>
+              <Link href="/farmacia">Farmacia de turno</Link>
+              <Link href="/contacto">Contacto</Link>
+              <Link href="/privacidad">Privacidad</Link>
+              <Link href="/terminos">Términos</Link>
+              <Link href="/soy-profesional">Soy profesional</Link>
+            </>
+          )}
         </nav>
       </div>
     </footer>
