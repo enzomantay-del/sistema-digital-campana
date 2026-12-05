@@ -15,7 +15,7 @@ export default function PaginaEnConstruccion() {
     <div className="mx-auto grid min-h-[60vh] max-w-lg gap-8 py-6 sm:py-10">
       <div className="grid justify-items-center gap-4 text-center">
         <div className="flex justify-center">
-          <Marca oficial />
+          <Marca oficial destacado />
         </div>
         <p className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold uppercase tracking-wide text-muted">
           <IconoCercalud nombre="reloj" size={16} className="text-menta" aria-hidden />
