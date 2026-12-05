@@ -26,11 +26,14 @@ Variable de entorno en Netlify (y redeploy):
 
 | Visitante | Qué ve |
 |-----------|--------|
-| Público sin sesión | Pantalla *Próximamente, Cercalud* y botones **Ingresar a mi ficha** / **Cómo sumarme** |
+| Público sin sesión en la home | Pantalla *Próximamente, Cercalud* y botones **Ingresar a mi ficha** / **Cómo sumarme** |
+| Quien abre un **link de ficha** (WhatsApp, etc.) | La ficha publicada del profesional o lugar (vista previa con cartel) |
 | Profesional con cuenta | `/entrar` → panel **Mi ficha** (igual que antes) |
 | Admin / secretaría con sesión | **Todo el sitio** (para revisar y cargar; la cookie de sesión omite el cartel) |
 
-Rutas públicas bloqueadas sin sesión: buscador, fichas, farmacia de turno, etc. Los logos en `public/` (`cercalud.png`, `marca-*.png`) siguen cargándose para la pantalla de próximamente.
+Rutas públicas bloqueadas sin sesión: inicio, buscador, farmacia de turno, etc.
+
+**Excepción — compartir fichas:** con el link directo sí se abre la ficha publicada (`/profesional/…`, `/lugar/…` y listados del lugar). Sirve para mandar por WhatsApp al profesional la vista previa (foto en el cartel) y que vea cómo quedó cargada, sin abrir todo el directorio.
 
 ## 3. Abrir el directorio al público
 
