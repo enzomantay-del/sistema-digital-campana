@@ -32,6 +32,17 @@ function esRecursoEstatico(pathname: string) {
   return /\.(png|jpe?g|gif|webp|svg|ico|woff2?)$/i.test(pathname);
 }
 
+/**
+ * Fichas publicadas por link directo (WhatsApp, vista previa, envío al profesional)
+ * aunque el directorio general siga en «Próximamente».
+ */
+function esFichaPublicaDirecta(pathname: string) {
+  if (/^\/profesional\/[^/]+$/.test(pathname)) return true;
+  if (/^\/lugar\/[^/]+$/.test(pathname)) return true;
+  if (/^\/lugar\/[^/]+\/(profesionales|especialidades)$/.test(pathname)) return true;
+  return false;
+}
+
 export function middleware(request: NextRequest) {
   if (!enConstruccion()) return NextResponse.next();
 
@@ -42,6 +53,7 @@ export function middleware(request: NextRequest) {
   if (sesion) return NextResponse.next();
 
   if (rutaPermitida(pathname)) return NextResponse.next();
+  if (esFichaPublicaDirecta(pathname)) return NextResponse.next();
 
   if (pathname === "/") {
     return NextResponse.rewrite(new URL("/en-construccion", request.url));
