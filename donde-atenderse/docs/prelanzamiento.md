@@ -45,3 +45,11 @@ No hace falta tocar código.
 
 - Compartí con profesionales: `https://www.cercalud.com.ar/entrar` o el link de la landing.
 - Con `CERCALUD_EN_CONSTRUCCION=1`, `robots.txt` pide a Google que no indexe hasta el lanzamiento.
+
+## Si los logos no se ven (caché)
+
+Los logos de la pantalla «Próximamente» se sirven desde `/_next/static/` (no desde `/cercalud.png` en la raíz). Si antes del arreglo probaste la web en incógnito, el navegador o **Cloudflare** pudo guardar en caché una respuesta incorrecta para `/cercalud.png` (redirect al HTML de próximamente).
+
+1. Confirmá en Netlify que el último deploy de **production** incluye el commit de `main` con el fix de logos.
+2. En **Cloudflare** (si el dominio pasa por proxy naranja): **Caching** → **Purge Everything**.
+3. Volvé a probar en una ventana de incógnito en `https://www.cercalud.com.ar`.
