@@ -27,11 +27,16 @@ function rutaPermitida(pathname: string) {
   return RUTAS_ABIERTAS.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`));
 }
 
+/** Archivos en `public/` (logo, fuentes servidas desde la raíz, etc.). */
+function esRecursoEstatico(pathname: string) {
+  return /\.(png|jpe?g|gif|webp|svg|ico|woff2?)$/i.test(pathname);
+}
+
 export function middleware(request: NextRequest) {
   if (!enConstruccion()) return NextResponse.next();
 
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/_next")) return NextResponse.next();
+  if (pathname.startsWith("/_next") || esRecursoEstatico(pathname)) return NextResponse.next();
 
   const sesion = request.cookies.get(COOKIE_SESION)?.value?.trim();
   if (sesion) return NextResponse.next();

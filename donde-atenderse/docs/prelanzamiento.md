@@ -30,7 +30,7 @@ Variable de entorno en Netlify (y redeploy):
 | Profesional con cuenta | `/entrar` → panel **Mi ficha** (igual que antes) |
 | Admin / secretaría con sesión | **Todo el sitio** (para revisar y cargar; la cookie de sesión omite el cartel) |
 
-Rutas públicas bloqueadas sin sesión: buscador, fichas, farmacia de turno, etc.
+Rutas públicas bloqueadas sin sesión: buscador, fichas, farmacia de turno, etc. Los logos en `public/` (`cercalud.png`, `marca-*.png`) siguen cargándose para la pantalla de próximamente.
 
 ## 3. Abrir el directorio al público
 
