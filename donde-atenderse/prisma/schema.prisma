@@ -76,6 +76,20 @@ model Place {
   studies       Study[]
   attendances   Attendance[]
   duties        PharmacyDuty[]
+  presenceAsService PlacePresence[] @relation("PresenceService")
+  presenceAsHost    PlacePresence[] @relation("PresenceHost")
+}
+
+/// Laboratorio o imágenes que atiende dentro de un centro (sanatorio, hospital, etc.).
+model PlacePresence {
+  id             String @id @default(cuid())
+  servicePlaceId String
+  hostPlaceId    String
+  servicePlace   Place  @relation("PresenceService", fields: [servicePlaceId], references: [id], onDelete: Cascade)
+  hostPlace      Place  @relation("PresenceHost", fields: [hostPlaceId], references: [id], onDelete: Cascade)
+
+  @@unique([servicePlaceId, hostPlaceId])
+  @@index([hostPlaceId])
 }
 
 model PlaceEditor {

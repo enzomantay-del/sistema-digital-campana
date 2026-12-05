@@ -44,3 +44,18 @@ export function etiquetasServiciosLugar(ids: string[]): string[] {
 export function etiquetaServicioLugar(id: string): string {
   return SERVICIOS_LUGAR.find((item) => item.id === id)?.label ?? id;
 }
+
+/** En laboratorio/imágenes no mostramos el checkbox redundante «en el lugar». */
+export function serviciosLugarParaEditor(kind: string) {
+  return SERVICIOS_LUGAR.filter((servicio) => {
+    if (kind === "laboratorio" && servicio.id === "laboratorio_propio") return false;
+    if (kind === "imagenes" && servicio.id === "imagenes_propio") return false;
+    return true;
+  });
+}
+
+export function serviciosIdsParaVista(kind: string, ids: string[]): string[] {
+  if (kind === "laboratorio") return ids.filter((id) => id !== "laboratorio_propio");
+  if (kind === "imagenes") return ids.filter((id) => id !== "imagenes_propio");
+  return ids;
+}

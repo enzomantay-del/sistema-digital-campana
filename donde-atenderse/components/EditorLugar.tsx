@@ -10,7 +10,16 @@ import { LOCALIDADES, OBRAS_INICIALES, TIPOS_LUGAR } from "@/lib/constants";
 import type { BorradorLugar, EstudioBorrador } from "@/lib/draft";
 import { SelectorObras } from "@/components/SelectorObras";
 import { MODOS_OBRAS_LUGAR, obrasModoDefault } from "@/lib/placeObras";
-import { SERVICIOS_LUGAR } from "@/lib/placeServices";
+import {
+  descripcionPresenciaEnAnfitrion,
+  descripcionPresenciaEnServicio,
+  mostrarEditorPresencia,
+  tituloPresenciaEnAnfitrion,
+  tituloPresenciaEnServicio,
+  type LugarOpcionPresencia,
+} from "@/lib/placePresence";
+import { SelectorPresenciaLugares } from "@/components/SelectorPresenciaLugares";
+import { serviciosLugarParaEditor } from "@/lib/placeServices";
 import type { ObrasModoLugar } from "@/lib/placeObras";
 import { notaHorarioParaGuardar } from "@/lib/placeSchedule";
 import { armarVistaLugar } from "@/lib/view";
@@ -23,10 +32,12 @@ export function EditorLugar({
   placeId,
   inicial,
   obras,
+  opcionesPresencia = [],
 }: {
   placeId: string;
   inicial: BorradorLugar;
   obras: string[];
+  opcionesPresencia?: LugarOpcionPresencia[];
 }) {
   const [borrador, setBorrador] = useState(inicial);
   const [hayCambios, setHayCambios] = useState(false);
@@ -138,6 +149,31 @@ export function EditorLugar({
       attention: estudio.attention,
     })),
     filas: [],
+    sedesDondeAtiende:
+      borrador.kind === "laboratorio" || borrador.kind === "imagenes"
+        ? opcionesPresencia
+            .filter((item) => borrador.presenciaLugares.includes(item.id))
+            .map((item) => ({
+              placeId: item.id,
+              nombre: item.name,
+              localidad: item.locality,
+              etiquetaTipo: TIPOS_LUGAR.find((tipo) => tipo.id === item.kind)?.label ?? "Lugar",
+            }))
+        : [],
+    serviciosEnCentro:
+      borrador.kind !== "laboratorio" &&
+      borrador.kind !== "imagenes" &&
+      borrador.kind !== "farmacia" &&
+      opcionesPresencia.length > 0
+        ? opcionesPresencia
+            .filter((item) => borrador.presenciaLugares.includes(item.id))
+            .map((item) => ({
+              placeId: item.id,
+              nombre: item.name,
+              localidad: item.locality,
+              etiquetaTipo: TIPOS_LUGAR.find((tipo) => tipo.id === item.kind)?.label ?? "Lugar",
+            }))
+        : [],
   });
 
   return (
@@ -246,7 +282,7 @@ export function EditorLugar({
               Marcá lo que ofrece el centro: internación, cirugía, terapia intensiva, etc. Aparece en la ficha pública.
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {SERVICIOS_LUGAR.map((servicio) => {
+              {serviciosLugarParaEditor(borrador.kind).map((servicio) => {
                 const activo = borrador.servicios.includes(servicio.id);
                 return (
                   <label
@@ -271,6 +307,24 @@ export function EditorLugar({
               })}
             </div>
           </section>
+        ) : null}
+
+        {mostrarEditorPresencia(borrador.kind) ? (
+          <SelectorPresenciaLugares
+            opciones={opcionesPresencia}
+            seleccionados={borrador.presenciaLugares ?? []}
+            titulo={
+              borrador.kind === "laboratorio" || borrador.kind === "imagenes"
+                ? tituloPresenciaEnServicio(borrador.kind)
+                : tituloPresenciaEnAnfitrion()
+            }
+            descripcion={
+              borrador.kind === "laboratorio" || borrador.kind === "imagenes"
+                ? descripcionPresenciaEnServicio()
+                : descripcionPresenciaEnAnfitrion()
+            }
+            onChange={(presenciaLugares) => cambiar({ presenciaLugares })}
+          />
         ) : null}
 
         {borrador.kind === "farmacia" ? (

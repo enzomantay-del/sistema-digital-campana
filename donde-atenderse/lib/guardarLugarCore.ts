@@ -4,6 +4,7 @@ import { esAdmin } from "@/lib/auth";
 import { LOCALIDADES, TIPOS_LUGAR } from "@/lib/constants";
 import type { BorradorLugar } from "@/lib/draft";
 import { MODOS_OBRAS_LUGAR, obrasModoEfectivo } from "@/lib/placeObras";
+import { sincronizarPresenciaLugar } from "@/lib/placePresence";
 import { serviciosCampoDesdeIds } from "@/lib/placeServices";
 import { horarioLugarParaGuardar, notaHorarioParaGuardar, validarHorarioLugar } from "@/lib/placeSchedule";
 
@@ -102,6 +103,11 @@ export async function guardarLugarCore(placeId: string, borrador: BorradorLugar,
       await prisma.study.deleteMany({ where: { placeId } });
     } else {
       await prisma.study.deleteMany({ where: { placeId, id: { notIn: [...estudiosConservados] } } });
+    }
+
+    const presencia = await sincronizarPresenciaLugar(placeId, borradorLimpio.kind, borradorLimpio.presenciaLugares ?? []);
+    if (!presencia.ok) {
+      return { ok: false, error: presencia.error };
     }
 
     return { ok: true, horarios: [], studies };

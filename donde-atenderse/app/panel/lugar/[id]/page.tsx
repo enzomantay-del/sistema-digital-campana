@@ -10,6 +10,7 @@ import { serviciosIdsDesdeCampo } from "@/lib/placeServices";
 import { leerHorarioLugarDesdeNota } from "@/lib/placeSchedule";
 import { prisma } from "@/lib/prisma";
 import { lugarPermiteCargaSecretaria } from "@/lib/lugarAsignacion";
+import { cargarOpcionesPresencia, idsPresenciaParaEditor } from "@/lib/placePresence";
 import { catalogoObras } from "@/lib/search";
 
 export default async function PaginaEditorLugar({
@@ -37,7 +38,11 @@ export default async function PaginaEditorLugar({
     },
   });
   if (!lugar) notFound();
-  const obras = await catalogoObras();
+  const [obras, presenciaLugares, opcionesPresencia] = await Promise.all([
+    catalogoObras(),
+    idsPresenciaParaEditor(lugar.id, lugar.kind),
+    cargarOpcionesPresencia(lugar.id, lugar.kind),
+  ]);
   const turno = lugar.duties[0];
   const horario = leerHorarioLugarDesdeNota(lugar.scheduleNote);
 
@@ -161,6 +166,7 @@ export default async function PaginaEditorLugar({
       <EditorLugar
         placeId={lugar.id}
         obras={obras}
+        opcionesPresencia={opcionesPresencia}
         inicial={{
           name: lugar.name,
           kind: lugar.kind,
@@ -183,6 +189,7 @@ export default async function PaginaEditorLugar({
             attention: estudio.attention,
           })),
           servicios: serviciosIdsDesdeCampo(lugar.services),
+          presenciaLugares,
           dutyStart: fechaInput(turno?.startsOn),
           dutyEnd: fechaInput(turno?.endsOn),
           dutySource: turno?.source ?? "",
