@@ -52,3 +52,10 @@ export function urlSitioPublico() {
   if (custom) return custom.replace(/\/$/, "");
   return "https://donde-atenderse.apps.grok.bot";
 }
+
+/** Mientras cargás fichas: el público ve «en construcción»; entrar, panel y rutas de profesionales siguen activas. */
+export function sitioEnPrelanzamiento() {
+  const raw = process.env.CERCALUD_EN_CONSTRUCCION?.trim().toLowerCase();
+  if (raw === "1" || raw === "true" || raw === "si" || raw === "yes") return true;
+  return false;
+}
