@@ -37,7 +37,7 @@ Rutas públicas bloqueadas sin sesión: inicio, buscador, farmacia de turno, etc
 
 ## WhatsApp institucional
 
-El número institucional (por defecto **3743482827**) **no se muestra en la web**: los botones abren WhatsApp directo. En producción podés fijarlo en Netlify con `CERCALUD_CONTACTO_WHATSAPP=3743482827` y redeploy.
+El número institucional (por defecto **3743482827**) **no se muestra en la web**: los botones abren WhatsApp directo. Opcional en Netlify: `CERCALUD_CONTACTO_WHATSAPP=3743482827`.
 
 ## 3. Abrir el directorio al público
 
