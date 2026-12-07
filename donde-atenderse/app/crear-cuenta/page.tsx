@@ -1,14 +1,9 @@
 import Link from "next/link";
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
-import {
-  enlacePedirAccesoCercalud,
-  MENSAJE_PEDIR_ACCESO,
-  numeroWhatsAppCercaludLegible,
-} from "@/lib/contactoCercalud";
+import { enlacePedirAccesoCercalud, MENSAJE_PEDIR_ACCESO } from "@/lib/contactoCercalud";
 
 export default function CrearCuenta() {
   const whatsapp = enlacePedirAccesoCercalud();
-  const telefono = numeroWhatsAppCercaludLegible();
   return (
     <div className="mx-auto grid max-w-xl gap-6">
       <h1 className="enlace-icono text-4xl font-bold tracking-tight">
@@ -22,11 +17,10 @@ export default function CrearCuenta() {
       <section className="tarjeta grid gap-4">
         <a href={whatsapp} className="boton w-fit enlace-icono gap-2" target="_blank" rel="noopener noreferrer">
           <IconoCercalud nombre="contacto-directo" size={22} className="text-white" />
-          Abrir WhatsApp
+          Escribinos por WhatsApp
         </a>
         <p className="text-sm text-muted">
-          Se abre un chat con Cercalud al{" "}
-          <span className="font-semibold text-ink">{telefono}</span> y este mensaje (podés editarlo antes de enviar):
+          Se abre el chat con Cercalud y este mensaje de ejemplo (podés editarlo antes de enviar):
         </p>
         <p className="rounded-xl border border-line bg-paper px-3 py-2 text-sm leading-relaxed text-ink">
           {MENSAJE_PEDIR_ACCESO}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Marca } from "@/components/Marca";
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
-import { enlacePedirAccesoCercalud, numeroWhatsAppCercaludLegible } from "@/lib/contactoCercalud";
+import { enlacePedirAccesoCercalud } from "@/lib/contactoCercalud";
 
 export const metadata = {
   title: "Próximamente | Cercalud",
@@ -47,7 +47,7 @@ export default function PaginaEnConstruccion() {
         <a href={whatsapp} className="font-semibold text-link" target="_blank" rel="noopener noreferrer">
           Escribinos por WhatsApp
         </a>{" "}
-        ({numeroWhatsAppCercaludLegible()}) si necesitás ayuda con el acceso.
+        si necesitás ayuda con el acceso.
       </p>
     </div>
   );

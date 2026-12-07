@@ -48,7 +48,7 @@ export function PanelProfesionalShell({
       {children}
       <BloqueContactoCercalud
         titulo="¿Dudas con tu ficha?"
-        texto="Horarios, publicación, matrícula o acceso al panel: escribinos y te respondemos por WhatsApp."
+        texto="Horarios, publicación, matrícula o acceso al panel: tocá el botón y se abre el chat de WhatsApp con Cercalud."
       />
     </div>
   );

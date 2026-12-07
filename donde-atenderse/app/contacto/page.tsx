@@ -1,15 +1,9 @@
 import Link from "next/link";
+import { BloqueContactoCercalud } from "@/components/ContactoCercalud";
 import { EspacioPublicitario } from "@/components/EspacioPublicitario";
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
-import {
-  enlaceWhatsAppCercalud,
-  MENSAJE_CONSULTA_CERCALUD,
-  numeroWhatsAppCercaludLegible,
-} from "@/lib/contactoCercalud";
 
 export default function PaginaContacto() {
-  const wa = enlaceWhatsAppCercalud(MENSAJE_CONSULTA_CERCALUD);
-  const telefono = numeroWhatsAppCercaludLegible();
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <header className="grid gap-2">
@@ -22,26 +16,13 @@ export default function PaginaContacto() {
           consultas sobre una ficha o pedir acceso al panel, escribinos por WhatsApp.
         </p>
       </header>
-      <section className="tarjeta grid gap-4">
-        <p>
-          <span className="font-semibold">WhatsApp: </span>
-          <a
-            href={wa}
-            className="font-semibold text-link hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {telefono}
-          </a>
-        </p>
-        <a href={wa} className="boton w-fit enlace-icono gap-2" target="_blank" rel="noopener noreferrer">
-          <IconoCercalud nombre="contacto-directo" size={22} className="text-white" />
-          Escribinos por WhatsApp
-        </a>
-        <p className="text-sm text-muted">
-          Los turnos no se gestionan desde Cercalud: contactá al profesional o al lugar desde su ficha publicada.
-        </p>
-      </section>
+      <BloqueContactoCercalud
+        titulo="Hablá con Cercalud"
+        texto="Publicidad, correcciones en una ficha o pedido de acceso al panel: tocá el botón y se abre el chat de WhatsApp con un mensaje de ejemplo que podés editar."
+      />
+      <p className="text-sm text-muted">
+        Los turnos no se gestionan desde Cercalud: contactá al profesional o al lugar desde su ficha publicada.
+      </p>
       <EspacioPublicitario
         destino="principal"
         formato="leaderboard"
