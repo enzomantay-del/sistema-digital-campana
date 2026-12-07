@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
-import {
-  MENSAJE_RECUPERACION_INGRESO,
-  enlaceRecuperacionIngreso,
-  numeroWhatsAppRecuperacion,
-} from "@/lib/recuperacion";
+import { numeroWhatsAppCercaludLegible } from "@/lib/contactoCercalud";
+import { MENSAJE_RECUPERACION_INGRESO, enlaceRecuperacionIngreso } from "@/lib/recuperacion";
 
 export default function RecuperarContrasena() {
   const whatsapp = enlaceRecuperacionIngreso();
-  const telefono = numeroWhatsAppRecuperacion();
+  const telefono = numeroWhatsAppCercaludLegible();
   return (
     <div className="mx-auto grid max-w-xl gap-6">
       <h1 className="enlace-icono text-4xl font-bold tracking-tight">

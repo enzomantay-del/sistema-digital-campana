@@ -61,4 +61,4 @@ En cada página pública queda al menos un `EspacioPublicitario` vacío para mos
 2. Reemplazar ruta en `lib/patrocinios.ts` o el `EspacioPublicitario` del slot.
 3. Publicar.
 
-Contacto: `contacto@cercalud.com.ar` — asunto: *Publicidad en Cercalud*.
+En cada hueco vacío, el enlace **Consultar este espacio** abre WhatsApp con el mensaje del formato (sin mostrar el número en pantalla). También podés escribir a `contacto@cercalud.com.ar` — asunto: *Publicidad en Cercalud*.

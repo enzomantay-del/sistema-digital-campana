@@ -4,12 +4,12 @@ import { IconoCercalud } from "@/components/iconos/IconoCercalud";
 import {
   enlaceWhatsAppCercalud,
   MENSAJE_CONSULTA_CERCALUD,
-  numeroWhatsAppCercalud,
+  numeroWhatsAppCercaludLegible,
 } from "@/lib/contactoCercalud";
 
 export default function PaginaContacto() {
   const wa = enlaceWhatsAppCercalud(MENSAJE_CONSULTA_CERCALUD);
-  const telefono = numeroWhatsAppCercalud();
+  const telefono = numeroWhatsAppCercaludLegible();
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <header className="grid gap-2">

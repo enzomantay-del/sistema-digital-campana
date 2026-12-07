@@ -1,6 +1,6 @@
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
 import { TarjetaPublicidad } from "@/components/TarjetaPublicidad";
-import { mensajePublicidadCercalud, enlaceWhatsAppCercalud, numeroWhatsAppCercalud } from "@/lib/contactoCercalud";
+import { EnlaceConsultaEspacioPublicitario } from "@/components/ContactoCercalud";
 import {
   claseMarcoHueco,
   MEDIDA_PUBLICIDAD,
@@ -43,7 +43,6 @@ export function EspacioPublicitario({
   const medida = MEDIDA_PUBLICIDAD[formato];
   const destinoEfectivo = resolverDestino(destino, anchoFila, rellenoVertical);
   const marco = claseMarcoHueco(formato, { destino: destinoEfectivo, rellenoVertical });
-  const telefono = numeroWhatsAppCercalud();
   const fila = destinoEfectivo === "franja" || anchoFila || FORMATO_ANCHO_FILA.has(formato);
   const principal = destinoEfectivo === "principal";
   const compacto = destinoEfectivo === "columna" && !principal;
@@ -78,14 +77,10 @@ export function EspacioPublicitario({
               {descripcion ??
                 `${medida.nombre} · ${medida.ancho}×${medida.alto} px. Ideal para marcas, farmacias y profesionales de la zona.`}
             </p>
-            <a
-              href={enlaceWhatsAppCercalud(mensajePublicidadCercalud(medida.nombre))}
-              className={`mt-1 inline-flex font-semibold text-link hover:underline ${principal ? "text-sm" : "text-xs"}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              WhatsApp {telefono} · Consultar este espacio
-            </a>
+            <EnlaceConsultaEspacioPublicitario
+              formatoNombre={medida.nombre}
+              className={principal ? "mt-1 text-sm" : "mt-1 text-xs"}
+            />
           </div>
         </div>
       </div>

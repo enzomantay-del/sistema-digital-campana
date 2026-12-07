@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { BloqueContactoCercalud } from "@/components/ContactoCercalud";
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
 import { LayoutContenidoConColumna } from "@/components/LayoutContenidoConColumna";
+import { MENSAJE_PEDIR_ACCESO } from "@/lib/contactoCercalud";
 
 const PASOS = [
   {
@@ -88,10 +90,16 @@ export default function PaginaSoyProfesional() {
         <Link href="/crear-cuenta" className="boton-suave gap-2">
           Pedir acceso
         </Link>
-        <Link href="/contacto" className="text-sm font-semibold text-link self-center">
+        <Link href="/contacto" className="self-center text-sm font-semibold text-link">
           Consultas
         </Link>
       </section>
+
+      <BloqueContactoCercalud
+        mensaje={MENSAJE_PEDIR_ACCESO}
+        titulo="Pedir acceso o hacer consultas"
+        texto="Escribinos por WhatsApp: te damos usuario y contraseña cuando validamos matrícula y datos, o respondemos otras consultas sobre el directorio."
+      />
     </div>
     </LayoutContenidoConColumna>
   );
