@@ -46,6 +46,10 @@ const BENEFICIOS: { titulo: string; texto: string; icono: NombreIconoCercalud }[
 
 const PREGUNTAS = [
   [
+    "¿Qué es Cercalud?",
+    "Es un directorio de salud del corredor del Paraná (Misiones): profesionales, centros, laboratorios, imágenes y farmacia de turno en varios pueblos. Acá encontrás horarios, contactos y obras sociales; los turnos los pedís directo al profesional o al lugar.",
+  ],
+  [
     "¿Qué puedo buscar en Cercalud?",
     "Profesionales, centros de salud (consultorios, hospitales, sanatorios), laboratorios e imágenes y odontología. También la farmacia de turno, en Santo Pipó, Hipólito Yrigoyen, Jardín América, Ruiz de Montoya, Capioví y Puerto Rico.",
   ],
