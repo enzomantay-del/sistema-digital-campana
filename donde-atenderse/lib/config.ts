@@ -20,7 +20,7 @@ export function contactoEmail() {
 export function contactoWhatsApp() {
   const custom = process.env.CERCALUD_CONTACTO_WHATSAPP?.trim();
   if (custom && custom.replace(/\D/g, "").length >= 10) return custom.replace(/\D/g, "");
-  return "3743483429";
+  return "3743482827";
 }
 
 const AUTH_SECRET_PLANTILLA = "cambia-esta-frase-por-una-larga-y-minima-de-32-caracteres";

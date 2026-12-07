@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BloqueContactoCercalud } from "@/components/ContactoCercalud";
 
 export function PanelProfesionalShell({
   nombre,
@@ -45,6 +46,10 @@ export function PanelProfesionalShell({
         </ol>
       </header>
       {children}
+      <BloqueContactoCercalud
+        titulo="¿Dudas con tu ficha?"
+        texto="Horarios, publicación, matrícula o acceso al panel: escribinos y te respondemos por WhatsApp."
+      />
     </div>
   );
 }

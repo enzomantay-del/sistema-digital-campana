@@ -35,6 +35,10 @@ Rutas públicas bloqueadas sin sesión: inicio, buscador, farmacia de turno, etc
 
 **Excepción — compartir fichas:** con el link directo sí se abre la ficha publicada (`/profesional/…`, `/lugar/…` y listados del lugar). Sirve para mandar por WhatsApp al profesional la vista previa (foto en el cartel) y que vea cómo quedó cargada, sin abrir todo el directorio.
 
+## WhatsApp institucional
+
+El número por defecto en código es **3743482827**. En producción conviene fijarlo en Netlify con `CERCALUD_CONTACTO_WHATSAPP=3743482827` (sin espacios) y redeploy, para no depender solo del valor por defecto del repo.
+
 ## 3. Abrir el directorio al público
 
 Cuando quieras mostrar el sitio completo:
