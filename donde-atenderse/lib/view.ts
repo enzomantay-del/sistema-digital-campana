@@ -9,7 +9,13 @@ import { etiquetaArea, etiquetaTurno, fecha, textoPrecio } from "./format";
 import { lineasHorarioLegacy, textoHorarioUnido } from "./horarioTexto";
 import { datosActualizadosRecientes, fechaMasReciente } from "./verificacion";
 import { ObrasModoLugar, obrasModoEfectivo, presentacionObrasLugar } from "./placeObras";
-import { etiquetasServiciosLugar, serviciosIdsDesdeCampo, serviciosIdsParaVista } from "./placeServices";
+import {
+  etiquetasServiciosLugar,
+  serviciosAgrupadosParaVista,
+  serviciosIdsDesdeCampo,
+  serviciosIdsParaVista,
+  type BloqueServiciosVista,
+} from "./placeServices";
 import { lineasHorarioLugar, textoHorarioLugarPublico } from "./placeSchedule";
 import { lineaHorario, ordenarTurnos, type FilaHorario, type LineaHorario } from "./schedule";
 
@@ -85,6 +91,7 @@ export type VistaLugar = {
   actualizacion: string;
   datosVerificados: boolean;
   servicios: string[];
+  serviciosPorCategoria: BloqueServiciosVista[];
   sedesDondeAtiende: { placeId: string; nombre: string; localidad: string; etiquetaTipo: string }[];
   serviciosEnCentro: { placeId: string; nombre: string; localidad: string; etiquetaTipo: string }[];
   estudios: { nombre: string; preparacion: string; atencion: string }[];
@@ -294,6 +301,10 @@ export function armarVistaLugar(input: {
         input.kind,
         input.servicios ?? serviciosIdsDesdeCampo(input.services ?? ""),
       ),
+    ),
+    serviciosPorCategoria: serviciosAgrupadosParaVista(
+      input.kind,
+      input.servicios ?? serviciosIdsDesdeCampo(input.services ?? ""),
     ),
     sedesDondeAtiende: input.sedesDondeAtiende ?? [],
     serviciosEnCentro: input.serviciosEnCentro ?? [],
