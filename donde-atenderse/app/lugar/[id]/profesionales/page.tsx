@@ -4,6 +4,7 @@ import { IconoCercalud } from "@/components/iconos/IconoCercalud";
 import { FichaProfesionalEnLugar } from "@/components/FichaProfesionalEnLugar";
 import { LayoutFichaPublica } from "@/components/LayoutFichaPublica";
 import { incluye } from "@/lib/format";
+import { especialidadesDesdeCampo } from "@/lib/especialidades";
 import { equipoPublicadoEnLugar } from "@/lib/lugarEquipo";
 import { prisma } from "@/lib/prisma";
 
@@ -18,7 +19,12 @@ export default async function ProfesionalesDelLugar({
   const { especialidad = "" } = await searchParams;
   const lugar = await prisma.place.findUnique({ where: { id } });
   if (!lugar || !lugar.published || lugar.kind === "farmacia") notFound();
-  const { profesionalesDetalle, especialidades } = await equipoPublicadoEnLugar(id);
+  const { profesionalesDetalle, especialidades: delEquipo } = await equipoPublicadoEnLugar(id);
+  const delLugar = especialidadesDesdeCampo(lugar.specialties);
+  const especialidades =
+    delLugar.length > 0
+      ? [...new Set([...delLugar, ...delEquipo])].sort((a, b) => a.localeCompare(b, "es"))
+      : delEquipo;
   const lista = especialidad.trim()
     ? profesionalesDetalle.filter((persona) => incluye(persona.specialty, especialidad))
     : profesionalesDetalle;

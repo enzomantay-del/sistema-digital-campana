@@ -5,6 +5,7 @@ import { HorarioLugarPublico } from "@/components/HorarioLugarPublico";
 import { ListaHorarioTexto } from "@/components/ListaHorarioTexto";
 import { ListaObrasCompacta } from "@/components/ListaObrasCompacta";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
+import { ListaEspecialidadesLugar } from "@/components/ListaEspecialidadesLugar";
 import { ListaServiciosLugar } from "@/components/ListaServiciosLugar";
 import { tieneContactosEnCampo } from "@/lib/contactosCampo";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
@@ -88,15 +89,23 @@ export function FichaLugar({
             Quién atiende
           </h2>
           <p className="text-muted">Consultá el listado completo de profesionales y especialidades en este lugar.</p>
+          {vista.especialidadesEnFicha.length > 0 ? (
+            <div className="grid gap-2">
+              <h3 className="text-base font-semibold text-ink">Especialidades</h3>
+              <ListaEspecialidadesLugar items={vista.especialidadesEnFicha} />
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-3">
             <Link href={`/lugar/${vista.placeId}/profesionales`} className="boton-suave gap-2">
               <IconoCercalud nombre="profesional" size={18} className="text-link" />
               Ver profesionales ({vista.cantidadProfesionales})
             </Link>
-            {vista.especialidades.length > 0 ? (
+            {vista.especialidadesEnFicha.length > 0 ? (
               <Link href={`/lugar/${vista.placeId}/especialidades`} className="boton-suave gap-2">
                 <IconoCercalud nombre="areas" size={18} className="text-link" />
-                Ver especialidades ({vista.especialidades.length})
+                {vista.especialidadesDelLugar.length > 0
+                  ? `Ver quién atiende (${vista.especialidadesEnFicha.length} especialidades)`
+                  : `Ver especialidades (${vista.especialidadesEnFicha.length})`}
               </Link>
             ) : null}
           </div>

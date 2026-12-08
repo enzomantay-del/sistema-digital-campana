@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
 import { FichaProfesionalEnLugar } from "@/components/FichaProfesionalEnLugar";
 import { LayoutFichaPublica } from "@/components/LayoutFichaPublica";
-import { agruparPorEspecialidad, equipoPublicadoEnLugar } from "@/lib/lugarEquipo";
+import { especialidadesDesdeCampo } from "@/lib/especialidades";
+import { agruparEspecialidadesPublicasLugar, equipoPublicadoEnLugar } from "@/lib/lugarEquipo";
 import { prisma } from "@/lib/prisma";
 
 export default async function EspecialidadesDelLugar({ params }: { params: Promise<{ id: string }> }) {
@@ -11,7 +12,8 @@ export default async function EspecialidadesDelLugar({ params }: { params: Promi
   const lugar = await prisma.place.findUnique({ where: { id } });
   if (!lugar || !lugar.published || lugar.kind === "farmacia") notFound();
   const { profesionalesDetalle, cantidad } = await equipoPublicadoEnLugar(id);
-  const grupos = agruparPorEspecialidad(profesionalesDetalle);
+  const institucionales = especialidadesDesdeCampo(lugar.specialties);
+  const grupos = agruparEspecialidadesPublicasLugar(institucionales, profesionalesDetalle);
 
   return (
     <LayoutFichaPublica>
@@ -35,20 +37,28 @@ export default async function EspecialidadesDelLugar({ params }: { params: Promi
               <section key={especialidad} className="grid gap-2">
                 <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-2">
                   <h2 className="text-2xl font-bold">{especialidad}</h2>
-                  <Link
-                    href={`/lugar/${lugar.id}/profesionales?especialidad=${encodeURIComponent(especialidad)}`}
-                    className="text-sm font-semibold text-link"
-                  >
-                    {profesionales.length === 1 ? "Ver 1 profesional" : `Ver los ${profesionales.length} profesionales`}
-                  </Link>
+                  {profesionales.length > 0 ? (
+                    <Link
+                      href={`/lugar/${lugar.id}/profesionales?especialidad=${encodeURIComponent(especialidad)}`}
+                      className="text-sm font-semibold text-link"
+                    >
+                      {profesionales.length === 1 ? "Ver 1 profesional" : `Ver los ${profesionales.length} profesionales`}
+                    </Link>
+                  ) : null}
                 </div>
-                <ul className="lista-profesionales-lugar">
-                  {profesionales.map((persona) => (
-                    <li key={persona.id}>
-                      <FichaProfesionalEnLugar persona={persona} enLista />
-                    </li>
-                  ))}
-                </ul>
+                {profesionales.length > 0 ? (
+                  <ul className="lista-profesionales-lugar">
+                    {profesionales.map((persona) => (
+                      <li key={persona.id}>
+                        <FichaProfesionalEnLugar persona={persona} enLista />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted">
+                    Especialidad ofrecida en el consultorio. Consultá recepción o el listado de profesionales.
+                  </p>
+                )}
               </section>
             ))}
           </div>
