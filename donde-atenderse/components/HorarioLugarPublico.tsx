@@ -1,6 +1,11 @@
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
 import { ListaHorarioTexto } from "@/components/ListaHorarioTexto";
-import { lineasHorarioLugar, lineasHorarioRecepcionPublico, lugarTieneGuardia24h } from "@/lib/placeSchedule";
+import {
+  lineasHorarioLugar,
+  lineasHorarioRecepcionPublico,
+  lugarMuestraHorarioRecepcion,
+  lugarTieneGuardia24h,
+} from "@/lib/placeSchedule";
 
 export function HorarioLugarPublico({
   scheduleNote,
@@ -15,10 +20,12 @@ export function HorarioLugarPublico({
   const recepcion = guardia
     ? lineasHorarioRecepcionPublico(scheduleNote)
     : lineasHorarioLugar(scheduleNote);
-  const horario = recepcion.length > 0 ? recepcion : lineasHorarioLugar(scheduleNote).length > 0 ? [] : lineasFallback;
-  const muestraRecepcion = guardia && recepcion.length > 0;
+  const hayRecepcion = lugarMuestraHorarioRecepcion(scheduleNote);
+  const horarioSinGuardia = guardia ? recepcion : recepcion.length > 0 ? recepcion : lineasFallback;
 
-  if (!guardia && horario.length === 0 && !textoFallback.trim()) return null;
+  if (!guardia && recepcion.length === 0 && lineasFallback.length === 0 && !textoFallback.trim()) {
+    return null;
+  }
 
   return (
     <section className="grid gap-3">
@@ -32,14 +39,17 @@ export function HorarioLugarPublico({
           <p className="text-sm text-muted">Todos los días, las 24 horas.</p>
         </div>
       ) : null}
-      {muestraRecepcion ? (
+      {guardia && hayRecepcion ? (
         <div className="grid gap-2">
-          <h3 className="text-sm font-semibold text-ink">Horario de recepción</h3>
-          <ListaHorarioTexto lineas={recepcion} scheduleNote={scheduleNote} />
+          <h3 className="text-base font-semibold text-ink">Horario de recepción</h3>
+          <ListaHorarioTexto
+            lineas={horarioSinGuardia.length > 0 ? horarioSinGuardia : lineasHorarioLugar(scheduleNote)}
+            scheduleNote={scheduleNote}
+          />
         </div>
-      ) : horario.length > 0 ? (
-        <ListaHorarioTexto lineas={horario} scheduleNote={scheduleNote} />
-      ) : textoFallback.trim() ? (
+      ) : !guardia && horarioSinGuardia.length > 0 ? (
+        <ListaHorarioTexto lineas={horarioSinGuardia} scheduleNote={scheduleNote} />
+      ) : !guardia && textoFallback.trim() ? (
         <ListaHorarioTexto lineas={[textoFallback]} scheduleNote={scheduleNote} />
       ) : null}
     </section>
