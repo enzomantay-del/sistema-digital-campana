@@ -3,7 +3,7 @@
 export const SERVICIOS_LUGAR_GRUPOS = [
   { id: "urgencias_internacion", titulo: "Urgencias e internación" },
   { id: "cirugia", titulo: "Cirugía" },
-  { id: "especialidades", titulo: "Especialidades médicas y ambulatorio" },
+  { id: "especialidades", titulo: "Consultorios y especialidades" },
   { id: "diagnostico", titulo: "Diagnóstico y estudios" },
   { id: "terapeuticos", titulo: "Tratamientos y apoyo" },
   { id: "institucional", titulo: "Servicios del centro" },
@@ -22,6 +22,8 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
   { id: "internacion", label: "Internación", grupo: "urgencias_internacion" },
   { id: "uti", label: "Terapia intensiva (UTI)", grupo: "urgencias_internacion" },
   { id: "maternidad", label: "Maternidad", grupo: "urgencias_internacion" },
+  { id: "partos", label: "Partos", grupo: "urgencias_internacion" },
+  { id: "cesareas", label: "Cesáreas", grupo: "urgencias_internacion" },
   { id: "neonatologia", label: "Neonatología", grupo: "urgencias_internacion" },
   { id: "pediatria_hospital", label: "Internación pediátrica", grupo: "urgencias_internacion" },
 
