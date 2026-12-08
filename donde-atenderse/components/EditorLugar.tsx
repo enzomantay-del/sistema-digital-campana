@@ -19,7 +19,7 @@ import {
   type LugarOpcionPresencia,
 } from "@/lib/placePresence";
 import { SelectorPresenciaLugares } from "@/components/SelectorPresenciaLugares";
-import { serviciosPorGrupoParaEditor } from "@/lib/placeServices";
+import { servicioResumenOcultoEnVista, serviciosPorGrupoParaEditor } from "@/lib/placeServices";
 import type { ObrasModoLugar } from "@/lib/placeObras";
 import { notaHorarioParaGuardar } from "@/lib/placeSchedule";
 import { EditorLineasContacto } from "@/components/EditorLineasContacto";
@@ -286,20 +286,30 @@ export function EditorLugar({
           <section className="grid gap-3">
             <h2 className="text-2xl font-semibold">Servicios del lugar</h2>
             <p className="text-sm text-muted">
-              Marcá especialidades, estudios y servicios del centro (por ejemplo sanatorio con guardia, TC, cardiología).
-              Aparecen en la ficha pública.
+              Elegí por categoría. Si marcás especialidades o estudios concretos (pediatría, TC, etc.), no hace falta marcar
+              también «ambulatorio» o «diagnóstico por imágenes»: en la ficha se agrupan solos y sin repetir.
             </p>
-            <div className="grid gap-6">
+            <div className="grid gap-3">
               {serviciosPorGrupoParaEditor(borrador.kind).map((bloque) => (
-                <fieldset key={bloque.titulo} className="grid gap-2">
-                  <legend className="text-sm font-semibold text-ink">{bloque.titulo}</legend>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <details key={bloque.titulo} className="rounded-2xl border border-line bg-white/80 px-3 py-2 sm:px-4">
+                  <summary className="cursor-pointer py-2 text-sm font-semibold text-ink">{bloque.titulo}</summary>
+                  <div className="grid grid-cols-1 gap-2 pb-3 sm:grid-cols-2">
                     {bloque.servicios.map((servicio) => {
                       const activo = borrador.servicios.includes(servicio.id);
+                      const ocultoEnFicha = servicioResumenOcultoEnVista(servicio.id, borrador.servicios);
                       return (
                         <label
                           key={servicio.id}
-                          className={activo ? "pastilla pastilla-compacta pastilla-activa" : "pastilla pastilla-compacta"}
+                          className={
+                            activo
+                              ? `pastilla pastilla-compacta pastilla-activa${ocultoEnFicha ? " opacity-70" : ""}`
+                              : "pastilla pastilla-compacta"
+                          }
+                          title={
+                            ocultoEnFicha
+                              ? "Marcado, pero en la ficha no se repite porque ya hay ítems más específicos del mismo bloque."
+                              : undefined
+                          }
                         >
                           <input
                             className="sr-only"
@@ -318,7 +328,7 @@ export function EditorLugar({
                       );
                     })}
                   </div>
-                </fieldset>
+                </details>
               ))}
             </div>
           </section>

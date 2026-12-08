@@ -3,7 +3,7 @@
 export const SERVICIOS_LUGAR_GRUPOS = [
   { id: "urgencias_internacion", titulo: "Urgencias e internación" },
   { id: "cirugia", titulo: "Cirugía" },
-  { id: "especialidades", titulo: "Especialidades médicas y ambulatorio" },
+  { id: "especialidades", titulo: "Consultorios y especialidades" },
   { id: "diagnostico", titulo: "Diagnóstico y estudios" },
   { id: "terapeuticos", titulo: "Tratamientos y apoyo" },
   { id: "institucional", titulo: "Servicios del centro" },
@@ -138,4 +138,131 @@ export function serviciosPorGrupoParaEditor(kind: string): { titulo: string; ser
       servicios: bloque.servicios.filter((item) => permitidos.has(item.id)),
     }))
     .filter((bloque) => bloque.servicios.length > 0);
+}
+
+const IDS_IMAGENES_VISTA = new Set<ServicioLugarId>([
+  "ecografia",
+  "ecografia_doppler",
+  "radiografia",
+  "tomografia_computada",
+  "resonancia_magnetica",
+  "mamografia",
+  "densitometria_osea",
+  "medicina_nuclear",
+  "imagenologia_digital",
+  "imagenes_propio",
+]);
+
+/** Genéricos que no se muestran si ya hay ítems concretos del mismo bloque. */
+const SERVICIOS_RESUMEN_VISTA: Partial<Record<ServicioLugarId, { grupo: ServicioLugarGrupoId; siHayOtro: boolean }>> = {
+  ambulatorio: {
+    grupo: "especialidades",
+    siHayOtro: true,
+  },
+  imagenes_propio: {
+    grupo: "diagnostico",
+    siHayOtro: true,
+  },
+  imagenologia_digital: {
+    grupo: "diagnostico",
+    siHayOtro: true,
+  },
+};
+
+export type BloqueServiciosVista = {
+  titulo: string;
+  /** Lista simple o vacía si hay subtitulos. */
+  items: string[];
+  subtitulos?: { titulo: string; items: string[] }[];
+};
+
+function tituloGrupoVista(grupoId: ServicioLugarGrupoId): string {
+  switch (grupoId) {
+    case "especialidades":
+      return "Consultorios y especialidades";
+    case "diagnostico":
+      return "Estudios y diagnóstico";
+    default:
+      return SERVICIOS_LUGAR_GRUPOS.find((g) => g.id === grupoId)?.titulo ?? grupoId;
+  }
+}
+
+function ordenarEtiquetas(items: string[]): string[] {
+  return [...items].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+/** Quita ítems «paraguas» cuando ya hay especialidades o estudios concretos marcados. */
+export function filtrarServiciosRedundantesVista(ids: ServicioLugarId[]): ServicioLugarId[] {
+  const set = new Set(ids);
+  const enGrupo = (grupo: ServicioLugarGrupoId) =>
+    SERVICIOS_LUGAR.filter((s) => s.grupo === grupo && set.has(s.id)).map((s) => s.id);
+
+  for (const [resumenId, regla] of Object.entries(SERVICIOS_RESUMEN_VISTA) as [
+    ServicioLugarId,
+    (typeof SERVICIOS_RESUMEN_VISTA)[ServicioLugarId],
+  ][]) {
+    if (!regla || !set.has(resumenId)) continue;
+    const delGrupo = enGrupo(regla.grupo);
+    const hayOtro =
+      regla.siHayOtro &&
+      delGrupo.some((id) => {
+        if (id === resumenId) return false;
+        if (resumenId === "imagenes_propio" || resumenId === "imagenologia_digital") {
+          return IDS_IMAGENES_VISTA.has(id) && id !== resumenId;
+        }
+        return true;
+      });
+    if (hayOtro) set.delete(resumenId);
+  }
+  return [...set];
+}
+
+export function servicioResumenOcultoEnVista(
+  servicioId: ServicioLugarId,
+  seleccionados: string[],
+): boolean {
+  const ids = filtrarServiciosRedundantesVista(seleccionados.filter((id) => IDS_VALIDOS.has(id)) as ServicioLugarId[]);
+  return seleccionados.includes(servicioId) && !ids.includes(servicioId);
+}
+
+export function serviciosAgrupadosParaVista(kind: string, ids: string[]): BloqueServiciosVista[] {
+  const filtrados = filtrarServiciosRedundantesVista(
+    serviciosIdsParaVista(kind, ids).filter((id): id is ServicioLugarId => IDS_VALIDOS.has(id)),
+  );
+  const porGrupo = new Map<ServicioLugarGrupoId, ServicioLugarId[]>();
+  for (const id of filtrados) {
+    const def = SERVICIOS_LUGAR.find((s) => s.id === id);
+    if (!def) continue;
+    const lista = porGrupo.get(def.grupo) ?? [];
+    lista.push(id);
+    porGrupo.set(def.grupo, lista);
+  }
+
+  const salida: BloqueServiciosVista[] = [];
+  for (const grupo of SERVICIOS_LUGAR_GRUPOS) {
+    const idsGrupo = porGrupo.get(grupo.id);
+    if (!idsGrupo?.length) continue;
+
+    if (grupo.id === "diagnostico") {
+      const imagenes = idsGrupo.filter((id) => IDS_IMAGENES_VISTA.has(id));
+      const otros = idsGrupo.filter((id) => !IDS_IMAGENES_VISTA.has(id));
+      if (imagenes.length > 0 && otros.length > 0) {
+        salida.push({
+          titulo: tituloGrupoVista(grupo.id),
+          items: [],
+          subtitulos: [
+            { titulo: "Diagnóstico por imágenes", items: ordenarEtiquetas(imagenes.map(etiquetaServicioLugar)) },
+            { titulo: "Laboratorio y otros estudios", items: ordenarEtiquetas(otros.map(etiquetaServicioLugar)) },
+          ],
+        });
+        continue;
+      }
+    }
+
+    salida.push({
+      titulo: tituloGrupoVista(grupo.id),
+      items: ordenarEtiquetas(idsGrupo.map(etiquetaServicioLugar)),
+    });
+  }
+  return salida;
 }

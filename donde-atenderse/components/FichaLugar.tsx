@@ -5,6 +5,7 @@ import { HorarioLugarPublico } from "@/components/HorarioLugarPublico";
 import { ListaHorarioTexto } from "@/components/ListaHorarioTexto";
 import { ListaObrasCompacta } from "@/components/ListaObrasCompacta";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
+import { ListaServiciosLugar } from "@/components/ListaServiciosLugar";
 import { tieneContactosEnCampo } from "@/lib/contactosCampo";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { enlaceMaps, etiquetaLugar } from "@/lib/format";
@@ -181,19 +182,13 @@ export function FichaLugar({
         </section>
       ) : null}
 
-      {vista.servicios.length > 0 ? (
+      {vista.serviciosPorCategoria.length > 0 ? (
         <section className="grid gap-3">
           <h2 className="enlace-icono text-2xl font-semibold">
             <IconoCercalud nombre="areas" size={24} className="shrink-0 text-menta" />
             Servicios
           </h2>
-          <ul className="flex flex-wrap gap-2">
-            {vista.servicios.map((servicio) => (
-              <li key={servicio} className="pastilla pastilla-compacta pastilla-activa">
-                {servicio}
-              </li>
-            ))}
-          </ul>
+          <ListaServiciosLugar bloques={vista.serviciosPorCategoria} />
         </section>
       ) : null}
 
