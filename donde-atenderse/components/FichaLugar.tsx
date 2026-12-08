@@ -5,6 +5,7 @@ import { HorarioLugarPublico } from "@/components/HorarioLugarPublico";
 import { ListaHorarioTexto } from "@/components/ListaHorarioTexto";
 import { ListaObrasCompacta } from "@/components/ListaObrasCompacta";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
+import { tieneContactosEnCampo } from "@/lib/contactosCampo";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { enlaceMaps, etiquetaLugar } from "@/lib/format";
 import { CompartirFichaLugar } from "@/components/CompartirFichaLugar";
@@ -217,7 +218,7 @@ export function FichaLugar({
         <ListaObrasCompacta obras={vista.obras} etiqueta="Obras sociales" />
       ) : null}
 
-      {vista.whatsapp || vista.telefono ? (
+      {tieneContactosEnCampo(vista.whatsapp) || tieneContactosEnCampo(vista.telefono) ? (
         <section className="grid gap-3">
           <h2 className="enlace-icono text-xl font-semibold">
             <IconoCercalud nombre="contacto-directo" size={22} className="shrink-0 text-menta" />

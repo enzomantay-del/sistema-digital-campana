@@ -6,6 +6,7 @@ import type { BorradorLugar } from "@/lib/draft";
 import { MODOS_OBRAS_LUGAR, obrasModoEfectivo } from "@/lib/placeObras";
 import { sincronizarPresenciaLugar } from "@/lib/placePresence";
 import { serviciosCampoDesdeIds } from "@/lib/placeServices";
+import { normalizarCampoContacto } from "@/lib/contactosCampo";
 import { horarioLugarParaGuardar, notaHorarioParaGuardar, validarHorarioLugar } from "@/lib/placeSchedule";
 
 export type GuardadoLugar =
@@ -59,8 +60,8 @@ export async function guardarLugarCore(placeId: string, borrador: BorradorLugar,
         kind: borradorLimpio.kind,
         locality: borradorLimpio.locality,
         address: borradorLimpio.address.trim(),
-        whatsapp: borradorLimpio.whatsapp.trim(),
-        phone: borradorLimpio.phone.trim(),
+        whatsapp: normalizarCampoContacto(borradorLimpio.whatsapp),
+        phone: normalizarCampoContacto(borradorLimpio.phone),
         scheduleNote: notaHorarioParaGuardar(borradorLimpio.schedule, borradorLimpio.scheduleLegacy),
         services: serviciosCampoDesdeIds(borradorLimpio.servicios ?? []),
         obrasMode: MODOS_OBRAS_LUGAR.some((item) => item.id === borradorLimpio.obrasMode)

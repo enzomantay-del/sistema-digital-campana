@@ -22,6 +22,7 @@ import { SelectorPresenciaLugares } from "@/components/SelectorPresenciaLugares"
 import { serviciosPorGrupoParaEditor } from "@/lib/placeServices";
 import type { ObrasModoLugar } from "@/lib/placeObras";
 import { notaHorarioParaGuardar } from "@/lib/placeSchedule";
+import { EditorLineasContacto } from "@/components/EditorLineasContacto";
 import { armarVistaLugar } from "@/lib/view";
 
 function clave() {
@@ -222,14 +223,20 @@ export function EditorLugar({
             Dirección
             <input className="campo" value={borrador.address} onChange={(event) => cambiar({ address: event.target.value })} />
           </label>
-          <label className="grid gap-1">
-            WhatsApp
-            <input className="campo" value={borrador.whatsapp} onChange={(event) => cambiar({ whatsapp: event.target.value })} />
-          </label>
-          <label className="grid gap-1">
-            Teléfono fijo
-            <input className="campo" value={borrador.phone} onChange={(event) => cambiar({ phone: event.target.value })} />
-          </label>
+          <EditorLineasContacto
+            titulo="WhatsApp"
+            ayuda="Podés cargar más de un número (consultorios, guardia, administración). El nombre es opcional y se ve en la ficha."
+            valorCampo={borrador.whatsapp}
+            onCampoChange={(whatsapp) => cambiar({ whatsapp })}
+            placeholderNumero="Ej.: 3757 421234"
+          />
+          <EditorLineasContacto
+            titulo="Teléfono fijo"
+            ayuda="Varios teléfonos del sanatorio o centro. Usá el nombre para distinguirlos (Central, Guardia, etc.)."
+            valorCampo={borrador.phone}
+            onCampoChange={(phone) => cambiar({ phone })}
+            placeholderNumero="Ej.: 03757 421234"
+          />
           <fieldset className="grid gap-3">
             <legend className="font-semibold">Horario del lugar</legend>
             <HorarioLugarEditor
