@@ -120,6 +120,14 @@ export const SUBESPECIALIDADES_POR_ESPECIALIDAD: Partial<
     "Acné y rosácea",
     "Dermatitis y alergias cutáneas",
   ],
+  Flebología: ["Várices y arañas vasculares", "Úlceras venosas", "Trombosis venosa"],
+  Hematología: [
+    "Anemias",
+    "Trastornos de la coagulación",
+    "Hemofilia",
+    "Leucemias y linfomas",
+    "Trasplante de médula ósea",
+  ],
   Urología: ["Andrología", "Litiasis urinaria", "Urología oncológica", "Urología pediátrica"],
   Neurología: ["Epilepsia", "Cefaleas", "Enfermedades neurodegenerativas", "Neurología vascular", "Neuropediatría"],
   "Cirugía general": [

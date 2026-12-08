@@ -16,6 +16,8 @@ export const ESPECIALIDADES_CATALOGO = [
   "Fonoaudiología",
   "Nutrición",
   "Dermatología",
+  "Flebología",
+  "Hematología",
   "Alergia e inmunología",
   "Cosmetología",
   "Estética",
