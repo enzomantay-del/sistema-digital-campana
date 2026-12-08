@@ -88,6 +88,10 @@ export type VistaLugar = {
   mostrarObrasLista: boolean;
   placeId: string;
   cantidadProfesionales: number;
+  /** Listado institucional (panel secretaría → especialidades del lugar). */
+  especialidadesDelLugar: string[];
+  /** Lo que se muestra en la ficha: institucional si existe; si no, las del equipo. */
+  especialidadesEnFicha: string[];
   especialidades: string[];
   actualizacion: string;
   datosVerificados: boolean;
@@ -296,6 +300,19 @@ export function armarVistaLugar(input: {
     mostrarObrasLista: obrasPresentacion.mostrarLista,
     placeId: input.placeId,
     cantidadProfesionales: input.cantidadProfesionales,
+    especialidadesDelLugar: (() => {
+      const delLugar = especialidadesDesdeCampo(input.specialtiesPlace).sort((a, b) =>
+        a.localeCompare(b, "es"),
+      );
+      return delLugar;
+    })(),
+    especialidadesEnFicha: (() => {
+      const delLugar = especialidadesDesdeCampo(input.specialtiesPlace);
+      if (delLugar.length > 0) {
+        return [...new Set(delLugar)].sort((a, b) => a.localeCompare(b, "es"));
+      }
+      return [...new Set(input.especialidades)].sort((a, b) => a.localeCompare(b, "es"));
+    })(),
     especialidades: [
       ...new Set([
         ...especialidadesDesdeCampo(input.specialtiesPlace),
