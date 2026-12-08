@@ -16,6 +16,8 @@ import {
   validarHorarioLugar,
 } from "@/lib/placeSchedule";
 import { puedeEditarProfesional, secretariaPuedeGuardarFicha } from "@/lib/permisosProfesional";
+import { atribucionAlGuardar } from "@/lib/actualizacionFicha";
+import { atribucionAlGuardar } from "@/lib/actualizacionFicha";
 import { validarBorradorProfesional } from "@/lib/validarProfesional";
 import { FOTO_MAX_BYTES, tipoYExtensionFoto } from "@/lib/validarFoto";
 
@@ -367,6 +369,24 @@ async function guardarProfesionalInterno(
       revalidatePath(`/panel/cargas/${lugar.placeId}`);
     }
   }
+
+  const lugarCtx =
+    placeIdsEnCarga[0] != null
+      ? (
+          await prisma.place.findUnique({
+            where: { id: placeIdsEnCarga[0] },
+            select: { name: true },
+          })
+        )?.name
+      : user.places[0]?.place.name;
+
+  await prisma.professional.update({
+    where: { id: professional.id },
+    data: atribucionAlGuardar(user, {
+      modo,
+      placeName: lugarCtx,
+    }),
+  });
 
   return { ok: true, rows, professionalId: professional.id };
 }

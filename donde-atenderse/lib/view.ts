@@ -16,6 +16,7 @@ import {
   serviciosIdsParaVista,
   type BloqueServiciosVista,
 } from "./placeServices";
+import { fraseActualizacionDirectorio } from "./actualizacionFicha";
 import { lineasHorarioLugar, textoHorarioLugarPublico } from "./placeSchedule";
 import { lineaHorario, ordenarTurnos, type FilaHorario, type LineaHorario } from "./schedule";
 
@@ -173,6 +174,8 @@ function sedesPorLugar(lineas: VistaLinea[]): VistaSedeProfesional[] {
 }
 
 export function armarVistaProfesional(input: {
+  updatedByRole?: string | null;
+  updatedByContext?: string | null;
   fullName: string;
   specialty: string;
   specialties?: string | null;
@@ -230,7 +233,12 @@ export function armarVistaProfesional(input: {
     obras: input.obras?.length
       ? input.obras
       : [...new Set(lineas.flatMap((linea) => linea.obrasLugar ?? []))].sort((a, b) => a.localeCompare(b, "es")),
-    actualizacion: frase(ultima, nombre),
+    actualizacion: fraseActualizacionDirectorio(
+      fechaMasReciente(ultima, input.updatedAt),
+      input.updatedByRole,
+      input.updatedByContext,
+      { professionalName: nombre },
+    ),
     datosVerificados: datosActualizadosRecientes(
       fechaMasReciente(input.updatedAt, ...input.filas.map((fila) => fila.professionalUpdatedAt)),
     ),
@@ -240,6 +248,8 @@ export function armarVistaProfesional(input: {
 }
 
 export function armarVistaLugar(input: {
+  updatedByRole?: string | null;
+  updatedByContext?: string | null;
   placeId: string;
   name: string;
   kind: string;
@@ -292,7 +302,7 @@ export function armarVistaLugar(input: {
         ...input.especialidades,
       ]),
     ].sort((a, b) => a.localeCompare(b, "es")),
-    actualizacion: frase(input.updatedAt, input.name),
+    actualizacion: fraseActualizacionDirectorio(input.updatedAt, input.updatedByRole, input.updatedByContext),
     datosVerificados: datosActualizadosRecientes(
       fechaMasReciente(input.updatedAt, ...input.filas.map((fila) => fila.placeUpdatedAt)),
     ),

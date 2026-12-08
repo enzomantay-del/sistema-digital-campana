@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import type { UsuarioSesion } from "@/lib/auth";
-import { esAdmin } from "@/lib/auth";
+import { esAdmin, esSecretaria } from "@/lib/auth";
 import { LOCALIDADES, TIPOS_LUGAR } from "@/lib/constants";
 import type { BorradorLugar } from "@/lib/draft";
 import { MODOS_OBRAS_LUGAR, obrasModoEfectivo } from "@/lib/placeObras";
 import { sincronizarPresenciaLugar } from "@/lib/placePresence";
 import { serviciosCampoDesdeIds } from "@/lib/placeServices";
+import { atribucionAlGuardar } from "@/lib/actualizacionFicha";
 import { normalizarCampoContacto } from "@/lib/contactosCampo";
 import { horarioLugarParaGuardar, notaHorarioParaGuardar, validarHorarioLugar } from "@/lib/placeSchedule";
 
@@ -53,6 +54,7 @@ export async function guardarLugarCore(placeId: string, borrador: BorradorLugar,
     const lugar = await prisma.place.findUnique({ where: { id: placeId } });
     if (!lugar) return { ok: false, error: "Ese lugar ya no está." };
 
+    const modoGuardado = esAdmin(user) ? "admin" : esSecretaria(user) ? "secretaria" : "propio";
     await prisma.place.update({
       where: { id: placeId },
       data: {
@@ -68,6 +70,7 @@ export async function guardarLugarCore(placeId: string, borrador: BorradorLugar,
           ? borradorLimpio.obrasMode
           : obrasModoEfectivo(borradorLimpio.kind, lugar.obrasMode),
         published: lugar.published,
+        ...atribucionAlGuardar(user, { modo: modoGuardado, placeName: borradorLimpio.name.trim() }),
       },
     });
 

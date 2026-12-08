@@ -82,6 +82,8 @@ export default async function PaginaLugar({ params }: { params: Promise<{ id: st
     especialidades: equipo.especialidades,
     specialtiesPlace: lugar.specialties,
     updatedAt: lugar.updatedAt,
+    updatedByRole: lugar.updatedByRole,
+    updatedByContext: lugar.updatedByContext,
     services: lugar.services,
     studies: lugar.studies,
     sedesDondeAtiende: presencias.sedesDondeAtiende,

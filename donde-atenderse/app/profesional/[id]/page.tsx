@@ -74,6 +74,8 @@ export default async function PaginaProfesional({ params }: { params: Promise<{ 
     agendaPhone: persona.agendaPhone,
     obras: persona.obras.map((item) => item.obra.name),
     updatedAt: persona.updatedAt,
+    updatedByRole: persona.updatedByRole,
+    updatedByContext: persona.updatedByContext,
     filas: asistenciasEnLugaresPublicados(persona.attendances).map(filaHorario),
   });
   return (

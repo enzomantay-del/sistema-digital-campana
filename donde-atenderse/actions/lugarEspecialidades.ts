@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { esAdmin, esSecretaria, usuarioActual } from "@/lib/auth";
 import { campoDesdeEspecialidades } from "@/lib/especialidades";
+import { atribucionAlGuardar } from "@/lib/actualizacionFicha";
 import { prisma } from "@/lib/prisma";
 
 export async function guardarEspecialidadesLugar(
@@ -16,9 +17,16 @@ export async function guardarEspecialidadesLugar(
     esAdmin(user) || (esSecretaria(user) && user.places.some((item) => item.placeId === placeId));
   if (!esEditor) return { ok: false, error: "No podés editar este lugar." };
 
+  const lugar = await prisma.place.findUnique({ where: { id: placeId }, select: { name: true } });
   await prisma.place.update({
     where: { id: placeId },
-    data: { specialties: campoDesdeEspecialidades(especialidades) },
+    data: {
+      specialties: campoDesdeEspecialidades(especialidades),
+      ...atribucionAlGuardar(user, {
+        modo: esAdmin(user) ? "admin" : "secretaria",
+        placeName: lugar?.name,
+      }),
+    },
   });
 
   revalidatePath(`/lugar/${placeId}`);
