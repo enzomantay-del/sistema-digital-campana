@@ -25,10 +25,6 @@ import { notaHorarioParaGuardar } from "@/lib/placeSchedule";
 import { EditorLineasContacto } from "@/components/EditorLineasContacto";
 import { armarVistaLugar } from "@/lib/view";
 
-function clave() {
-  return `tmp-${Math.random().toString(36).slice(2)}`;
-}
-
 export function EditorLugar({
   placeId,
   inicial,

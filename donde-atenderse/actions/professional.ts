@@ -17,7 +17,6 @@ import {
 } from "@/lib/placeSchedule";
 import { puedeEditarProfesional, secretariaPuedeGuardarFicha } from "@/lib/permisosProfesional";
 import { atribucionAlGuardar } from "@/lib/actualizacionFicha";
-import { atribucionAlGuardar } from "@/lib/actualizacionFicha";
 import { validarBorradorProfesional } from "@/lib/validarProfesional";
 import { FOTO_MAX_BYTES, tipoYExtensionFoto } from "@/lib/validarFoto";
 
