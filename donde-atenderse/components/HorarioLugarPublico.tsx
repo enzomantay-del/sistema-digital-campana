@@ -26,7 +26,9 @@ export function HorarioLugarPublico({
       {guardia ? (
         <div className="rounded-2xl border-2 border-warn/50 bg-gradient-to-r from-amber-50 to-white px-4 py-3 shadow-sm">
           <p className="text-lg font-bold tracking-tight text-ink">Guardia las 24 horas</p>
-          <p className="text-sm text-muted">Atención de urgencia y guardia en el bloque indicado abajo.</p>
+          <p className="text-sm text-muted">
+            Todos los días, las 24 horas. Abajo va el horario de consultorios y atención ambulatoria (si el lugar lo cargó).
+          </p>
         </div>
       ) : null}
       {horario.length > 0 ? (

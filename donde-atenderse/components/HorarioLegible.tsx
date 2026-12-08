@@ -21,20 +21,27 @@ function TarjetaFranja({
       <p className={tituloClase}>{franja.diasLabel}</p>
       {franja.cerrado ? (
         <p className={`mt-0.5 ${turnoClase} text-muted`}>Cerrado</p>
-      ) : franja.guardia24 ? (
-        <p className={`mt-0.5 ${turnoClase} font-medium text-ink`}>Guardia las 24 h</p>
       ) : (
-        <ul className="mt-1 grid gap-0.5">
-          {franja.turnos.map((turno) => (
-            <li
-              key={`${franja.diasLabel}-${turno.label}`}
-              className={`flex flex-wrap items-baseline gap-x-2 gap-y-0.5 ${turnoClase}`}
-            >
-              <span className="font-medium text-link">{turno.label}</span>
-              <span className="tabular-nums font-medium text-ink">{turno.rango}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-0.5 grid gap-0.5">
+          {franja.guardia24 ? (
+            <p className={`${turnoClase} font-medium text-ink`}>Guardia las 24 h</p>
+          ) : null}
+          {franja.turnos.length > 0 ? (
+            <ul className="grid gap-0.5">
+              {franja.turnos.map((turno) => (
+                <li
+                  key={`${franja.diasLabel}-${turno.label}`}
+                  className={`flex flex-wrap items-baseline gap-x-2 gap-y-0.5 ${turnoClase}`}
+                >
+                  <span className="font-medium text-link">{turno.label}</span>
+                  <span className="tabular-nums font-medium text-ink">{turno.rango}</span>
+                </li>
+              ))}
+            </ul>
+          ) : franja.guardia24 ? null : (
+            <p className={`${turnoClase} text-muted`}>Sin turno cargado</p>
+          )}
+        </div>
       )}
     </li>
   );
