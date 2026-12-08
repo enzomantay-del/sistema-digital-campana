@@ -192,22 +192,6 @@ export function FichaLugar({
         </section>
       ) : null}
 
-      {vista.estudios.length > 0 ? (
-        <section className="grid gap-3">
-          <h2 className="enlace-icono text-2xl font-semibold">
-            <IconoCercalud nombre="estudios" size={24} className="shrink-0 text-menta" />
-            Estudios
-          </h2>
-          {vista.estudios.map((estudio) => (
-            <div key={estudio.nombre} className="border-t border-line pt-3">
-              <p className="font-semibold">{estudio.nombre}</p>
-              {estudio.atencion ? <p>{estudio.atencion}</p> : null}
-              {estudio.preparacion ? <p className="text-muted">{estudio.preparacion}</p> : null}
-            </div>
-          ))}
-        </section>
-      ) : null}
-
       {vista.obrasNota ? <p className="text-sm text-muted">{vista.obrasNota}</p> : null}
       {vista.mostrarObrasLista && vista.obras.length > 0 ? (
         <ListaObrasCompacta obras={vista.obras} etiqueta="Obras sociales" />

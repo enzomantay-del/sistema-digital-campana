@@ -361,30 +361,10 @@ export function EditorLugar({
             </p>
           </section>
         ) : (
-          <section className="grid gap-4">
-            <h2 className="text-2xl font-semibold">Estudios</h2>
-            {borrador.studies.map((estudio) => (
-              <div key={estudio.key} className="grid gap-3 border-t border-line pt-4">
-                <input className="campo" placeholder="Nombre del estudio" value={estudio.name} onChange={(event) => cambiarEstudio(estudio.key, { name: event.target.value })} />
-                <select className="campo" value={estudio.attention} onChange={(event) => cambiarEstudio(estudio.key, { attention: event.target.value })}>
-                  <option value="">Sin aclarar</option>
-                  <option value="turno">Con turno</option>
-                  <option value="orden">Por orden de llegada</option>
-                </select>
-                <input className="campo" placeholder="Preparación, si hace falta" value={estudio.preparation} onChange={(event) => cambiarEstudio(estudio.key, { preparation: event.target.value })} />
-                <button type="button" className="w-fit font-semibold text-accent" onClick={() => cambiar({ studies: borrador.studies.filter((item) => item.key !== estudio.key) })}>
-                  Quitar estudio
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              className="boton-suave w-fit"
-              onClick={() => cambiar({ studies: [...borrador.studies, { key: clave(), name: "", preparation: "", attention: "turno" }] })}
-            >
-              Agregar un estudio
-            </button>
-          </section>
+          <p className="text-sm text-muted">
+            Ecografías, laboratorio, TC y demás estudios se marcan en <strong>Servicios del lugar</strong> (bloque
+            Estudios y diagnóstico). Si hace falta aclarar turno o preparación, usá el complemento del horario.
+          </p>
         )}
         <BarraGuardar alFinal />
       </form>
