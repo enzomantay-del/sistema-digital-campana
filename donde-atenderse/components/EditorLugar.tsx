@@ -19,7 +19,7 @@ import {
   type LugarOpcionPresencia,
 } from "@/lib/placePresence";
 import { SelectorPresenciaLugares } from "@/components/SelectorPresenciaLugares";
-import { serviciosLugarParaEditor } from "@/lib/placeServices";
+import { serviciosPorGrupoParaEditor } from "@/lib/placeServices";
 import type { ObrasModoLugar } from "@/lib/placeObras";
 import { notaHorarioParaGuardar } from "@/lib/placeSchedule";
 import { armarVistaLugar } from "@/lib/view";
@@ -279,32 +279,40 @@ export function EditorLugar({
           <section className="grid gap-3">
             <h2 className="text-2xl font-semibold">Servicios del lugar</h2>
             <p className="text-sm text-muted">
-              Marcá lo que ofrece el centro: internación, cirugía, terapia intensiva, etc. Aparece en la ficha pública.
+              Marcá especialidades, estudios y servicios del centro (por ejemplo sanatorio con guardia, TC, cardiología).
+              Aparecen en la ficha pública.
             </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {serviciosLugarParaEditor(borrador.kind).map((servicio) => {
-                const activo = borrador.servicios.includes(servicio.id);
-                return (
-                  <label
-                    key={servicio.id}
-                    className={activo ? "pastilla pastilla-compacta pastilla-activa" : "pastilla pastilla-compacta"}
-                  >
-                    <input
-                      className="sr-only"
-                      type="checkbox"
-                      checked={activo}
-                      onChange={(event) =>
-                        cambiar({
-                          servicios: event.target.checked
-                            ? [...borrador.servicios, servicio.id]
-                            : borrador.servicios.filter((item) => item !== servicio.id),
-                        })
-                      }
-                    />
-                    {servicio.label}
-                  </label>
-                );
-              })}
+            <div className="grid gap-6">
+              {serviciosPorGrupoParaEditor(borrador.kind).map((bloque) => (
+                <fieldset key={bloque.titulo} className="grid gap-2">
+                  <legend className="text-sm font-semibold text-ink">{bloque.titulo}</legend>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {bloque.servicios.map((servicio) => {
+                      const activo = borrador.servicios.includes(servicio.id);
+                      return (
+                        <label
+                          key={servicio.id}
+                          className={activo ? "pastilla pastilla-compacta pastilla-activa" : "pastilla pastilla-compacta"}
+                        >
+                          <input
+                            className="sr-only"
+                            type="checkbox"
+                            checked={activo}
+                            onChange={(event) =>
+                              cambiar({
+                                servicios: event.target.checked
+                                  ? [...borrador.servicios, servicio.id]
+                                  : borrador.servicios.filter((item) => item !== servicio.id),
+                              })
+                            }
+                          />
+                          {servicio.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
             </div>
           </section>
         ) : null}
