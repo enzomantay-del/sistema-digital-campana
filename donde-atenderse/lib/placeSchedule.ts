@@ -270,6 +270,11 @@ export function textoHorarioLugarPublico(note: string) {
   return lineasHorarioLugar(note).join(" ");
 }
 
+/** Franjas y líneas de consultorios / recepción, sin repetir la guardia 24 h. */
+export function lineasHorarioRecepcionPublico(note: string): string[] {
+  return lineasHorarioLugar(note).filter((linea) => !/guardia las 24\s*h/i.test(linea));
+}
+
 export function complementoHorarioLugar(note: string) {
   const datos = parsearScheduleNote(note);
   return datos?.complemento?.trim() ?? "";

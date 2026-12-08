@@ -1,6 +1,6 @@
 import { IconoCercalud } from "@/components/iconos/IconoCercalud";
 import { ListaHorarioTexto } from "@/components/ListaHorarioTexto";
-import { lineasHorarioLugar, lugarTieneGuardia24h } from "@/lib/placeSchedule";
+import { lineasHorarioLugar, lineasHorarioRecepcionPublico, lugarTieneGuardia24h } from "@/lib/placeSchedule";
 
 export function HorarioLugarPublico({
   scheduleNote,
@@ -11,11 +11,14 @@ export function HorarioLugarPublico({
   lineasFallback: string[];
   textoFallback: string;
 }) {
-  const lineas = lineasHorarioLugar(scheduleNote);
-  const horario = lineas.length > 0 ? lineas : lineasFallback;
   const guardia = lugarTieneGuardia24h(scheduleNote);
+  const recepcion = guardia
+    ? lineasHorarioRecepcionPublico(scheduleNote)
+    : lineasHorarioLugar(scheduleNote);
+  const horario = recepcion.length > 0 ? recepcion : lineasHorarioLugar(scheduleNote).length > 0 ? [] : lineasFallback;
+  const muestraRecepcion = guardia && recepcion.length > 0;
 
-  if (horario.length === 0 && !textoFallback.trim()) return null;
+  if (!guardia && horario.length === 0 && !textoFallback.trim()) return null;
 
   return (
     <section className="grid gap-3">
@@ -26,16 +29,19 @@ export function HorarioLugarPublico({
       {guardia ? (
         <div className="rounded-2xl border-2 border-warn/50 bg-gradient-to-r from-amber-50 to-white px-4 py-3 shadow-sm">
           <p className="text-lg font-bold tracking-tight text-ink">Guardia las 24 horas</p>
-          <p className="text-sm text-muted">
-            Todos los días, las 24 horas. Abajo va el horario de consultorios y atención ambulatoria (si el lugar lo cargó).
-          </p>
+          <p className="text-sm text-muted">Todos los días, las 24 horas.</p>
         </div>
       ) : null}
-      {horario.length > 0 ? (
+      {muestraRecepcion ? (
+        <div className="grid gap-2">
+          <h3 className="text-sm font-semibold text-ink">Horario de recepción</h3>
+          <ListaHorarioTexto lineas={recepcion} scheduleNote={scheduleNote} />
+        </div>
+      ) : horario.length > 0 ? (
         <ListaHorarioTexto lineas={horario} scheduleNote={scheduleNote} />
-      ) : (
-        <ListaHorarioTexto lineas={textoFallback.trim() ? [textoFallback] : []} scheduleNote={scheduleNote} />
-      )}
+      ) : textoFallback.trim() ? (
+        <ListaHorarioTexto lineas={[textoFallback]} scheduleNote={scheduleNote} />
+      ) : null}
     </section>
   );
 }

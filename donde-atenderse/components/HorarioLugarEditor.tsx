@@ -229,7 +229,7 @@ function TurnosEditor({
 
   return (
     <>
-      <p className="text-sm font-medium text-ink">Horario ambulatorio (consultorios, administración, estudios con turno)</p>
+      <p className="text-sm font-medium text-ink">Horario de recepción (consultorios, administración, estudios con turno)</p>
       {TURNOS_HORARIO_LUGAR.map((turno) => {
         const datos = franja[turno.id];
         return (
@@ -424,8 +424,7 @@ export function HorarioLugarEditor({
           <span>
             <strong>Guardia las 24 h, todos los días</strong> (lunes a domingo)
             <span className="mt-1 block text-muted">
-              Es independiente del horario de consultorios o atención ambulatoria. Las franjas de abajo son solo para
-              ese otro tipo de atención.
+              Es aparte del horario de recepción que cargás en las franjas de abajo.
             </span>
           </span>
         </label>
