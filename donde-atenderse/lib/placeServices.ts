@@ -36,6 +36,11 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
   { id: "obstetricia", label: "Obstetricia", grupo: "especialidades" },
   { id: "tocoginecologia", label: "Tocoginecología", grupo: "especialidades" },
   { id: "cardiologia", label: "Cardiología", grupo: "especialidades" },
+  {
+    id: "cardiologia_general_metabolica",
+    label: "Cardiología general y metabólica",
+    grupo: "especialidades",
+  },
   { id: "cardiologia_intervencionista", label: "Cardiología intervencionista", grupo: "especialidades" },
   { id: "dermatologia", label: "Dermatología", grupo: "especialidades" },
   { id: "endocrinologia", label: "Endocrinología", grupo: "especialidades" },
