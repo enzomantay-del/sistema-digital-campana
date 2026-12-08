@@ -29,6 +29,11 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
 
   { id: "cirugia", label: "Cirugía general", grupo: "cirugia" },
   { id: "cirugia_cardiovascular", label: "Cirugía cardiovascular", grupo: "cirugia" },
+  {
+    id: "cirugia_ginecologica_obstetrica",
+    label: "Cirugía ginecológica y obstétrica",
+    grupo: "cirugia",
+  },
 
   { id: "clinica_medica", label: "Clínica médica", grupo: "especialidades" },
   { id: "pediatria", label: "Pediatría", grupo: "especialidades" },
