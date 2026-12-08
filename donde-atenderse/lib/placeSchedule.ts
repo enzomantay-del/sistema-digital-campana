@@ -275,6 +275,14 @@ export function lineasHorarioRecepcionPublico(note: string): string[] {
   return lineasHorarioLugar(note).filter((linea) => !/guardia las 24\s*h/i.test(linea));
 }
 
+export function lugarMuestraHorarioRecepcion(note: string): boolean {
+  if (!lugarTieneGuardia24h(note)) return lineasHorarioLugar(note).length > 0;
+  if (lineasHorarioRecepcionPublico(note).length > 0) return true;
+  return franjasHorarioLugarPublico(note).some(
+    (franja) => !franja.guardia24 && (franja.turnos.length > 0 || franja.cerrado),
+  );
+}
+
 export function complementoHorarioLugar(note: string) {
   const datos = parsearScheduleNote(note);
   return datos?.complemento?.trim() ?? "";
