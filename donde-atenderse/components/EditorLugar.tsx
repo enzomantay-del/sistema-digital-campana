@@ -7,7 +7,7 @@ import { FichaLugar } from "@/components/FichaLugar";
 import { HorarioLugarEditor } from "@/components/HorarioLugarEditor";
 import { LogoLugarEditor } from "@/components/LogoLugarEditor";
 import { LOCALIDADES, OBRAS_INICIALES, TIPOS_LUGAR } from "@/lib/constants";
-import type { BorradorLugar, EstudioBorrador } from "@/lib/draft";
+import type { BorradorLugar } from "@/lib/draft";
 import { SelectorObras } from "@/components/SelectorObras";
 import { MODOS_OBRAS_LUGAR, obrasModoDefault } from "@/lib/placeObras";
 import {
@@ -95,14 +95,6 @@ export function EditorLugar({
   function cambiar(parcial: Partial<BorradorLugar>) {
     marcarCambio();
     setBorrador((actual) => ({ ...actual, ...parcial }));
-  }
-
-  function cambiarEstudio(key: string, parcial: Partial<EstudioBorrador>) {
-    marcarCambio();
-    setBorrador((actual) => ({
-      ...actual,
-      studies: actual.studies.map((estudio) => (estudio.key === key ? { ...estudio, ...parcial } : estudio)),
-    }));
   }
 
   function BarraGuardar({ alFinal = false }: { alFinal?: boolean }) {
