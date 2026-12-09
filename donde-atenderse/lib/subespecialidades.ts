@@ -93,6 +93,9 @@ export const SUBESPECIALIDADES_POR_ESPECIALIDAD: Partial<
     "Psicología clínica",
   ],
   Psicopedagogía: ["Dificultades de aprendizaje", "Orientación escolar", "Trastornos del lenguaje"],
+  Cosmetología: ["Facial", "Corporal", "Depilación"],
+  Estética: ["Tratamientos faciales", "Tratamientos corporales", "Medicina estética"],
+  Podocosmetría: ["Cuidado de pies", "Uñas", "Talones y durezas"],
   Odontología: [
     "Ortodoncia",
     "Odontopediatría",
