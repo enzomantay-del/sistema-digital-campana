@@ -1,7 +1,7 @@
 import { contactoWhatsApp } from "@/lib/config";
 import { enlaceWhatsApp } from "@/lib/format";
 
-export const WHATSAPP_CERCALUD_DEFECTO = "3743483429";
+export const WHATSAPP_CERCALUD_DEFECTO = "3743482827";
 
 export function numeroWhatsAppCercalud() {
   const n = contactoWhatsApp().replace(/\D/g, "");

@@ -12,9 +12,11 @@ import { ImportarTurneroFarmacia } from "@/components/ImportarTurneroFarmacia";
 import { CrearUsuarioAdmin } from "@/components/CrearUsuarioAdmin";
 import { PanelAdminSeccion } from "@/components/PanelAdminSeccion";
 import { RecordatoriosInsigniaAdmin } from "@/components/RecordatoriosInsigniaAdmin";
+import { EntregaAccesoWhatsApp } from "@/components/EntregaAccesoWhatsApp";
 import { RegistroAccesosAdmin, type FilaAccesoAdmin } from "@/components/RegistroAccesosAdmin";
 import { RespaldoBaseAdmin } from "@/components/RespaldoBaseAdmin";
 import { agregarContactosSecretaria, filasRecordatorioInsignia } from "@/lib/recordatorioInsignia";
+import { enlaceEntregaAccesoWhatsApp, mensajeEntregaAccesoCercalud } from "@/lib/mensajeEntregaAcceso";
 import { requiereAdmin } from "@/lib/auth";
 import { etiquetaArea, fecha } from "@/lib/format";
 import { lugarPermiteCargaSecretaria } from "@/lib/lugarAsignacion";
@@ -111,6 +113,7 @@ export default async function PanelAdmin({
     ok?: string;
     error?: string;
     parcial?: string;
+    nuevo?: string;
   }>;
 }) {
   const admin = await requiereAdmin();
@@ -123,6 +126,7 @@ export default async function PanelAdmin({
     ok,
     error,
     parcial,
+    nuevo: nuevoUsuarioId,
   } = await searchParams;
   const cargadosN = cargados ? Number(cargados) : undefined;
   const turneroSin = turneroSinRaw ? turneroSinRaw.split("|").filter(Boolean) : undefined;
@@ -194,19 +198,34 @@ export default async function PanelAdmin({
     }),
   ]);
 
-  const filasAccesos: FilaAccesoAdmin[] = usuariosPanel.map((cuenta) => ({
-    id: cuenta.id,
-    name: cuenta.name,
-    email: cuenta.email,
-    role: cuenta.role,
-    whatsapp: cuenta.whatsapp,
-    contrasenaReferencia: cuenta.contrasenaReferencia,
-    notaAcceso: cuenta.notaAcceso,
-    createdAt: cuenta.createdAt,
-    lugares: cuenta.places.map((item) => item.place),
-    professionalId: cuenta.professional?.id ?? null,
-    professionalName: cuenta.professional?.fullName ?? null,
-  }));
+  const filasAccesos: FilaAccesoAdmin[] = usuariosPanel.map((cuenta) => {
+    const contrasenaReferencia = cuenta.contrasenaReferencia;
+    const enlaceWhatsappEntrega = contrasenaReferencia
+      ? enlaceEntregaAccesoWhatsApp(
+          cuenta.whatsapp,
+          mensajeEntregaAccesoCercalud({
+            name: cuenta.name,
+            email: cuenta.email,
+            password: contrasenaReferencia,
+            role: cuenta.role,
+          }),
+        )
+      : null;
+    return {
+      id: cuenta.id,
+      name: cuenta.name,
+      email: cuenta.email,
+      role: cuenta.role,
+      whatsapp: cuenta.whatsapp,
+      contrasenaReferencia,
+      notaAcceso: cuenta.notaAcceso,
+      createdAt: cuenta.createdAt,
+      lugares: cuenta.places.map((item) => item.place),
+      professionalId: cuenta.professional?.id ?? null,
+      professionalName: cuenta.professional?.fullName ?? null,
+      enlaceWhatsappEntrega,
+    };
+  });
 
   const recordatoriosInsignia = agregarContactosSecretaria(
     filasRecordatorioInsignia(profesionalesInsignia),
@@ -227,6 +246,11 @@ export default async function PanelAdmin({
         .join(" · "),
     ),
   );
+
+  const cuentaRecienCreada =
+    ok === "usuario" && nuevoUsuarioId
+      ? filasAccesos.find((fila) => fila.id === nuevoUsuarioId) ?? null
+      : null;
 
   const hayAvisos =
     ok === "usuario" ||
@@ -272,9 +296,21 @@ export default async function PanelAdmin({
       {hayAvisos ? (
         <div className="panel-admin-bloque grid gap-2">
           {ok === "usuario" ? (
-            <p className="rounded-xl border border-menta bg-[#e8f7f3] px-3 py-2 text-sm text-menta">
-              Usuario creado. Pasale el link de ingreso, el correo y la contraseña que definiste.
-            </p>
+            <div className="grid gap-2">
+              <p className="rounded-xl border border-menta bg-[#e8f7f3] px-3 py-2 text-sm text-menta">
+                Usuario creado. El correo queda en «Accesos entregados». Enviá las credenciales por WhatsApp con el botón
+                de abajo.
+              </p>
+              {cuentaRecienCreada && cuentaRecienCreada.contrasenaReferencia ? (
+                <EntregaAccesoWhatsApp
+                  name={cuentaRecienCreada.name}
+                  email={cuentaRecienCreada.email}
+                  password={cuentaRecienCreada.contrasenaReferencia}
+                  role={cuentaRecienCreada.role}
+                  whatsapp={cuentaRecienCreada.whatsapp}
+                />
+              ) : null}
+            </div>
           ) : null}
           {error === "usuario" ? <p className="text-sm text-warn">Revisá nombre, correo, contraseña y rol.</p> : null}
           {error === "correo" ? <p className="text-sm text-warn">Ya existe una cuenta con ese correo.</p> : null}
@@ -303,14 +339,14 @@ export default async function PanelAdmin({
 
       <PanelAdminSeccion
         titulo="Crear usuario"
-        descripcion="Cuentas para secretarias (cargan profesionales del lugar) o profesionales (solo su ficha)."
+        descripcion="Secretarias: asigná lugares. Profesionales: solo creá la cuenta; después vinculala a la ficha existente al editar esa ficha."
       >
         <CrearUsuarioAdmin lugares={lugares.filter((lugar) => lugarPermiteCargaSecretaria(lugar.kind))} />
       </PanelAdminSeccion>
 
       <PanelAdminSeccion
         titulo="Accesos entregados"
-        descripcion="Correos y contraseñas de referencia para cuando alguien olvida cómo entrar. Solo visible acá."
+        descripcion="Correo completo, contraseña de referencia y envío por WhatsApp. Solo visible acá."
         contador={filasAccesos.length}
         colapsable
         iniciarAbierto={filasAccesos.length <= 8}

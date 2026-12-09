@@ -28,8 +28,10 @@ export function TarjetaListadoLugar({
       <div className="flex gap-3">
         <LogoLugarListado nombre={lugar.name} logoUrl={lugar.logoUrl} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="text-2xl font-bold leading-tight tracking-tight">{lugar.name}</h2>
+          <div className="flex min-w-0 items-start gap-2">
+            <h2 className="min-w-0 flex-1 break-words text-xl font-bold leading-tight tracking-tight sm:text-2xl">
+              {lugar.name}
+            </h2>
             <InsigniaVerificacion activa={verificado} compacta />
           </div>
           <p className="enlace-icono mt-0.5 text-muted">

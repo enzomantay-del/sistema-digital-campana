@@ -5,10 +5,14 @@ import { HorarioLugarPublico } from "@/components/HorarioLugarPublico";
 import { ListaHorarioTexto } from "@/components/ListaHorarioTexto";
 import { ListaObrasCompacta } from "@/components/ListaObrasCompacta";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
+import { ListaServiciosLugar } from "@/components/ListaServiciosLugar";
+import { resumenEspecialidadesLugar } from "@/lib/resumenEspecialidadesLugar";
+import { tieneContactosEnCampo } from "@/lib/contactosCampo";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { enlaceMaps, etiquetaLugar } from "@/lib/format";
-import { CabeceraTituloFicha } from "@/components/CabeceraTituloFicha";
 import { CompartirFichaLugar } from "@/components/CompartirFichaLugar";
+import { CompartirFichaPie } from "@/components/CompartirFichaPie";
+import { EncabezadoFichaPublica } from "@/components/EncabezadoFichaPublica";
 import type { VistaLugar } from "@/lib/view";
 
 export function FichaLugar({
@@ -23,50 +27,37 @@ export function FichaLugar({
   enlazar?: boolean;
   /** En el panel se puede previsualizar el listado; en la ficha pública va solo el resumen. */
   mostrarProfesionalesEnFicha?: boolean;
-  compartir?: { id: string; urlFicha: string };
+  compartir?: { id: string; urlFicha: string; estampaFicha: number };
 }) {
   return (
-    <article className="tarjeta grid min-w-0 gap-6 sm:gap-8">
-      <header className="grid min-w-0 gap-2">
-        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-          {vista.logoUrl ? (
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-line bg-white shadow-sm sm:h-28 sm:w-28">
-              <Image
-                src={vista.logoUrl}
-                alt={`Logo de ${vista.nombre}`}
-                fill
-                className="object-contain p-1.5"
-                sizes="(max-width: 640px) 96px, 112px"
-                unoptimized
-              />
-            </div>
-          ) : null}
-          <div className="grid min-w-0 flex-1 gap-1.5 sm:gap-2">
+    <article className="tarjeta grid w-full max-w-full min-w-0 gap-6 sm:gap-8">
+      <div className="grid min-w-0 gap-2">
+        <EncabezadoFichaPublica
+          media={
+            vista.logoUrl ? (
+              <div className="relative h-20 w-20 overflow-hidden rounded-2xl border border-line bg-white shadow-sm sm:h-28 sm:w-28">
+                <Image
+                  src={vista.logoUrl}
+                  alt={`Logo de ${vista.nombre}`}
+                  fill
+                  className="object-contain p-1.5"
+                  sizes="(max-width: 640px) 96px, 112px"
+                  unoptimized
+                />
+              </div>
+            ) : undefined
+          }
+          etiqueta={
             <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold leading-snug text-menta sm:text-sm sm:uppercase sm:tracking-[0.08em]">
               <IconoCercalud nombre={iconoLugar(vista.kind)} size={15} className="shrink-0 text-menta" />
               <span className="min-w-0 break-words">
                 {etiquetaLugar(vista.kind)} · {vista.localidad}
               </span>
             </p>
-            <CabeceraTituloFicha
-              titulo={vista.nombre}
-              acciones={
-                <>
-                  {compartir ? (
-                    <CompartirFichaLugar
-                      id={compartir.id}
-                      urlFicha={compartir.urlFicha}
-                      nombre={vista.nombre}
-                      tipo={vista.tipo}
-                      localidad={vista.localidad}
-                    />
-                  ) : null}
-                  <InsigniaVerificacion activa={vista.datosVerificados} compacta />
-                </>
-              }
-            />
-          </div>
-        </div>
+          }
+          titulo={vista.nombre}
+          insignia={<InsigniaVerificacion activa={vista.datosVerificados} tamanoFicha />}
+        />
         {vista.direccion ? (
           ejemplo ? (
             <p>{vista.direccion}</p>
@@ -83,7 +74,7 @@ export function FichaLugar({
           )
         ) : null}
         {ejemplo ? <p className="text-base text-warn">Dato de ejemplo.</p> : null}
-      </header>
+      </div>
 
       <HorarioLugarPublico
         scheduleNote={vista.scheduleNote}
@@ -91,24 +82,35 @@ export function FichaLugar({
         textoFallback={vista.horarioLugar}
       />
 
-      {vista.cantidadProfesionales > 0 ? (
+      {vista.cantidadProfesionales > 0 || vista.especialidadesEnFicha.length > 0 ? (
         <section className="grid gap-4">
           <h2 className="enlace-icono text-2xl font-semibold">
             <IconoCercalud nombre="profesional" size={26} className="shrink-0 text-menta" />
             Quién atiende
           </h2>
-          <p className="text-muted">Consultá el listado completo de profesionales y especialidades en este lugar.</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href={`/lugar/${vista.placeId}/profesionales`} className="boton-suave gap-2">
-              <IconoCercalud nombre="profesional" size={18} className="text-link" />
-              Ver profesionales ({vista.cantidadProfesionales})
-            </Link>
-            {vista.especialidades.length > 0 ? (
-              <Link href={`/lugar/${vista.placeId}/especialidades`} className="boton-suave gap-2">
-                <IconoCercalud nombre="areas" size={18} className="text-link" />
-                Ver especialidades ({vista.especialidades.length})
+          {vista.especialidadesEnFicha.length > 0 ? (
+            <p className="text-base leading-relaxed text-muted">
+              {resumenEspecialidadesLugar(vista.especialidadesEnFicha)}
+            </p>
+          ) : (
+            <p className="text-muted">
+              {vista.cantidadProfesionales === 1
+                ? "Hay 1 profesional publicado en este lugar."
+                : `Hay ${vista.cantidadProfesionales} profesionales publicados en este lugar.`}
+            </p>
+          )}
+          <div>
+            {vista.especialidadesEnFicha.length > 0 ? (
+              <Link href={`/lugar/${vista.placeId}/especialidades`} className="boton gap-2">
+                <IconoCercalud nombre="areas" size={18} className="text-white" />
+                Ver especialidades y profesionales
               </Link>
-            ) : null}
+            ) : (
+              <Link href={`/lugar/${vista.placeId}/profesionales`} className="boton gap-2">
+                <IconoCercalud nombre="profesional" size={18} className="text-white" />
+                Ver profesionales ({vista.cantidadProfesionales})
+              </Link>
+            )}
           </div>
         </section>
       ) : null}
@@ -143,35 +145,62 @@ export function FichaLugar({
         </div>
       ) : null}
 
-      {vista.servicios.length > 0 ? (
+      {vista.sedesDondeAtiende.length > 0 ? (
         <section className="grid gap-3">
           <h2 className="enlace-icono text-2xl font-semibold">
-            <IconoCercalud nombre="areas" size={24} className="shrink-0 text-menta" />
-            Servicios
+            <IconoCercalud nombre="ubicacion" size={24} className="shrink-0 text-menta" />
+            Dónde atendés
           </h2>
-          <ul className="flex flex-wrap gap-2">
-            {vista.servicios.map((servicio) => (
-              <li key={servicio} className="pastilla pastilla-compacta pastilla-activa">
-                {servicio}
+          <ul className="grid gap-2">
+            {vista.sedesDondeAtiende.map((sede) => (
+              <li key={sede.placeId}>
+                {enlazar ? (
+                  <Link href={`/lugar/${sede.placeId}`} className="font-semibold text-link">
+                    {sede.nombre}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{sede.nombre}</span>
+                )}
+                <span className="text-muted">
+                  {" "}
+                  · {sede.localidad} ({sede.etiquetaTipo})
+                </span>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      {vista.estudios.length > 0 ? (
+      {vista.serviciosEnCentro.length > 0 ? (
         <section className="grid gap-3">
           <h2 className="enlace-icono text-2xl font-semibold">
             <IconoCercalud nombre="estudios" size={24} className="shrink-0 text-menta" />
-            Estudios
+            Laboratorio e imágenes en el lugar
           </h2>
-          {vista.estudios.map((estudio) => (
-            <div key={estudio.nombre} className="border-t border-line pt-3">
-              <p className="font-semibold">{estudio.nombre}</p>
-              {estudio.atencion ? <p>{estudio.atencion}</p> : null}
-              {estudio.preparacion ? <p className="text-muted">{estudio.preparacion}</p> : null}
-            </div>
-          ))}
+          <ul className="grid gap-2">
+            {vista.serviciosEnCentro.map((servicio) => (
+              <li key={servicio.placeId}>
+                {enlazar ? (
+                  <Link href={`/lugar/${servicio.placeId}`} className="font-semibold text-link">
+                    {servicio.nombre}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{servicio.nombre}</span>
+                )}
+                <span className="text-muted"> · {servicio.etiquetaTipo}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {vista.serviciosPorCategoria.length > 0 ? (
+        <section className="grid gap-3">
+          <h2 className="enlace-icono text-2xl font-semibold">
+            <IconoCercalud nombre="areas" size={24} className="shrink-0 text-menta" />
+            Servicios
+          </h2>
+          <ListaServiciosLugar bloques={vista.serviciosPorCategoria} />
         </section>
       ) : null}
 
@@ -180,7 +209,7 @@ export function FichaLugar({
         <ListaObrasCompacta obras={vista.obras} etiqueta="Obras sociales" />
       ) : null}
 
-      {vista.whatsapp || vista.telefono ? (
+      {tieneContactosEnCampo(vista.whatsapp) || tieneContactosEnCampo(vista.telefono) ? (
         <section className="grid gap-3">
           <h2 className="enlace-icono text-xl font-semibold">
             <IconoCercalud nombre="contacto-directo" size={22} className="shrink-0 text-menta" />
@@ -188,6 +217,20 @@ export function FichaLugar({
           </h2>
           <EnlacesContactoLugar whatsapp={vista.whatsapp} telefono={vista.telefono} ejemplo={ejemplo} />
         </section>
+      ) : null}
+      {compartir ? (
+        <CompartirFichaPie
+          boton={
+            <CompartirFichaLugar
+              urlFicha={compartir.urlFicha}
+              estampaFicha={compartir.estampaFicha}
+              nombre={vista.nombre}
+              tipo={vista.tipo}
+              localidad={vista.localidad}
+              direccion={vista.direccion}
+            />
+          }
+        />
       ) : null}
       <p className="text-xs text-muted">{vista.actualizacion}</p>
     </article>

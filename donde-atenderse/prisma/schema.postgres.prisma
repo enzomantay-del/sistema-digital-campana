@@ -43,6 +43,8 @@ model Professional {
   example        Boolean            @default(false)
   reviewed       Boolean            @default(false)
   published      Boolean            @default(false)
+  updatedByRole  String             @default("")
+  updatedByContext String           @default("")
   updatedAt      DateTime           @updatedAt
   createdAt      DateTime           @default(now())
   obras          ProfessionalObra[]
@@ -64,6 +66,8 @@ model Place {
   obrasMode     String         @default("del_lugar")
   example       Boolean        @default(false)
   published     Boolean        @default(false)
+  updatedByRole String         @default("")
+  updatedByContext String      @default("")
   suggestedById String?
   suggestedBy   User?          @relation("PlaceSuggestions", fields: [suggestedById], references: [id])
   suggestionNote String        @default("")
@@ -74,6 +78,19 @@ model Place {
   studies       Study[]
   attendances   Attendance[]
   duties        PharmacyDuty[]
+  presenceAsService PlacePresence[] @relation("PresenceService")
+  presenceAsHost    PlacePresence[] @relation("PresenceHost")
+}
+
+model PlacePresence {
+  id             String @id @default(cuid())
+  servicePlaceId String
+  hostPlaceId    String
+  servicePlace   Place  @relation("PresenceService", fields: [servicePlaceId], references: [id], onDelete: Cascade)
+  hostPlace      Place  @relation("PresenceHost", fields: [hostPlaceId], references: [id], onDelete: Cascade)
+
+  @@unique([servicePlaceId, hostPlaceId])
+  @@index([hostPlaceId])
 }
 
 model PlaceEditor {

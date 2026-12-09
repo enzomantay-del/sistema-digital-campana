@@ -20,7 +20,7 @@ export function contactoEmail() {
 export function contactoWhatsApp() {
   const custom = process.env.CERCALUD_CONTACTO_WHATSAPP?.trim();
   if (custom && custom.replace(/\D/g, "").length >= 10) return custom.replace(/\D/g, "");
-  return "3743483429";
+  return "3743482827";
 }
 
 const AUTH_SECRET_PLANTILLA = "cambia-esta-frase-por-una-larga-y-minima-de-32-caracteres";
@@ -51,4 +51,11 @@ export function urlSitioPublico() {
   const custom = process.env.CERCALUD_SITE_URL?.trim();
   if (custom) return custom.replace(/\/$/, "");
   return "https://donde-atenderse.apps.grok.bot";
+}
+
+/** Mientras cargás fichas: el público ve «en construcción»; entrar, panel y rutas de profesionales siguen activas. */
+export function sitioEnPrelanzamiento() {
+  const raw = process.env.CERCALUD_EN_CONSTRUCCION?.trim().toLowerCase();
+  if (raw === "1" || raw === "true" || raw === "si" || raw === "yes") return true;
+  return false;
 }

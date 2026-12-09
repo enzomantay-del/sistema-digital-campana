@@ -229,14 +229,7 @@ function TurnosEditor({
 
   return (
     <>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={franja.guardia24}
-          onChange={(event) => onChange({ ...franja, guardia24: event.target.checked })}
-        />
-        Guardia las 24 h
-      </label>
+      <p className="text-sm font-medium text-ink">Horario de recepción (consultorios, administración, estudios con turno)</p>
       {TURNOS_HORARIO_LUGAR.map((turno) => {
         const datos = franja[turno.id];
         return (
@@ -414,9 +407,31 @@ export function HorarioLugarEditor({
 
   return (
     <div className="grid gap-3">
+      <fieldset className="grid gap-2 rounded-2xl border-2 border-warn/40 bg-amber-50/40 p-4">
+        <legend className="px-1 text-sm font-semibold">Guardia / urgencias</legend>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            className="mt-1"
+            type="checkbox"
+            checked={Boolean(valor.guardia24Permanente)}
+            onChange={(event) =>
+              onChange({
+                ...valor,
+                guardia24Permanente: event.target.checked ? true : undefined,
+              })
+            }
+          />
+          <span>
+            <strong>Guardia las 24 h, todos los días</strong> (lunes a domingo)
+            <span className="mt-1 block text-muted">
+              Es aparte del horario de recepción que cargás en las franjas de abajo.
+            </span>
+          </span>
+        </label>
+      </fieldset>
       <p className="text-sm text-muted">
-        Armá <strong>una franja por cada patrón</strong> (semana, mes, fechas sueltas o texto). Ejemplo: solo miércoles; primer viernes
-        de cada mes; 12/05/2026; o “una vez al mes, coordinar por WhatsApp”. Sumá franjas distintas si el horario cambia.
+        Armá <strong>una franja por cada patrón ambulatorio</strong> (semana, mes, fechas sueltas o texto). Ejemplo: lun–vie
+        mañana y tarde; solo miércoles por la tarde.
       </p>
       {valor.franjas.map((franja, indice) => (
         <FranjaEditor
@@ -450,7 +465,12 @@ export function HorarioLugarEditor({
         </p>
       ) : null}
       {sinCubrir.length ? (
-        <p className="text-xs text-muted">Sin franja (no se publica horario): {etiquetasDias(sinCubrir)}.</p>
+        <p className="text-xs text-muted">
+          Sin horario ambulatorio cargado para: {etiquetasDias(sinCubrir)}.
+          {valor.guardia24Permanente
+            ? " La guardia 24 h igual figura todos los días."
+            : " Si solo hay guardia esos días, usá el bloque «Guardia las 24 h» arriba."}
+        </p>
       ) : null}
       <label className="grid gap-1 text-sm text-muted">
         Complemento del horario (opcional, se publica al final)

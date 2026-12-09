@@ -2,35 +2,38 @@
 
 import { useMemo } from "react";
 import { CompartirFichaWhatsApp } from "@/components/CompartirFichaWhatsApp";
+import { urlFichaParaWhatsApp } from "@/lib/estampaCompartir";
 import { mensajeCompartirWhatsApp } from "@/lib/compartirProfesionalTexto";
 
 type Props = {
-  id: string;
   urlFicha: string;
   nombre: string;
   especialidad: string;
   localidades: string[];
+  lugaresAtencion?: string[];
+  estampaFicha: number;
 };
 
-export function CompartirFichaProfesional({ id, urlFicha, nombre, especialidad, localidades }: Props) {
+export function CompartirFichaProfesional({
+  urlFicha,
+  nombre,
+  especialidad,
+  localidades,
+  lugaresAtencion = [],
+  estampaFicha,
+}: Props) {
+  const urlWhatsApp = useMemo(() => urlFichaParaWhatsApp(urlFicha, estampaFicha), [urlFicha, estampaFicha]);
   const mensaje = useMemo(
     () =>
       mensajeCompartirWhatsApp({
         nombre,
         especialidad,
+        lugaresAtencion,
         localidades,
-        urlFicha,
+        urlFicha: urlWhatsApp,
       }),
-    [urlFicha, nombre, especialidad, localidades],
+    [urlWhatsApp, nombre, especialidad, localidades, lugaresAtencion],
   );
 
-  return (
-    <CompartirFichaWhatsApp
-      urlImagen={`/api/profesional/${id}/compartir`}
-      nombreArchivo={`cercalud-profesional-${id}.png`}
-      titulo={nombre}
-      mensaje={mensaje}
-      urlFicha={urlFicha}
-    />
-  );
+  return <CompartirFichaWhatsApp mensaje={mensaje} />;
 }

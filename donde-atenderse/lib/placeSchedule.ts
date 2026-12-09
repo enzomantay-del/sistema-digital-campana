@@ -51,6 +51,8 @@ export type HorarioLugarDataV1 = {
 export type HorarioLugarData = {
   v: 2;
   franjas: FranjaHorarioLugar[];
+  /** Guardia / urgencias 24 h todos los días (lun–dom), aparte del horario ambulatorio. */
+  guardia24Permanente?: boolean;
   /** Texto libre público (ej. “consultar agenda”, feriados). */
   complemento?: string;
 };
@@ -130,9 +132,9 @@ function rangoTexto(desde: string, hasta: string) {
   return "";
 }
 
-function textoTurnos(grupo: GrupoHorarioLugar) {
+function textoTurnos(grupo: GrupoHorarioLugar, incluirGuardiaEnFranja: boolean) {
   const partes: string[] = [];
-  if (grupo.guardia24) partes.push("guardia las 24 h");
+  if (incluirGuardiaEnFranja && grupo.guardia24) partes.push("guardia las 24 h");
   for (const turno of TURNOS_HORARIO_LUGAR) {
     const datos = grupo[turno.id];
     if (!datos.activo) continue;
@@ -188,11 +190,11 @@ function tituloPeriodicidad(franja: FranjaHorarioLugar) {
   return `${titulo}${cada}`;
 }
 
-function textoFranja(franja: FranjaHorarioLugar) {
+function textoFranja(franja: FranjaHorarioLugar, guardiaGlobal: boolean) {
   const titulo = tituloPeriodicidad(franja);
   if (!titulo) return "";
   if (franja.cerrado) return `${titulo}: cerrado.`;
-  const detalle = textoTurnos(franja);
+  const detalle = textoTurnos(franja, !guardiaGlobal);
   const p = franja.periodicidad ?? periodicidadDefecto();
   if (p.tipo === "fechas" && !detalle) return `${titulo}.`;
   if (!detalle) return p.tipo === "nota" ? `${titulo}.` : "";
@@ -202,7 +204,12 @@ function textoFranja(franja: FranjaHorarioLugar) {
 export function lineasHorarioLugar(note: string): string[] {
   const datos = parsearScheduleNote(note);
   if (!datos) return note.trim() ? [note.trim()] : [];
-  const lineas = datos.franjas.map(textoFranja).filter(Boolean);
+  const guardiaGlobal = Boolean(datos.guardia24Permanente);
+  const lineas: string[] = [];
+  if (guardiaGlobal) {
+    lineas.push("Lunes a domingo: guardia las 24 h.");
+  }
+  lineas.push(...datos.franjas.map((franja) => textoFranja(franja, guardiaGlobal)).filter(Boolean));
   const complemento = datos.complemento?.trim();
   if (complemento) lineas.push(complemento);
   return lineas;
@@ -218,6 +225,7 @@ export type FranjaHorarioPublica = {
 export function franjasHorarioLugarPublico(note: string): FranjaHorarioPublica[] {
   const datos = parsearScheduleNote(note);
   if (!datos) return [];
+  const guardiaGlobal = Boolean(datos.guardia24Permanente);
   return datos.franjas
     .map((franja) => {
       const diasLabel = tituloPeriodicidad(franja);
@@ -229,22 +237,50 @@ export function franjasHorarioLugarPublico(note: string): FranjaHorarioPublica[]
         const rango = rangoTexto(datosTurno.desde, datosTurno.hasta);
         turnos.push({ label: turno.label, rango });
       }
-      return {
-        diasLabel,
-        cerrado: franja.cerrado,
-        guardia24: franja.guardia24,
-        turnos,
-      };
+      const soloGuardiaEnFranja = franja.guardia24 && turnos.length === 0;
+      if (guardiaGlobal && soloGuardiaEnFranja) return null;
+      if (!franja.cerrado && !guardiaGlobal && franja.guardia24 && turnos.length === 0) {
+        return {
+          diasLabel,
+          cerrado: false,
+          guardia24: true,
+          turnos: [],
+        };
+      }
+      if (franja.cerrado || turnos.length > 0) {
+        return {
+          diasLabel,
+          cerrado: franja.cerrado,
+          guardia24: false,
+          turnos,
+        };
+      }
+      return null;
     })
     .filter((franja): franja is FranjaHorarioPublica => Boolean(franja));
 }
 
 export function lugarTieneGuardia24h(note: string) {
+  const datos = parsearScheduleNote(note);
+  if (datos?.guardia24Permanente) return true;
   return franjasHorarioLugarPublico(note).some((franja) => franja.guardia24);
 }
 
 export function textoHorarioLugarPublico(note: string) {
   return lineasHorarioLugar(note).join(" ");
+}
+
+/** Franjas y líneas de consultorios / recepción, sin repetir la guardia 24 h. */
+export function lineasHorarioRecepcionPublico(note: string): string[] {
+  return lineasHorarioLugar(note).filter((linea) => !/guardia las 24\s*h/i.test(linea));
+}
+
+export function lugarMuestraHorarioRecepcion(note: string): boolean {
+  if (!lugarTieneGuardia24h(note)) return lineasHorarioLugar(note).length > 0;
+  if (lineasHorarioRecepcionPublico(note).length > 0) return true;
+  return franjasHorarioLugarPublico(note).some(
+    (franja) => !franja.guardia24 && (franja.turnos.length > 0 || franja.cerrado),
+  );
 }
 
 export function complementoHorarioLugar(note: string) {
@@ -294,7 +330,11 @@ export function franjaConDatos(franja: FranjaHorarioLugar) {
 }
 
 export function horarioLugarConDatos(data: HorarioLugarData) {
-  return data.franjas.some(franjaConDatos) || Boolean(data.complemento?.trim());
+  return (
+    Boolean(data.guardia24Permanente) ||
+    data.franjas.some(franjaConDatos) ||
+    Boolean(data.complemento?.trim())
+  );
 }
 
 function fechasEnConflicto(data: HorarioLugarData) {
@@ -346,10 +386,12 @@ export function validarHorarioLugar(data: HorarioLugarData): string | null {
 }
 
 export function horarioLugarParaGuardar(data: HorarioLugarData): HorarioLugarData {
-  const complemento = data.complemento?.trim();
+  const normalizado = aplicarGuardiaPermanente(data);
+  const complemento = normalizado.complemento?.trim();
   return {
     v: 2,
-    franjas: data.franjas.filter(franjaConDatos),
+    franjas: normalizado.franjas.filter(franjaConDatos),
+    ...(normalizado.guardia24Permanente ? { guardia24Permanente: true } : {}),
     ...(complemento ? { complemento } : {}),
   };
 }
@@ -424,11 +466,27 @@ function limpiarFranja(franja: FranjaHorarioLugar): FranjaHorarioLugar {
   };
 }
 
+function aplicarGuardiaPermanente(data: HorarioLugarData): HorarioLugarData {
+  let guardia = Boolean(data.guardia24Permanente);
+  const franjas = data.franjas.map((franja) => {
+    if (!franja.guardia24) return franja;
+    guardia = true;
+    return { ...franja, guardia24: false };
+  });
+  return {
+    ...data,
+    franjas,
+    ...(guardia ? { guardia24Permanente: true } : {}),
+  };
+}
+
 function sanitizarHorarioLugar(data: HorarioLugarData): HorarioLugarData {
-  const complemento = data.complemento?.trim().slice(0, 500);
+  const normalizado = aplicarGuardiaPermanente(data);
+  const complemento = normalizado.complemento?.trim().slice(0, 500);
   return {
     v: 2,
-    franjas: data.franjas.map(limpiarFranja).filter((franja) => franjaConDatos(franja)),
+    franjas: normalizado.franjas.map(limpiarFranja).filter((franja) => franjaConDatos(franja)),
+    ...(normalizado.guardia24Permanente ? { guardia24Permanente: true } : {}),
     ...(complemento ? { complemento } : {}),
   };
 }

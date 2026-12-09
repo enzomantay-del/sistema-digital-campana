@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { IconoCercalud, ICONO_NAV } from "@/components/iconos/IconoCercalud";
 import { Marca } from "@/components/Marca";
-import { destinoPanelTrasLogin, esAdmin, esSecretaria, usuarioActual } from "@/lib/auth";
-import { mostrarDatosEjemplo } from "@/lib/config";
+import { destinoPanelTrasLogin, esAdmin, esSecretaria } from "@/lib/auth";
+import { usuarioActualEncabezado } from "@/lib/authEncabezado";
+import { mostrarDatosEjemplo, sitioEnPrelanzamiento } from "@/lib/config";
 import { RUTA_PROFESIONAL_EJEMPLO } from "@/lib/ejemplo";
 
 const ENLACES = [
@@ -16,7 +17,7 @@ const ENLACES = [
 export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
   let usuario = null;
   try {
-    usuario = await usuarioActual();
+    usuario = await usuarioActualEncabezado();
   } catch {
     usuario = null;
   }
@@ -25,17 +26,20 @@ export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
   const enlacePanel = usuario ? destinoPanelTrasLogin(usuario) : "/soy-profesional";
   const textoPanel = usuario ? (admin ? "Administración" : secretaria ? "Mis cargas" : "Mi ficha") : "Soy profesional";
   const demo = mostrarDatosEjemplo();
+  const prelanzamiento = sitioEnPrelanzamiento() && !usuario;
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex min-w-0 max-w-page flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-4">
         <Marca />
         <nav className="ml-0 hidden items-center gap-5 text-[15px] font-medium sm:ml-4 lg:flex">
-          {ENLACES.map((enlace) => (
+          {!prelanzamiento
+            ? ENLACES.map((enlace) => (
             <Link key={enlace.href} href={enlace.href} className="enlace-icono text-ink hover:text-link">
               <IconoCercalud nombre={ICONO_NAV[enlace.href]} size={22} className="shrink-0 text-menta" />
               {enlace.label}
             </Link>
-          ))}
+          ))
+            : null}
         </nav>
         <div className="flex w-full min-w-0 items-center justify-end gap-3 sm:ml-auto sm:w-auto">
           {demo && ejemplo ? (
@@ -48,22 +52,24 @@ export async function Encabezado({ ejemplo }: { ejemplo: boolean }) {
               Ver ficha de ejemplo
             </Link>
           ) : null}
-          <Link href={enlacePanel} className="shrink-0 text-sm font-semibold hover:text-link sm:text-[15px]">
-            {textoPanel}
+          <Link href={usuario ? enlacePanel : "/entrar"} className="shrink-0 text-sm font-semibold hover:text-link sm:text-[15px]">
+            {prelanzamiento ? "Ingresar" : textoPanel}
           </Link>
         </div>
       </div>
-      <nav
-        className="mx-auto grid min-w-0 max-w-page grid-cols-2 gap-x-3 gap-y-2.5 px-4 pb-3 text-xs font-medium min-[480px]:flex min-[480px]:flex-wrap sm:text-sm lg:hidden"
-        aria-label="Secciones"
-      >
-        {ENLACES.map((enlace) => (
-          <Link key={enlace.href} href={enlace.href} className="enlace-icono max-w-full min-w-0 text-ink">
-            <IconoCercalud nombre={ICONO_NAV[enlace.href]} size={18} className="shrink-0 text-menta" />
-            <span className="min-w-0 leading-snug">{enlace.label}</span>
+      {!prelanzamiento ? (
+        <nav
+          className="nav-movil-corrediza mx-auto flex min-w-0 max-w-page gap-4 overflow-x-auto px-4 pb-3 text-sm font-medium lg:hidden"
+          aria-label="Secciones"
+        >
+          {ENLACES.map((enlace) => (
+          <Link key={enlace.href} href={enlace.href} className="enlace-icono shrink-0 whitespace-nowrap text-ink">
+            <IconoCercalud nombre={ICONO_NAV[enlace.href]} size={20} className="shrink-0 text-menta" />
+            {enlace.label}
           </Link>
         ))}
-      </nav>
+        </nav>
+      ) : null}
     </header>
   );
 }

@@ -9,7 +9,14 @@ import { etiquetaArea, etiquetaTurno, fecha, textoPrecio } from "./format";
 import { lineasHorarioLegacy, textoHorarioUnido } from "./horarioTexto";
 import { datosActualizadosRecientes, fechaMasReciente } from "./verificacion";
 import { ObrasModoLugar, obrasModoEfectivo, presentacionObrasLugar } from "./placeObras";
-import { etiquetasServiciosLugar, serviciosIdsDesdeCampo } from "./placeServices";
+import {
+  etiquetasServiciosLugar,
+  serviciosAgrupadosParaVista,
+  serviciosIdsDesdeCampo,
+  serviciosIdsParaVista,
+  type BloqueServiciosVista,
+} from "./placeServices";
+import { fraseActualizacionDirectorio } from "./actualizacionFicha";
 import { lineasHorarioLugar, textoHorarioLugarPublico } from "./placeSchedule";
 import { lineaHorario, ordenarTurnos, type FilaHorario, type LineaHorario } from "./schedule";
 
@@ -81,10 +88,17 @@ export type VistaLugar = {
   mostrarObrasLista: boolean;
   placeId: string;
   cantidadProfesionales: number;
+  /** Listado institucional (panel secretaría → especialidades del lugar). */
+  especialidadesDelLugar: string[];
+  /** Lo que se muestra en la ficha: institucional si existe; si no, las del equipo. */
+  especialidadesEnFicha: string[];
   especialidades: string[];
   actualizacion: string;
   datosVerificados: boolean;
   servicios: string[];
+  serviciosPorCategoria: BloqueServiciosVista[];
+  sedesDondeAtiende: { placeId: string; nombre: string; localidad: string; etiquetaTipo: string }[];
+  serviciosEnCentro: { placeId: string; nombre: string; localidad: string; etiquetaTipo: string }[];
   estudios: { nombre: string; preparacion: string; atencion: string }[];
   bloques: { shift: string; titulo: string; lineas: VistaLinea[] }[];
 };
@@ -164,6 +178,8 @@ function sedesPorLugar(lineas: VistaLinea[]): VistaSedeProfesional[] {
 }
 
 export function armarVistaProfesional(input: {
+  updatedByRole?: string | null;
+  updatedByContext?: string | null;
   fullName: string;
   specialty: string;
   specialties?: string | null;
@@ -221,7 +237,12 @@ export function armarVistaProfesional(input: {
     obras: input.obras?.length
       ? input.obras
       : [...new Set(lineas.flatMap((linea) => linea.obrasLugar ?? []))].sort((a, b) => a.localeCompare(b, "es")),
-    actualizacion: frase(ultima, nombre),
+    actualizacion: fraseActualizacionDirectorio(
+      fechaMasReciente(ultima, input.updatedAt),
+      input.updatedByRole,
+      input.updatedByContext,
+      { professionalName: nombre },
+    ),
     datosVerificados: datosActualizadosRecientes(
       fechaMasReciente(input.updatedAt, ...input.filas.map((fila) => fila.professionalUpdatedAt)),
     ),
@@ -231,6 +252,8 @@ export function armarVistaProfesional(input: {
 }
 
 export function armarVistaLugar(input: {
+  updatedByRole?: string | null;
+  updatedByContext?: string | null;
   placeId: string;
   name: string;
   kind: string;
@@ -248,6 +271,8 @@ export function armarVistaLugar(input: {
   updatedAt: Date | null;
   services?: string | null;
   servicios?: string[];
+  sedesDondeAtiende?: VistaLugar["sedesDondeAtiende"];
+  serviciosEnCentro?: VistaLugar["serviciosEnCentro"];
   studies: { name: string; preparation: string; attention: string }[];
   filas: (FilaHorario & { professionalName: string; professionalId: string })[];
 }): VistaLugar {
@@ -275,19 +300,41 @@ export function armarVistaLugar(input: {
     mostrarObrasLista: obrasPresentacion.mostrarLista,
     placeId: input.placeId,
     cantidadProfesionales: input.cantidadProfesionales,
+    especialidadesDelLugar: (() => {
+      const delLugar = especialidadesDesdeCampo(input.specialtiesPlace).sort((a, b) =>
+        a.localeCompare(b, "es"),
+      );
+      return delLugar;
+    })(),
+    especialidadesEnFicha: (() => {
+      const delLugar = especialidadesDesdeCampo(input.specialtiesPlace);
+      if (delLugar.length > 0) {
+        return [...new Set(delLugar)].sort((a, b) => a.localeCompare(b, "es"));
+      }
+      return [...new Set(input.especialidades)].sort((a, b) => a.localeCompare(b, "es"));
+    })(),
     especialidades: [
       ...new Set([
         ...especialidadesDesdeCampo(input.specialtiesPlace),
         ...input.especialidades,
       ]),
     ].sort((a, b) => a.localeCompare(b, "es")),
-    actualizacion: frase(input.updatedAt, input.name),
+    actualizacion: fraseActualizacionDirectorio(input.updatedAt, input.updatedByRole, input.updatedByContext),
     datosVerificados: datosActualizadosRecientes(
       fechaMasReciente(input.updatedAt, ...input.filas.map((fila) => fila.placeUpdatedAt)),
     ),
     servicios: etiquetasServiciosLugar(
+      serviciosIdsParaVista(
+        input.kind,
+        input.servicios ?? serviciosIdsDesdeCampo(input.services ?? ""),
+      ),
+    ),
+    serviciosPorCategoria: serviciosAgrupadosParaVista(
+      input.kind,
       input.servicios ?? serviciosIdsDesdeCampo(input.services ?? ""),
     ),
+    sedesDondeAtiende: input.sedesDondeAtiende ?? [],
+    serviciosEnCentro: input.serviciosEnCentro ?? [],
     estudios: input.studies
       .filter((estudio) => estudio.name.trim())
       .map((estudio) => ({

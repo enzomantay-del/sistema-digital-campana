@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mostrarDatosEjemplo } from "@/lib/config";
 import { urlFichaProfesional, urlVistaPreviaProfesional } from "@/lib/compartirProfesional";
-import { datosProfesionalPublicado } from "@/lib/fichaProfesionalPublica";
+import { datosProfesionalPublicado, detalleCartelProfesional } from "@/lib/fichaProfesionalPublica";
 import { asistenciasEnLugaresPublicados } from "@/lib/publico";
 import { FichaProfesional } from "@/components/FichaProfesional";
 import { LayoutFichaPublica } from "@/components/LayoutFichaPublica";
 import { filaHorario } from "@/lib/map";
 import { prisma } from "@/lib/prisma";
 import { armarVistaProfesional } from "@/lib/view";
+
+/** Ficha pública: como mucho 30 s en caché (cambios visibles rápido tras guardar o deploy). */
+export const revalidate = 30;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -17,10 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: "Profesional | Cercalud" };
   }
   const titulo = `${datos.nombre} · ${datos.especialidad} | Cercalud`;
-  const descripcion =
-    datos.localidades.length > 0
-      ? `Ficha de ${datos.nombre}, ${datos.especialidad}. Atiende en ${datos.localidades.join(", ")}. Horarios y contacto en Cercalud.`
-      : `Ficha de ${datos.nombre}, ${datos.especialidad}. Horarios y contacto en Cercalud.`;
+  const descripcion = `Ficha de ${datos.nombre}, ${datos.especialidad}. ${detalleCartelProfesional(datos)}.`;
   return {
     title: titulo,
     description: descripcion,
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       url: urlFichaProfesional(id),
       images: [
         {
-          url: urlVistaPreviaProfesional(id),
+          url: urlVistaPreviaProfesional(id, datos.estampaFicha),
           width: 1200,
           height: 630,
           alt: titulo,
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       card: "summary_large_image",
       title: titulo,
       description: descripcion,
-      images: [urlVistaPreviaProfesional(id)],
+      images: [urlVistaPreviaProfesional(id, datos.estampaFicha)],
     },
   };
 }
@@ -74,6 +74,8 @@ export default async function PaginaProfesional({ params }: { params: Promise<{ 
     agendaPhone: persona.agendaPhone,
     obras: persona.obras.map((item) => item.obra.name),
     updatedAt: persona.updatedAt,
+    updatedByRole: persona.updatedByRole,
+    updatedByContext: persona.updatedByContext,
     filas: asistenciasEnLugaresPublicados(persona.attendances).map(filaHorario),
   });
   return (
@@ -81,7 +83,7 @@ export default async function PaginaProfesional({ params }: { params: Promise<{ 
       <FichaProfesional
         vista={vista}
         ejemplo={persona.example}
-        compartir={{ id, urlFicha: urlFichaProfesional(id) }}
+        compartir={{ id, urlFicha: urlFichaProfesional(id), estampaFicha: persona.updatedAt.getTime() }}
       />
     </LayoutFichaPublica>
   );

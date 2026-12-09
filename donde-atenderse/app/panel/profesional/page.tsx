@@ -9,13 +9,15 @@ import { usuarioActual } from "@/lib/auth";
 import { borradorDesdeProfesionalConFoto } from "@/lib/cargarBorradorProfesional";
 import { prisma } from "@/lib/prisma";
 import { catalogoObras } from "@/lib/search";
+import { AvisoCrearOVincularFicha } from "@/components/AvisoCrearO_VincularFicha";
 
 export default async function PaginaEditorProfesional() {
   const usuario = await usuarioActual();
   if (!usuario) redirect("/entrar");
   if (esAdmin(usuario)) redirect("/panel/admin");
   if (esSecretaria(usuario)) redirect("/panel/cargas");
-  if (!esProfesional(usuario) && !usuario.professional) redirect("/panel");
+  if (!esProfesional(usuario)) redirect("/panel");
+  const primeraVez = !usuario.professional;
   const professional =
     usuario.professional ??
     (await prisma.professional.create({
@@ -71,6 +73,7 @@ export default async function PaginaEditorProfesional() {
         publicada={completo.published}
         revisada={completo.reviewed}
       >
+        <AvisoCrearOVincularFicha primeraVez={primeraVez} />
         {insignia.mostrarAviso ? (
           <ConfirmarInsigniaBanner
             modo="profesional"

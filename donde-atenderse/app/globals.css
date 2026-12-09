@@ -14,6 +14,13 @@ body {
   overflow-x: clip;
 }
 
+/* Menú móvil: scroll horizontal sin cortar el encabezado del sitio */
+.nav-movil-corrediza {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #d4e3f0 transparent;
+}
+
 main:has(.inicio-bandas) + footer {
   margin-top: 0;
 }
@@ -76,7 +83,7 @@ button {
 }
 
 .tarjeta {
-  @apply overflow-hidden rounded-3xl border border-line bg-white p-4 shadow-[0_10px_30px_rgba(16,36,62,0.06)] sm:p-6;
+  @apply w-full max-w-full min-w-0 overflow-hidden rounded-3xl border border-line bg-white p-4 shadow-[0_10px_30px_rgba(16,36,62,0.06)] sm:p-6;
 }
 
 /* Avisos en video */

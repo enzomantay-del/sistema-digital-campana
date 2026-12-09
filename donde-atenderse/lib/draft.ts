@@ -87,6 +87,8 @@ export type BorradorLugar = {
   studies: EstudioBorrador[];
   /** IDs del catálogo SERVICIOS_LUGAR */
   servicios: string[];
+  /** IDs de lugares vinculados (sedes u otros servicios), según tipo de ficha */
+  presenciaLugares: string[];
   dutyStart: string;
   dutyEnd: string;
   dutySource: string;

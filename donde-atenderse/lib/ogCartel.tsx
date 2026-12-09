@@ -1,8 +1,11 @@
+import { contornoSelloInsignia } from "@/lib/insigniaSello";
+
 export type DatosCartelCompartir = {
   titulo: string;
   subtitulo: string;
   detalle: string;
   urlFicha: string;
+  datosVerificados?: boolean;
   /** URL absoluta o data URL (recomendado en OG para no depender de HTTP interno). */
   fotoAbsoluta: string | null;
   mostrarFoto: boolean;
@@ -79,6 +82,32 @@ export async function remotaEsImagen(url: string | null) {
   }
 }
 
+function InsigniaVerificacionOg({ pixeles }: { pixeles: number }) {
+  return (
+    <svg width={pixeles} height={pixeles} viewBox="0 0 56 56">
+      <path fill="#1d9bf0" d={contornoSelloInsignia()} />
+      <path
+        fill="none"
+        stroke="#fff"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M17.5 28 25 35.5 40.5 19.5"
+      />
+    </svg>
+  );
+}
+
+function TituloConInsignia({ titulo, verificado, fontSize }: { titulo: string; verificado: boolean; fontSize: number }) {
+  const insignia = Math.round(fontSize * 0.92);
+  return (
+    <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", gap: 14, width: "100%" }}>
+      <p style={{ fontSize, fontWeight: 700, margin: 0, lineHeight: 1.08, flex: 1 }}>{titulo}</p>
+      {verificado ? <div style={{ display: "flex", flexShrink: 0, marginTop: 4 }}><InsigniaVerificacionOg pixeles={insignia} /></div> : null}
+    </div>
+  );
+}
+
 function MarcaCercalud({ compacta = false }: { compacta?: boolean }) {
   const tam = compacta ? 44 : 52;
   return (
@@ -149,9 +178,9 @@ function BloqueFotoHero({
   );
 }
 
-/** 1200×1200: foto alta (ideal para adjuntar en WhatsApp). */
+/** 1200×1200: cartel para adjuntar en WhatsApp (foto moderada, texto grande). */
 export function CartelCuadradoCompartir({ datos }: { datos: DatosCartelCompartir }) {
-  const altoFoto = 820;
+  const altoFoto = 580;
   return (
     <div
       style={{
@@ -171,21 +200,35 @@ export function CartelCuadradoCompartir({ datos }: { datos: DatosCartelCompartir
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "28px 40px 36px",
+          padding: "32px 44px 40px",
           background: "white",
           borderTop: "4px solid #45c0a8",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <p style={{ fontSize: 42, fontWeight: 700, margin: 0, lineHeight: 1.1 }}>{datos.titulo}</p>
-          <p style={{ fontSize: 30, fontWeight: 700, margin: 0, color: "#45c0a8" }}>{datos.subtitulo}</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <TituloConInsignia titulo={datos.titulo} verificado={Boolean(datos.datosVerificados)} fontSize={52} />
+          <p style={{ fontSize: 38, fontWeight: 700, margin: 0, color: "#45c0a8", lineHeight: 1.12 }}>
+            {datos.subtitulo}
+          </p>
           {datos.detalle ? (
-            <p style={{ fontSize: 24, margin: 0, color: "#5a6d86", lineHeight: 1.25 }}>{datos.detalle}</p>
+            <p
+              style={{
+                fontSize: 32,
+                fontWeight: 700,
+                margin: 0,
+                color: "#12275c",
+                lineHeight: 1.28,
+              }}
+            >
+              {datos.detalle}
+            </p>
           ) : null}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 20 }}>
           <MarcaCercalud compacta />
-          <p style={{ fontSize: 22, margin: 0, color: "#1478c0", wordBreak: "break-all" }}>{datos.urlFicha}</p>
+          <p style={{ fontSize: 20, margin: 0, color: "#1478c0", wordBreak: "break-all", lineHeight: 1.2 }}>
+            {datos.urlFicha}
+          </p>
         </div>
       </div>
     </div>
@@ -194,7 +237,7 @@ export function CartelCuadradoCompartir({ datos }: { datos: DatosCartelCompartir
 
 /** 1200×630: foto a ancho completo (vista previa de enlace en WhatsApp). */
 export function CartelEnlaceCompartir({ datos }: { datos: DatosCartelCompartir }) {
-  const anchoFoto = 520;
+  const anchoFoto = 400;
   return (
     <div
       style={{
@@ -219,14 +262,20 @@ export function CartelEnlaceCompartir({ datos }: { datos: DatosCartelCompartir }
         }}
       >
         <MarcaCercalud />
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <p style={{ fontSize: 38, fontWeight: 700, margin: 0, lineHeight: 1.12 }}>{datos.titulo}</p>
-          <p style={{ fontSize: 26, fontWeight: 700, margin: 0, color: "#45c0a8" }}>{datos.subtitulo}</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <TituloConInsignia titulo={datos.titulo} verificado={Boolean(datos.datosVerificados)} fontSize={48} />
+          <p style={{ fontSize: 36, fontWeight: 700, margin: 0, color: "#45c0a8", lineHeight: 1.12 }}>
+            {datos.subtitulo}
+          </p>
           {datos.detalle ? (
-            <p style={{ fontSize: 22, margin: 0, color: "#5a6d86", lineHeight: 1.3 }}>{datos.detalle}</p>
+            <p style={{ fontSize: 30, fontWeight: 700, margin: 0, color: "#12275c", lineHeight: 1.28 }}>
+              {datos.detalle}
+            </p>
           ) : null}
         </div>
-        <p style={{ fontSize: 18, margin: 0, color: "#1478c0", wordBreak: "break-all" }}>{datos.urlFicha}</p>
+        <p style={{ fontSize: 20, margin: 0, color: "#1478c0", wordBreak: "break-all", lineHeight: 1.2 }}>
+          {datos.urlFicha}
+        </p>
       </div>
     </div>
   );

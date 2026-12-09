@@ -7,26 +7,34 @@ import { FichaLugar } from "@/components/FichaLugar";
 import { HorarioLugarEditor } from "@/components/HorarioLugarEditor";
 import { LogoLugarEditor } from "@/components/LogoLugarEditor";
 import { LOCALIDADES, OBRAS_INICIALES, TIPOS_LUGAR } from "@/lib/constants";
-import type { BorradorLugar, EstudioBorrador } from "@/lib/draft";
+import type { BorradorLugar } from "@/lib/draft";
 import { SelectorObras } from "@/components/SelectorObras";
 import { MODOS_OBRAS_LUGAR, obrasModoDefault } from "@/lib/placeObras";
-import { SERVICIOS_LUGAR } from "@/lib/placeServices";
+import {
+  descripcionPresenciaEnAnfitrion,
+  descripcionPresenciaEnServicio,
+  mostrarEditorPresencia,
+  tituloPresenciaEnAnfitrion,
+  tituloPresenciaEnServicio,
+  type LugarOpcionPresencia,
+} from "@/lib/placePresence";
+import { SelectorPresenciaLugares } from "@/components/SelectorPresenciaLugares";
+import { servicioResumenOcultoEnVista, serviciosPorGrupoParaEditor } from "@/lib/placeServices";
 import type { ObrasModoLugar } from "@/lib/placeObras";
 import { notaHorarioParaGuardar } from "@/lib/placeSchedule";
+import { EditorLineasContacto } from "@/components/EditorLineasContacto";
 import { armarVistaLugar } from "@/lib/view";
-
-function clave() {
-  return `tmp-${Math.random().toString(36).slice(2)}`;
-}
 
 export function EditorLugar({
   placeId,
   inicial,
   obras,
+  opcionesPresencia = [],
 }: {
   placeId: string;
   inicial: BorradorLugar;
   obras: string[];
+  opcionesPresencia?: LugarOpcionPresencia[];
 }) {
   const [borrador, setBorrador] = useState(inicial);
   const [hayCambios, setHayCambios] = useState(false);
@@ -85,14 +93,6 @@ export function EditorLugar({
     setBorrador((actual) => ({ ...actual, ...parcial }));
   }
 
-  function cambiarEstudio(key: string, parcial: Partial<EstudioBorrador>) {
-    marcarCambio();
-    setBorrador((actual) => ({
-      ...actual,
-      studies: actual.studies.map((estudio) => (estudio.key === key ? { ...estudio, ...parcial } : estudio)),
-    }));
-  }
-
   function BarraGuardar({ alFinal = false }: { alFinal?: boolean }) {
     return (
       <div className={`flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-[#f8fafc] p-4 ${alFinal ? "mt-2" : ""}`}>
@@ -138,6 +138,31 @@ export function EditorLugar({
       attention: estudio.attention,
     })),
     filas: [],
+    sedesDondeAtiende:
+      borrador.kind === "laboratorio" || borrador.kind === "imagenes"
+        ? opcionesPresencia
+            .filter((item) => borrador.presenciaLugares.includes(item.id))
+            .map((item) => ({
+              placeId: item.id,
+              nombre: item.name,
+              localidad: item.locality,
+              etiquetaTipo: TIPOS_LUGAR.find((tipo) => tipo.id === item.kind)?.label ?? "Lugar",
+            }))
+        : [],
+    serviciosEnCentro:
+      borrador.kind !== "laboratorio" &&
+      borrador.kind !== "imagenes" &&
+      borrador.kind !== "farmacia" &&
+      opcionesPresencia.length > 0
+        ? opcionesPresencia
+            .filter((item) => borrador.presenciaLugares.includes(item.id))
+            .map((item) => ({
+              placeId: item.id,
+              nombre: item.name,
+              localidad: item.locality,
+              etiquetaTipo: TIPOS_LUGAR.find((tipo) => tipo.id === item.kind)?.label ?? "Lugar",
+            }))
+        : [],
   });
 
   return (
@@ -186,14 +211,20 @@ export function EditorLugar({
             Dirección
             <input className="campo" value={borrador.address} onChange={(event) => cambiar({ address: event.target.value })} />
           </label>
-          <label className="grid gap-1">
-            WhatsApp
-            <input className="campo" value={borrador.whatsapp} onChange={(event) => cambiar({ whatsapp: event.target.value })} />
-          </label>
-          <label className="grid gap-1">
-            Teléfono fijo
-            <input className="campo" value={borrador.phone} onChange={(event) => cambiar({ phone: event.target.value })} />
-          </label>
+          <EditorLineasContacto
+            titulo="WhatsApp"
+            ayuda="Podés cargar más de un número (consultorios, guardia, administración). El nombre es opcional y se ve en la ficha."
+            valorCampo={borrador.whatsapp}
+            onCampoChange={(whatsapp) => cambiar({ whatsapp })}
+            placeholderNumero="Ej.: 3757 421234"
+          />
+          <EditorLineasContacto
+            titulo="Teléfono fijo"
+            ayuda="Varios teléfonos del sanatorio o centro. Usá el nombre para distinguirlos (Central, Guardia, etc.)."
+            valorCampo={borrador.phone}
+            onCampoChange={(phone) => cambiar({ phone })}
+            placeholderNumero="Ej.: 03757 421234"
+          />
           <fieldset className="grid gap-3">
             <legend className="font-semibold">Horario del lugar</legend>
             <HorarioLugarEditor
@@ -243,34 +274,72 @@ export function EditorLugar({
           <section className="grid gap-3">
             <h2 className="text-2xl font-semibold">Servicios del lugar</h2>
             <p className="text-sm text-muted">
-              Marcá lo que ofrece el centro: internación, cirugía, terapia intensiva, etc. Aparece en la ficha pública.
+              Servicios del edificio (guardia, internación, estudios, ambulatorio). Las disciplinas médicas del consultorio
+              (cardiología, pediatría, etc.) las carga la secretaría en Cargas → Especialidades del lugar; en la ficha
+              pública no se duplican acá. Si marcás ítems concretos (TC, pediatría en servicios), no hace falta marcar
+              también los genéricos «ambulatorio» o «diagnóstico por imágenes».
             </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {SERVICIOS_LUGAR.map((servicio) => {
-                const activo = borrador.servicios.includes(servicio.id);
-                return (
-                  <label
-                    key={servicio.id}
-                    className={activo ? "pastilla pastilla-compacta pastilla-activa" : "pastilla pastilla-compacta"}
-                  >
-                    <input
-                      className="sr-only"
-                      type="checkbox"
-                      checked={activo}
-                      onChange={(event) =>
-                        cambiar({
-                          servicios: event.target.checked
-                            ? [...borrador.servicios, servicio.id]
-                            : borrador.servicios.filter((item) => item !== servicio.id),
-                        })
-                      }
-                    />
-                    {servicio.label}
-                  </label>
-                );
-              })}
+            <div className="grid gap-3">
+              {serviciosPorGrupoParaEditor(borrador.kind).map((bloque) => (
+                <details key={bloque.titulo} className="rounded-2xl border border-line bg-white/80 px-3 py-2 sm:px-4">
+                  <summary className="cursor-pointer py-2 text-sm font-semibold text-ink">{bloque.titulo}</summary>
+                  <div className="grid grid-cols-1 gap-2 pb-3 sm:grid-cols-2">
+                    {bloque.servicios.map((servicio) => {
+                      const activo = borrador.servicios.includes(servicio.id);
+                      const ocultoEnFicha = servicioResumenOcultoEnVista(servicio.id, borrador.servicios);
+                      return (
+                        <label
+                          key={servicio.id}
+                          className={
+                            activo
+                              ? `pastilla pastilla-compacta pastilla-activa${ocultoEnFicha ? " opacity-70" : ""}`
+                              : "pastilla pastilla-compacta"
+                          }
+                          title={
+                            ocultoEnFicha
+                              ? "Marcado, pero en la ficha no se repite porque ya hay ítems más específicos del mismo bloque."
+                              : undefined
+                          }
+                        >
+                          <input
+                            className="sr-only"
+                            type="checkbox"
+                            checked={activo}
+                            onChange={(event) =>
+                              cambiar({
+                                servicios: event.target.checked
+                                  ? [...borrador.servicios, servicio.id]
+                                  : borrador.servicios.filter((item) => item !== servicio.id),
+                              })
+                            }
+                          />
+                          {servicio.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </details>
+              ))}
             </div>
           </section>
+        ) : null}
+
+        {mostrarEditorPresencia(borrador.kind) ? (
+          <SelectorPresenciaLugares
+            opciones={opcionesPresencia}
+            seleccionados={borrador.presenciaLugares ?? []}
+            titulo={
+              borrador.kind === "laboratorio" || borrador.kind === "imagenes"
+                ? tituloPresenciaEnServicio(borrador.kind)
+                : tituloPresenciaEnAnfitrion()
+            }
+            descripcion={
+              borrador.kind === "laboratorio" || borrador.kind === "imagenes"
+                ? descripcionPresenciaEnServicio()
+                : descripcionPresenciaEnAnfitrion()
+            }
+            onChange={(presenciaLugares) => cambiar({ presenciaLugares })}
+          />
         ) : null}
 
         {borrador.kind === "farmacia" ? (
@@ -282,30 +351,10 @@ export function EditorLugar({
             </p>
           </section>
         ) : (
-          <section className="grid gap-4">
-            <h2 className="text-2xl font-semibold">Estudios</h2>
-            {borrador.studies.map((estudio) => (
-              <div key={estudio.key} className="grid gap-3 border-t border-line pt-4">
-                <input className="campo" placeholder="Nombre del estudio" value={estudio.name} onChange={(event) => cambiarEstudio(estudio.key, { name: event.target.value })} />
-                <select className="campo" value={estudio.attention} onChange={(event) => cambiarEstudio(estudio.key, { attention: event.target.value })}>
-                  <option value="">Sin aclarar</option>
-                  <option value="turno">Con turno</option>
-                  <option value="orden">Por orden de llegada</option>
-                </select>
-                <input className="campo" placeholder="Preparación, si hace falta" value={estudio.preparation} onChange={(event) => cambiarEstudio(estudio.key, { preparation: event.target.value })} />
-                <button type="button" className="w-fit font-semibold text-accent" onClick={() => cambiar({ studies: borrador.studies.filter((item) => item.key !== estudio.key) })}>
-                  Quitar estudio
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              className="boton-suave w-fit"
-              onClick={() => cambiar({ studies: [...borrador.studies, { key: clave(), name: "", preparation: "", attention: "turno" }] })}
-            >
-              Agregar un estudio
-            </button>
-          </section>
+          <p className="text-sm text-muted">
+            Ecografías, laboratorio, TC y demás estudios se marcan en <strong>Servicios del lugar</strong> (bloque
+            Estudios y diagnóstico). Si hace falta aclarar turno o preparación, usá el complemento del horario.
+          </p>
         )}
         <BarraGuardar alFinal />
       </form>

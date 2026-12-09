@@ -17,6 +17,8 @@ export type FilaAccesoAdmin = {
   lugares: { name: string; locality: string; kind: string }[];
   professionalId: string | null;
   professionalName: string | null;
+  /** Prearmado en servidor (solo panel admin). */
+  enlaceWhatsappEntrega: string | null;
 };
 
 function etiquetaRol(rol: string) {
@@ -74,15 +76,13 @@ export function RegistroAccesosAdmin({ filas }: { filas: FilaAccesoAdmin[] }) {
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
                   <span className="font-semibold text-ink">{fila.name}</span>
                   <span className="text-xs text-muted">{etiquetaRol(fila.role)}</span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-muted" title={fila.email}>
-                    {fila.email}
-                  </span>
                   {fila.contrasenaReferencia ? (
                     <span className="rounded-md bg-paper px-1.5 py-0.5 font-mono text-[0.65rem] text-ink">Ref. guardada</span>
                   ) : (
                     <span className="text-[0.65rem] font-semibold uppercase text-warn">Sin ref.</span>
                   )}
                 </div>
+                <p className="mt-0.5 break-all text-xs font-mono text-ink">{fila.email}</p>
                 {fila.lugares.length > 0 ? (
                   <p className="mt-0.5 truncate text-xs text-muted" title={fila.lugares.map((l) => l.name).join(", ")}>
                     {fila.lugares.map((l) => l.name).join(" · ")}
@@ -90,7 +90,26 @@ export function RegistroAccesosAdmin({ filas }: { filas: FilaAccesoAdmin[] }) {
                 ) : null}
               </summary>
               <div className="border-t border-line bg-paper/30 px-2.5 py-2.5">
-                {fila.whatsapp ? <p className="mb-2 text-xs text-muted">WhatsApp: {fila.whatsapp}</p> : null}
+                <p className="mb-2 text-xs text-muted">
+                  Ingreso:{" "}
+                  <a href="/entrar" className="font-semibold text-link">
+                    /entrar
+                  </a>{" "}
+                  (mismo sitio donde estás ahora)
+                </p>
+                {fila.whatsapp ? <p className="mb-2 text-xs text-muted">WhatsApp del usuario: {fila.whatsapp}</p> : null}
+                {fila.enlaceWhatsappEntrega ? (
+                  <a
+                    href={fila.enlaceWhatsappEntrega}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="boton mb-3 w-fit !py-1.5 !text-xs"
+                  >
+                    Enviar acceso por WhatsApp
+                  </a>
+                ) : fila.contrasenaReferencia ? null : (
+                  <p className="mb-2 text-xs text-warn">Completá la contraseña de referencia para poder enviar por WhatsApp.</p>
+                )}
                 {fila.professionalId ? (
                   <p className="mb-2 text-xs">
                     <Link href={`/panel/admin/profesional/${fila.professionalId}`} className="font-semibold text-link">

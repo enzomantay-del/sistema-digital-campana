@@ -1,14 +1,19 @@
-import { mostrarDatosEjemplo } from "@/lib/config";
+import { mostrarDatosEjemplo, urlSitioPublico } from "@/lib/config";
 import { etiquetaEspecialidades, especialidadesDesdeCampo } from "@/lib/especialidades";
 import { prisma } from "@/lib/prisma";
-import { urlSitioPublico } from "@/lib/config";
+import { profesionalVerificadoEnListado } from "@/lib/verificacion";
 
 export type DatosCompartirProfesional = {
   id: string;
   nombre: string;
   especialidad: string;
   localidades: string[];
+  /** Nombres de lugares donde atiende (para cartel de WhatsApp). */
+  lugaresAtencion: string[];
   fotoAbsoluta: string | null;
+  /** Para ?v= en cartel OG (invalida caché de WhatsApp al editar la ficha). */
+  estampaFicha: number;
+  datosVerificados: boolean;
 };
 
 export async function datosProfesionalPublicado(id: string): Promise<DatosCompartirProfesional | null> {
@@ -20,11 +25,15 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
       specialty: true,
       specialties: true,
       photoUrl: true,
+      updatedAt: true,
       published: true,
       example: true,
       attendances: {
         where: { place: { published: true } },
-        select: { place: { select: { locality: true } } },
+        select: {
+          professionalUpdatedAt: true,
+          place: { select: { name: true, locality: true } },
+        },
       },
     },
   });
@@ -38,6 +47,15 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
     persona.specialty,
   );
   const localidades = [...new Set(persona.attendances.map((a) => a.place.locality).filter(Boolean))];
+  const lugaresAtencion: string[] = [];
+  const lugaresVistos = new Set<string>();
+  for (const fila of persona.attendances) {
+    const nombre = fila.place.name?.trim();
+    if (!nombre || lugaresVistos.has(nombre)) continue;
+    lugaresVistos.add(nombre);
+    const loc = fila.place.locality?.trim();
+    lugaresAtencion.push(loc && loc !== nombre ? `${nombre} · ${loc}` : nombre);
+  }
 
   const base = urlSitioPublico();
   let fotoAbsoluta: string | null = null;
@@ -53,6 +71,22 @@ export async function datosProfesionalPublicado(id: string): Promise<DatosCompar
     nombre: persona.fullName.trim(),
     especialidad,
     localidades,
+    lugaresAtencion,
     fotoAbsoluta,
+    estampaFicha: persona.updatedAt.getTime(),
+    datosVerificados: profesionalVerificadoEnListado({
+      updatedAt: persona.updatedAt,
+      attendances: persona.attendances,
+    }),
   };
+}
+
+export function detalleCartelProfesional(datos: Pick<DatosCompartirProfesional, "lugaresAtencion" | "localidades">) {
+  if (datos.lugaresAtencion.length > 0) {
+    return `Atiende en ${datos.lugaresAtencion.slice(0, 5).join(" · ")}`;
+  }
+  if (datos.localidades.length > 0) {
+    return `Atiende en ${datos.localidades.slice(0, 4).join(" · ")}`;
+  }
+  return "Consultá dónde atiende en Cercalud";
 }

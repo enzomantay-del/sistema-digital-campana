@@ -99,6 +99,31 @@ export function agruparPorEspecialidad(lista: ProfesionalEnLugar[]) {
   return [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es"));
 }
 
+/** Incluye el listado cargado por secretaría aunque aún no haya profesional en esa especialidad. */
+export function agruparEspecialidadesPublicasLugar(
+  especialidadesInstitucionales: string[],
+  lista: ProfesionalEnLugar[],
+) {
+  const mapa = new Map<string, ProfesionalEnLugar[]>(agruparPorEspecialidad(lista));
+  for (const esp of especialidadesInstitucionales) {
+    if (!mapa.has(esp)) mapa.set(esp, []);
+  }
+  if (especialidadesInstitucionales.length > 0) {
+    const vistos = new Set<string>();
+    const ordenadas: [string, ProfesionalEnLugar[]][] = [];
+    for (const esp of especialidadesInstitucionales) {
+      if (vistos.has(esp)) continue;
+      vistos.add(esp);
+      ordenadas.push([esp, mapa.get(esp) ?? []]);
+    }
+    for (const [esp, pros] of [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es"))) {
+      if (!vistos.has(esp)) ordenadas.push([esp, pros]);
+    }
+    return ordenadas;
+  }
+  return [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es"));
+}
+
 export async function equipoPublicadoEnLugar(placeId: string) {
   const filas = await prisma.attendance.findMany({
     where: { placeId, professional: filtroProfesionalPublico() },

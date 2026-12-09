@@ -1,0 +1,88 @@
+# Cuando los checks de Netlify pasan en un PR desde cursor/* hacia main, merge automático (squash).
+# Así los cambios del agente llegan a producción sin paso manual.
+name: Auto-merge PRs de Cursor
+
+on:
+  check_suite:
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.check_suite.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash merge si es rama cursor/*
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const branch = context.payload.check_suite.head_branch;
+            if (!branch || !branch.startsWith('cursor/')) {
+              core.info(`Rama ${branch ?? '(vacía)'}: no es cursor/*, se omite.`);
+              return;
+            }
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const { data: prs } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${branch}`,
+              base: 'main',
+            });
+            if (prs.length === 0) {
+              core.info('No hay PR abierto hacia main para esta rama.');
+              return;
+            }
+            const pr = prs[0];
+            const { data: prDetail } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: pr.number,
+            });
+            if (!prDetail.mergeable) {
+              core.warning(`PR #${pr.number} no es mergeable todavía.`);
+              return;
+            }
+            if (prDetail.draft) {
+              core.info(`PR #${pr.number} es borrador, se omite.`);
+              return;
+            }
+            const { data: checks } = await github.rest.checks.listForRef({
+              owner,
+              repo,
+              ref: prDetail.head.sha,
+            });
+            const pendientes = checks.check_runs.filter(
+              (c) => c.status !== 'completed' || c.conclusion === null,
+            );
+            const fallidos = checks.check_runs.filter(
+              (c) => c.status === 'completed' && c.conclusion && c.conclusion !== 'success' && c.conclusion !== 'skipped' && c.conclusion !== 'neutral',
+            );
+            if (pendientes.length > 0) {
+              core.info(`PR #${pr.number}: aún hay checks pendientes.`);
+              return;
+            }
+            if (fallidos.length > 0) {
+              core.warning(`PR #${pr.number}: hay checks fallidos, no se mergea.`);
+              return;
+            }
+            await github.rest.pulls.merge({
+              owner,
+              repo,
+              pull_number: pr.number,
+              merge_method: 'squash',
+            });
+            core.info(`PR #${pr.number} mergeado en main (${branch}).`);
+            try {
+              await github.rest.git.deleteRef({
+                owner,
+                repo,
+                ref: `heads/${branch}`,
+              });
+            } catch {
+              core.info('No se pudo borrar la rama remota (puede estar ya borrada).');
+            }

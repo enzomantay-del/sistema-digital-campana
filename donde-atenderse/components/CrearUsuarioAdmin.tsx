@@ -26,7 +26,7 @@ export function CrearUsuarioAdmin({
         <input name="password" type="text" className="campo" autoComplete="new-password" required minLength={8} />
       </label>
       <label className="grid gap-1 text-sm">
-        WhatsApp (secretaría: recordatorios de insignia; profesional: opcional)
+        WhatsApp (secretaría: obligatorio; profesional: para enviar usuario y contraseña por WhatsApp)
         <input
           name="whatsapp"
           type="tel"
@@ -40,7 +40,7 @@ export function CrearUsuarioAdmin({
         Tipo de cuenta
         <select name="role" className="campo" defaultValue="secretaria" id="rol-usuario">
           <option value="secretaria">Secretaria de lugar (carga profesionales de su/s lugar/es)</option>
-          <option value="profesional">Profesional (edita solo su ficha)</option>
+          <option value="profesional">Profesional (cuenta; vincular a ficha existente en admin)</option>
         </select>
       </label>
       <fieldset className="grid gap-2 rounded-xl border border-line bg-paper/60 p-3">

@@ -27,7 +27,10 @@ export function EspecialidadesLugarEditor({
     <section className="tarjeta grid gap-3">
       <h2 className="text-xl font-semibold">Especialidades que ofrece el lugar</h2>
       <p className="text-sm text-muted">
-        Listado institucional (quirófano, guardia, cardiología, etc.). No reemplaza la especialidad de cada profesional.
+        Listado institucional (cardiología, pediatría, etc.). En la ficha pública se resume en pocas líneas; el listado
+        completo y quién atiende cada una se ve al tocar «Ver especialidades y profesionales». Los servicios del edificio
+        (guardia, estudios, internación) se cargan en la ficha del lugar, bloque Servicios. No reemplaza la especialidad
+        de cada profesional.
       </p>
       <div className="grid gap-3">
         {bloquesEspecialidadesLugarEditor().map((bloque) => (

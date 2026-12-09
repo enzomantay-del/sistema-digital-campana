@@ -1,8 +1,8 @@
 import { urlFichaProfesional } from "@/lib/compartirProfesional";
-import { datosProfesionalPublicado } from "@/lib/fichaProfesionalPublica";
+import { datosProfesionalPublicado, detalleCartelProfesional } from "@/lib/fichaProfesionalPublica";
 import { fotoCartelDesdeEntidad } from "@/lib/fotoCartelCompartir";
 import { CartelEnlaceCompartir, inicialesDesdeNombre, type DatosCartelCompartir } from "@/lib/ogCartel";
-import { imagenOgDesdeCartel } from "@/lib/respuestaImagenOg";
+import { imagenCartelConRespaldo } from "@/lib/respuestaImagenOg";
 
 export const runtime = "nodejs";
 
@@ -20,16 +20,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const cartel: DatosCartelCompartir = {
     titulo: datos.nombre,
     subtitulo: datos.especialidad,
-    detalle:
-      datos.localidades.length > 0
-        ? datos.localidades.slice(0, 4).join(" · ")
-        : "Horarios y contacto en Cercalud",
+    detalle: detalleCartelProfesional(datos),
     urlFicha: urlFichaProfesional(datos.id),
     fotoAbsoluta: foto.src,
     mostrarFoto: foto.mostrarFoto,
     iniciales: inicialesDesdeNombre(datos.nombre),
     modoImagen: "cover",
+    datosVerificados: datos.datosVerificados,
   };
 
-  return imagenOgDesdeCartel(<CartelEnlaceCompartir datos={cartel} />, ANCHO, ALTO);
+  return imagenCartelConRespaldo((d) => <CartelEnlaceCompartir datos={d} />, cartel, ANCHO, ALTO);
 }
