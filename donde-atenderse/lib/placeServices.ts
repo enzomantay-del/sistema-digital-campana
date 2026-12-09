@@ -11,11 +11,22 @@ export const SERVICIOS_LUGAR_GRUPOS = [
 
 export type ServicioLugarGrupoId = (typeof SERVICIOS_LUGAR_GRUPOS)[number]["id"];
 
-type ServicioDef = {
+/**
+ * Catálogo único de servicios del lugar (admin → Place.services por id).
+ * Las especialidades clínicas derivan etiquetas para secretaría (Place.specialties)
+ * y fichas de profesional: agregar acá en el grupo que corresponda.
+ */
+export type ServicioDef = {
   id: string;
   label: string;
   grupo: ServicioLugarGrupoId;
+  /** Etiquetas en fichas profesionales y listado institucional (sinónimos históricos). */
+  etiquetasEspecialidad?: readonly string[];
+  /** No aparece en secretaría ni en selector de especialidad del profesional. */
+  excluirCatalogoClinico?: boolean;
 };
+
+const IDS_TERAPEUTICOS_CATALOGO_CLINICO = new Set(["fonoaudiologia", "nutricion", "kinesiologia"]);
 
 export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
   { id: "emergencias", label: "Guardia / emergencias", grupo: "urgencias_internacion" },
@@ -51,7 +62,6 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
   { id: "flebologia", label: "Flebología", grupo: "especialidades" },
   { id: "endocrinologia", label: "Endocrinología", grupo: "especialidades" },
   { id: "gastroenterologia", label: "Gastroenterología", grupo: "especialidades" },
-  { id: "hematologia", label: "Hematología clínica", grupo: "especialidades" },
   { id: "infectologia", label: "Infectología", grupo: "especialidades" },
   { id: "nefrologia", label: "Nefrología", grupo: "especialidades" },
   { id: "neurologia", label: "Neurología", grupo: "especialidades" },
@@ -65,9 +75,25 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
   { id: "estetica", label: "Estética", grupo: "especialidades" },
   { id: "podocosmetria", label: "Podocosmetría", grupo: "especialidades" },
   { id: "reumatologia", label: "Reumatología", grupo: "especialidades" },
+  { id: "traumatologia", label: "Traumatología", grupo: "especialidades" },
   { id: "traumatologia_ortopedia", label: "Traumatología y ortopedia", grupo: "especialidades" },
+  { id: "odontologia", label: "Odontología", grupo: "especialidades" },
+  { id: "kinesiologia", label: "Kinesiología", grupo: "especialidades" },
+  { id: "anestesiologia", label: "Anestesiología", grupo: "especialidades" },
+  { id: "medicina_laboral", label: "Medicina laboral", grupo: "especialidades" },
   { id: "urologia", label: "Urología", grupo: "especialidades" },
-  { id: "alergologia_inmunologia", label: "Alergología e inmunología", grupo: "especialidades" },
+  {
+    id: "alergologia_inmunologia",
+    label: "Alergología e inmunología",
+    grupo: "especialidades",
+    etiquetasEspecialidad: ["Alergología e inmunología", "Alergia e inmunología"],
+  },
+  {
+    id: "hematologia",
+    label: "Hematología clínica",
+    grupo: "especialidades",
+    etiquetasEspecialidad: ["Hematología clínica", "Hematología"],
+  },
   { id: "medicina_deporte", label: "Medicina del deporte", grupo: "especialidades" },
   { id: "ambulatorio", label: "Atención ambulatoria (consultorios)", grupo: "especialidades" },
 
@@ -95,6 +121,62 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
 
   { id: "farmacia_interna", label: "Farmacia interna", grupo: "institucional" },
 ];
+
+/** Etiquetas para fichas de profesional y listado institucional del lugar. */
+export function etiquetasEspecialidadDeServicio(item: ServicioDef): string[] {
+  if (item.excluirCatalogoClinico) return [];
+  if (item.etiquetasEspecialidad?.length) return [...item.etiquetasEspecialidad];
+  if (item.grupo === "especialidades" && item.id !== "ambulatorio") return [item.label];
+  if (item.grupo === "terapeuticos" && IDS_TERAPEUTICOS_CATALOGO_CLINICO.has(item.id)) return [item.label];
+  if (item.id === "imagenes_propio") return ["Diagnóstico por imágenes"];
+  if (item.id === "laboratorio_propio") return ["Laboratorio"];
+  return [];
+}
+
+/** Todas las especialidades seleccionables en profesional, secretaría (y búsqueda). */
+export function etiquetasCatalogoClinico(): readonly string[] {
+  const unicos = new Set<string>();
+  for (const item of SERVICIOS_LUGAR) {
+    for (const etiqueta of etiquetasEspecialidadDeServicio(item)) unicos.add(etiqueta);
+  }
+  return Object.freeze([...unicos].sort((a, b) => a.localeCompare(b, "es")));
+}
+
+export function serviciosConsultoriosInstitucionales(): readonly ServicioDef[] {
+  return SERVICIOS_LUGAR.filter(
+    (item) => item.grupo === "especialidades" && item.id !== "ambulatorio" && !item.excluirCatalogoClinico,
+  );
+}
+
+export function serviciosOtrasEspecialidadesInstitucionales(): readonly ServicioDef[] {
+  return SERVICIOS_LUGAR.filter(
+    (item) =>
+      !item.excluirCatalogoClinico &&
+      item.grupo !== "especialidades" &&
+      etiquetasEspecialidadDeServicio(item).length > 0,
+  );
+}
+
+/** Bloques del panel Cargas → Especialidades del lugar (alineado al editor admin). */
+export function bloquesCatalogoClinicoInstitucional(): { titulo: string; items: string[] }[] {
+  const bloques: { titulo: string; items: string[] }[] = [];
+  const consultorios = serviciosConsultoriosInstitucionales()
+    .map((item) => item.label)
+    .sort((a, b) => a.localeCompare(b, "es"));
+  if (consultorios.length > 0) {
+    bloques.push({ titulo: "Consultorios y especialidades", items: consultorios });
+  }
+  const setConsultorios = new Set(consultorios);
+  const otras = serviciosOtrasEspecialidadesInstitucionales()
+    .flatMap((item) => etiquetasEspecialidadDeServicio(item))
+    .filter((etiqueta) => !setConsultorios.has(etiqueta))
+    .sort((a, b) => a.localeCompare(b, "es"));
+  const unicasOtras = [...new Set(otras)];
+  if (unicasOtras.length > 0) {
+    bloques.push({ titulo: "Otras disciplinas y estudios en el lugar", items: unicasOtras });
+  }
+  return bloques;
+}
 
 export type ServicioLugarId = (typeof SERVICIOS_LUGAR)[number]["id"];
 
