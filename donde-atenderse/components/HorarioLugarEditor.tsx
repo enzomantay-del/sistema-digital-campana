@@ -387,12 +387,16 @@ export function HorarioLugarEditor({
   legacy,
   onChange,
   aviso,
+  contexto = "lugar",
 }: {
   valor: HorarioLugarData;
   legacy: string | null;
   onChange: (valor: HorarioLugarData) => void;
   aviso?: string | null;
+  /** «lugar»: admin edita guardia 24 h del centro. «profesional»: solo horario ambulatorio del médico. */
+  contexto?: "lugar" | "profesional";
 }) {
+  const esHorarioLugar = contexto === "lugar";
   const conflictos = diasEnConflicto(valor);
   const sinCubrir = diasSinFranja(valor);
   const ocupadosPorFranja = (excluirKey: string) => {
@@ -407,31 +411,34 @@ export function HorarioLugarEditor({
 
   return (
     <div className="grid gap-3">
-      <fieldset className="grid gap-2 rounded-2xl border-2 border-warn/40 bg-amber-50/40 p-4">
-        <legend className="px-1 text-sm font-semibold">Guardia / urgencias</legend>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            className="mt-1"
-            type="checkbox"
-            checked={Boolean(valor.guardia24Permanente)}
-            onChange={(event) =>
-              onChange({
-                ...valor,
-                guardia24Permanente: event.target.checked ? true : undefined,
-              })
-            }
-          />
-          <span>
-            <strong>Guardia las 24 h, todos los días</strong> (lunes a domingo)
-            <span className="mt-1 block text-muted">
-              Es aparte del horario de recepción que cargás en las franjas de abajo.
+      {esHorarioLugar ? (
+        <fieldset className="grid gap-2 rounded-2xl border-2 border-warn/40 bg-amber-50/40 p-4">
+          <legend className="px-1 text-sm font-semibold">Guardia / urgencias</legend>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              className="mt-1"
+              type="checkbox"
+              checked={Boolean(valor.guardia24Permanente)}
+              onChange={(event) =>
+                onChange({
+                  ...valor,
+                  guardia24Permanente: event.target.checked ? true : undefined,
+                })
+              }
+            />
+            <span>
+              <strong>Guardia las 24 h, todos los días</strong> (lunes a domingo)
+              <span className="mt-1 block text-muted">
+                Es aparte del horario de recepción que cargás en las franjas de abajo.
+              </span>
             </span>
-          </span>
-        </label>
-      </fieldset>
+          </label>
+        </fieldset>
+      ) : null}
       <p className="text-sm text-muted">
         Armá <strong>una franja por cada patrón ambulatorio</strong> (semana, mes, fechas sueltas o texto). Ejemplo: lun–vie
         mañana y tarde; solo miércoles por la tarde.
+        {!esHorarioLugar ? " La guardia del centro la carga el administrador en la ficha del lugar." : null}
       </p>
       {valor.franjas.map((franja, indice) => (
         <FranjaEditor
@@ -467,9 +474,11 @@ export function HorarioLugarEditor({
       {sinCubrir.length ? (
         <p className="text-xs text-muted">
           Sin horario ambulatorio cargado para: {etiquetasDias(sinCubrir)}.
-          {valor.guardia24Permanente
+          {esHorarioLugar && valor.guardia24Permanente
             ? " La guardia 24 h igual figura todos los días."
-            : " Si solo hay guardia esos días, usá el bloque «Guardia las 24 h» arriba."}
+            : esHorarioLugar
+              ? " Si solo hay guardia esos días, usá el bloque «Guardia las 24 h» arriba."
+              : null}
         </p>
       ) : null}
       <label className="grid gap-1 text-sm text-muted">
