@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { guardarEspecialidadesLugar } from "@/actions/lugarEspecialidades";
-import { ESPECIALIDADES_CATALOGO } from "@/lib/especialidades";
+import { bloquesEspecialidadesLugarEditor } from "@/lib/especialidades";
 
 export function EspecialidadesLugarEditor({
   placeId,
@@ -29,25 +29,34 @@ export function EspecialidadesLugarEditor({
       <p className="text-sm text-muted">
         Listado institucional (quirófano, guardia, cardiología, etc.). No reemplaza la especialidad de cada profesional.
       </p>
-      <div className="flex flex-wrap gap-2">
-        {ESPECIALIDADES_CATALOGO.map((item) => {
-          const activa = seleccion.includes(item);
-          return (
-            <label key={item} className={activa ? "pastilla pastilla-activa" : "pastilla"}>
-              <input
-                className="sr-only"
-                type="checkbox"
-                checked={activa}
-                onChange={(event) =>
-                  setSeleccion(
-                    event.target.checked ? [...seleccion, item] : seleccion.filter((esp) => esp !== item),
-                  )
-                }
-              />
-              {item}
-            </label>
-          );
-        })}
+      <div className="grid gap-3">
+        {bloquesEspecialidadesLugarEditor().map((bloque) => (
+          <details key={bloque.titulo} className="rounded-2xl border border-line bg-white/80 px-3 py-2 sm:px-4" open>
+            <summary className="cursor-pointer py-2 text-sm font-semibold text-ink">{bloque.titulo}</summary>
+            <div className="flex flex-wrap gap-2 pb-3">
+              {bloque.items.map((item) => {
+                const activa = seleccion.includes(item);
+                return (
+                  <label key={item} className={activa ? "pastilla pastilla-activa" : "pastilla"}>
+                    <input
+                      className="sr-only"
+                      type="checkbox"
+                      checked={activa}
+                      onChange={(event) =>
+                        setSeleccion(
+                          event.target.checked
+                            ? [...seleccion, item]
+                            : seleccion.filter((esp) => esp !== item),
+                        )
+                      }
+                    />
+                    {item}
+                  </label>
+                );
+              })}
+            </div>
+          </details>
+        ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="boton-suave" disabled={guardando} onClick={() => void guardar()}>
