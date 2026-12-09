@@ -274,8 +274,10 @@ export function EditorLugar({
           <section className="grid gap-3">
             <h2 className="text-2xl font-semibold">Servicios del lugar</h2>
             <p className="text-sm text-muted">
-              Elegí por categoría. Si marcás especialidades o estudios concretos (pediatría, TC, etc.), no hace falta marcar
-              también «ambulatorio» o «diagnóstico por imágenes»: en la ficha se agrupan solos y sin repetir.
+              Servicios del edificio (guardia, internación, estudios, ambulatorio). Las disciplinas médicas del consultorio
+              (cardiología, pediatría, etc.) las carga la secretaría en Cargas → Especialidades del lugar; en la ficha
+              pública no se duplican acá. Si marcás ítems concretos (TC, pediatría en servicios), no hace falta marcar
+              también los genéricos «ambulatorio» o «diagnóstico por imágenes».
             </p>
             <div className="grid gap-3">
               {serviciosPorGrupoParaEditor(borrador.kind).map((bloque) => (

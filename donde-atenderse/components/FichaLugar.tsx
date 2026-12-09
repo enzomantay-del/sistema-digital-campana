@@ -5,8 +5,8 @@ import { HorarioLugarPublico } from "@/components/HorarioLugarPublico";
 import { ListaHorarioTexto } from "@/components/ListaHorarioTexto";
 import { ListaObrasCompacta } from "@/components/ListaObrasCompacta";
 import { EnlacesContactoLugar } from "@/components/EnlacesContactoLugar";
-import { ListaEspecialidadesLugar } from "@/components/ListaEspecialidadesLugar";
 import { ListaServiciosLugar } from "@/components/ListaServiciosLugar";
+import { resumenEspecialidadesLugar } from "@/lib/resumenEspecialidadesLugar";
 import { tieneContactosEnCampo } from "@/lib/contactosCampo";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { enlaceMaps, etiquetaLugar } from "@/lib/format";
@@ -82,30 +82,38 @@ export function FichaLugar({
         textoFallback={vista.horarioLugar}
       />
 
-      {vista.cantidadProfesionales > 0 ? (
+      {vista.cantidadProfesionales > 0 || vista.especialidadesEnFicha.length > 0 ? (
         <section className="grid gap-4">
           <h2 className="enlace-icono text-2xl font-semibold">
             <IconoCercalud nombre="profesional" size={26} className="shrink-0 text-menta" />
             Quién atiende
           </h2>
-          <p className="text-muted">Consultá el listado completo de profesionales y especialidades en este lugar.</p>
           {vista.especialidadesEnFicha.length > 0 ? (
-            <div className="grid gap-2">
-              <h3 className="text-base font-semibold text-ink">Especialidades</h3>
-              <ListaEspecialidadesLugar items={vista.especialidadesEnFicha} />
-            </div>
-          ) : null}
-          <div className="flex flex-wrap gap-3">
-            <Link href={`/lugar/${vista.placeId}/profesionales`} className="boton-suave gap-2">
-              <IconoCercalud nombre="profesional" size={18} className="text-link" />
-              Ver profesionales ({vista.cantidadProfesionales})
-            </Link>
+            <p className="text-base leading-relaxed text-muted">
+              {resumenEspecialidadesLugar(vista.especialidadesEnFicha)}
+            </p>
+          ) : (
+            <p className="text-muted">
+              {vista.cantidadProfesionales === 1
+                ? "Hay 1 profesional publicado en este lugar."
+                : `Hay ${vista.cantidadProfesionales} profesionales publicados en este lugar.`}
+            </p>
+          )}
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {vista.especialidadesEnFicha.length > 0 ? (
-              <Link href={`/lugar/${vista.placeId}/especialidades`} className="boton-suave gap-2">
-                <IconoCercalud nombre="areas" size={18} className="text-link" />
-                {vista.especialidadesDelLugar.length > 0
-                  ? `Ver quién atiende (${vista.especialidadesEnFicha.length} especialidades)`
-                  : `Ver especialidades (${vista.especialidadesEnFicha.length})`}
+              <Link href={`/lugar/${vista.placeId}/especialidades`} className="boton gap-2">
+                <IconoCercalud nombre="areas" size={18} className="text-white" />
+                Ver especialidades y profesionales
+              </Link>
+            ) : (
+              <Link href={`/lugar/${vista.placeId}/profesionales`} className="boton gap-2">
+                <IconoCercalud nombre="profesional" size={18} className="text-white" />
+                Ver profesionales ({vista.cantidadProfesionales})
+              </Link>
+            )}
+            {vista.especialidadesEnFicha.length > 0 && vista.cantidadProfesionales > 0 ? (
+              <Link href={`/lugar/${vista.placeId}/profesionales`} className="text-sm font-semibold text-link">
+                Ir al listado de profesionales
               </Link>
             ) : null}
           </div>
