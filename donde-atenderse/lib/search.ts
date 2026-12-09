@@ -5,6 +5,11 @@ import { incluye } from "./format";
 import { distanciaALocalidad } from "./geo";
 import { prisma } from "./prisma";
 import { asistenciasEnLugaresPublicados, filtroLugarPublico, filtroProfesionalPublico } from "./publico";
+import {
+  itemsResumenListadoLugar,
+  lugarTieneContenidoListadoEstudios,
+  textoBuscableListadoLugar,
+} from "./resumenListadoLugar";
 import { subespecialidadesDesdeCampo } from "./subespecialidades";
 
 const profesionalConRelaciones = {
@@ -141,15 +146,32 @@ export async function buscar(filtros: {
       ),
     );
     const modoObras = obrasModoEfectivo(lugar.kind, lugar.obrasMode);
-    const texto = [lugar.name, lugar.address, ...lugar.studies.map((estudio) => estudio.name)].join(" ");
+    const texto = [
+      lugar.name,
+      lugar.address,
+      textoBuscableListadoLugar({
+        kind: lugar.kind,
+        services: lugar.services,
+        specialties: lugar.specialties,
+        studies: lugar.studies,
+      }),
+    ].join(" ");
     if (q && !incluye(texto, q)) return false;
     if (localidad && lugar.locality !== localidad) return false;
     if (especialidad) {
       const enProfesionales = lugar.attendances.some(
         (item) => item.professional.published && coincideEspecialidad(item.professional, especialidad),
       );
-      const enEstudios = lugar.studies.some((estudio) => estudio.name === especialidad || incluye(estudio.name, especialidad));
-      if (!enProfesionales && !enEstudios) return false;
+      const enInstitucional = especialidadesDesdeCampo(lugar.specialties).some(
+        (item) => item === especialidad || incluye(item, especialidad),
+      );
+      const enListado = itemsResumenListadoLugar({
+        kind: lugar.kind,
+        services: lugar.services,
+        specialties: lugar.specialties,
+        studies: lugar.studies,
+      }).some((item) => item === especialidad || incluye(item, especialidad));
+      if (!enProfesionales && !enInstitucional && !enListado) return false;
     }
     if (obra && !lugarAtiendeObra(modoObras, obras, obra, obrasEnProfesionales)) return false;
     if (area) {
@@ -157,7 +179,16 @@ export async function buscar(filtros: {
       const estudio = area === "cuerpo" && (lugar.kind === "imagenes" || lugar.kind === "laboratorio" || lugar.kind === "hospital" || lugar.kind === "sanatorio");
       if (!coincide && !estudio) return false;
     }
-    if (estudios && lugar.kind !== "imagenes" && lugar.kind !== "laboratorio" && lugar.studies.length === 0) return false;
+    if (
+      estudios &&
+      !lugarTieneContenidoListadoEstudios({
+        kind: lugar.kind,
+        services: lugar.services,
+        specialties: lugar.specialties,
+        studies: lugar.studies,
+      })
+    )
+      return false;
     if (
       centrosSalud &&
       !TIPOS_CENTRO_SALUD.includes(lugar.kind as (typeof TIPOS_CENTRO_SALUD)[number])
