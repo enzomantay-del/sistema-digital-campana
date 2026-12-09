@@ -1,8 +1,8 @@
 import type { BorradorProfesional, HorarioBorrador } from "@/lib/draft";
+import { horarioProfesionalParaGuardar } from "@/lib/professionalSchedule";
 import {
   franjaConDatos,
   horarioLugarConDatos,
-  horarioLugarParaGuardar,
   periodicidadDefecto,
   validarHorarioLugar,
 } from "@/lib/placeSchedule";
@@ -32,7 +32,7 @@ function obrasDelHorario(horario: HorarioBorrador) {
 export function errorHorarioEnSede(horario: HorarioBorrador): string | null {
   if (!horario.placeId) return null;
 
-  const paraGuardar = horarioLugarParaGuardar(horario.schedule);
+  const paraGuardar = horarioProfesionalParaGuardar(horario.schedule);
   if (!horarioLugarConDatos(paraGuardar)) {
     return "Completá el horario: elegí días, turnos u otro patrón (al menos una franja con datos).";
   }
@@ -48,7 +48,7 @@ export function errorHorarioEnSede(horario: HorarioBorrador): string | null {
     }
     if (p.tipo === "semanal" && !franja.cerrado && !franja.guardia24) {
       const tieneTurno = [franja.manana, franja.tarde, franja.noche].some((t) => t.activo);
-      if (!tieneTurno) return "Activá mañana, tarde o noche (o marcá guardia 24 h).";
+      if (!tieneTurno) return "Activá mañana, tarde o noche con el horario de consultorio.";
       const turnoSinHora = [franja.manana, franja.tarde, franja.noche].find(
         (t) => t.activo && !t.desde.trim() && !t.hasta.trim(),
       );

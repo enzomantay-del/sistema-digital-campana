@@ -12,7 +12,8 @@ import { SelectorObras } from "@/components/SelectorObras";
 import { AREAS, OBRAS_INICIALES } from "@/lib/constants";
 import { campoDesdeEspecialidades } from "@/lib/especialidades";
 import type { BorradorProfesional, HorarioBorrador } from "@/lib/draft";
-import { horarioLugarParaGuardar, horarioLugarVacio, notaHorarioParaGuardar } from "@/lib/placeSchedule";
+import { horarioProfesionalParaGuardar } from "@/lib/professionalSchedule";
+import { horarioLugarVacio, notaHorarioParaGuardar } from "@/lib/placeSchedule";
 import { armarVistaProfesional } from "@/lib/view";
 import { AvisoCampo, claseCampoConError } from "@/components/AvisoCampo";
 import { EditorSubespecialidades } from "@/components/EditorSubespecialidades";
@@ -332,7 +333,7 @@ export function EditorProfesional({
         professionalTime: horario.time,
         professionalShift: horario.shift,
         professionalScheduleNote: notaHorarioParaGuardar(
-          horarioLugarParaGuardar(horario.schedule),
+          horarioProfesionalParaGuardar(horario.schedule),
           horario.scheduleLegacy,
         ),
         professionalUpdatedAt: new Date(),
@@ -548,6 +549,7 @@ export function EditorProfesional({
             const bloqueHorario = horario.placeId && horario.placeName.trim() ? (
               <>
                 <HorarioLugarEditor
+                  contexto="profesional"
                   valor={horario.schedule}
                   legacy={horario.scheduleLegacy}
                   aviso={avisoCampo(errH?.horario)}

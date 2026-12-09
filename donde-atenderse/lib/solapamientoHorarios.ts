@@ -1,8 +1,8 @@
 import type { HorarioBorrador } from "@/lib/draft";
+import { horarioProfesionalParaGuardar } from "@/lib/professionalSchedule";
 import {
   etiquetaPeriodicidadFranja,
   franjaConDatos,
-  horarioLugarParaGuardar,
   normalizarHora,
   periodicidadDefecto,
   TURNOS_HORARIO_LUGAR,
@@ -180,7 +180,7 @@ function inicioSimulacion(horarios: HorarioBorrador[]): FechaYmd {
   const hoy = new Date();
   let minMs = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate());
   for (const h of horarios) {
-    const data = horarioLugarParaGuardar(h.schedule);
+    const data = horarioProfesionalParaGuardar(h.schedule);
     for (const franja of data.franjas) {
       const p = franja.periodicidad;
       if (p?.tipo === "fechas") {
@@ -198,7 +198,7 @@ function inicioSimulacion(horarios: HorarioBorrador[]): FechaYmd {
 function finSimulacion(horarios: HorarioBorrador[], inicio: FechaYmd) {
   let finAbs = Date.UTC(inicio.y, inicio.m - 1 + MESES_SIMULACION, inicio.d);
   for (const h of horarios) {
-    const data = horarioLugarParaGuardar(h.schedule);
+    const data = horarioProfesionalParaGuardar(h.schedule);
     for (const franja of data.franjas) {
       const p = franja.periodicidad;
       if (p?.tipo !== "fechas") continue;
@@ -275,7 +275,7 @@ export function mensajeSolapamientoEntreSedes(horarios: HorarioBorrador[]): stri
     .filter((h) => h.placeId)
     .map((h) => ({
       nombre: h.placeName?.trim() || "una sede",
-      franjas: horarioLugarParaGuardar(h.schedule).franjas,
+      franjas: horarioProfesionalParaGuardar(h.schedule).franjas,
     }))
     .filter((s) => s.franjas.some((f) => franjaConDatos(f) && !f.cerrado && tiemposDeFranja(f).length > 0));
 

@@ -3,10 +3,24 @@ import {
   TURNOS_HORARIO_LUGAR,
   esPeriodicidadSemanal,
   franjaConDatos,
+  horarioLugarParaGuardar,
   horarioLugarVacio,
   leerHorarioLugarDesdeNota,
   type HorarioLugarData,
 } from "./placeSchedule";
+
+/** Guardia 24 h es del lugar (admin), no del horario de un profesional en esa sede. */
+export function horarioSinGuardiaInstitucional(data: HorarioLugarData): HorarioLugarData {
+  return {
+    ...data,
+    guardia24Permanente: undefined,
+    franjas: data.franjas.map((franja) => ({ ...franja, guardia24: false })),
+  };
+}
+
+export function horarioProfesionalParaGuardar(data: HorarioLugarData): HorarioLugarData {
+  return horarioLugarParaGuardar(horarioSinGuardiaInstitucional(data));
+}
 
 function primerTurnoActivo(franja: HorarioLugarData["franjas"][number]): IdTurnoHorarioLugar {
   for (const turno of TURNOS_HORARIO_LUGAR) {
@@ -18,13 +32,12 @@ function primerTurnoActivo(franja: HorarioLugarData["franjas"][number]): IdTurno
 export function leerHorarioProfesional(nota: string, days: string, time: string, shift: string) {
   const { data, legacy } = leerHorarioLugarDesdeNota(nota);
   if (data.franjas.some(franjaConDatos)) {
-    return { schedule: data, legacy: legacy };
+    return { schedule: horarioSinGuardiaInstitucional(data), legacy: legacy };
   }
   if (days.trim() || time.trim() || shift.trim()) {
     const franja = horarioLugarVacio().franjas[0];
     franja.dias = days.split(",").filter(Boolean);
-    if (shift === "guardia") franja.guardia24 = true;
-    else if (shift) {
+    if (shift) {
       const id = shift as IdTurnoHorarioLugar;
       if (id === "manana" || id === "tarde" || id === "noche") {
         const [desde, hasta] = time.split(/\s+a\s+/i).map((p) => p.trim());

@@ -8,9 +8,8 @@ import type { BorradorProfesional } from "@/lib/draft";
 import { campoDesdeEspecialidades } from "@/lib/especialidades";
 import { campoDesdeSubespecialidades, filtrarSubespecialidadesValidas } from "@/lib/subespecialidades";
 import { claveMatricula } from "@/lib/matricula";
-import { camposLegacyDesdeHorario } from "@/lib/professionalSchedule";
+import { camposLegacyDesdeHorario, horarioProfesionalParaGuardar } from "@/lib/professionalSchedule";
 import {
-  horarioLugarParaGuardar,
   horarioLugarVacio,
   notaHorarioParaGuardar,
   validarHorarioLugar,
@@ -274,7 +273,7 @@ async function guardarProfesionalInterno(
       ? actuales.find((item) => item.id === horario.id && item.professionalId === professional!.id)
       : actuales.find((item) => item.placeId === placeId);
 
-    const schedule = horarioLugarParaGuardar(horario.schedule);
+    const schedule = horarioProfesionalParaGuardar(horario.schedule);
     const errorHorario = validarHorarioLugar(schedule);
     if (errorHorario) return { ok: false, error: errorHorario };
 
