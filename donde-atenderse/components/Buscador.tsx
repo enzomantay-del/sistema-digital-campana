@@ -51,6 +51,9 @@ export function Buscador({
   const listaId = useId();
   const caja = useRef<HTMLDivElement>(null);
   const [texto, setTexto] = useState(q);
+  const [especialidadSel, setEspecialidadSel] = useState(especialidad);
+  const [obraSel, setObraSel] = useState(obra);
+  const [localidadSel, setLocalidadSel] = useState(localidad);
   const [personas, setPersonas] = useState<SugerenciaPersona[]>([]);
   const [especialidadesSugeridas, setEspecialidadesSugeridas] = useState<string[]>([]);
   const [lugares, setLugares] = useState<SugerenciaLugar[]>([]);
@@ -59,6 +62,22 @@ export function Buscador({
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const haySugerencias = personas.length > 0 || especialidadesSugeridas.length > 0 || lugares.length > 0;
+
+  useEffect(() => {
+    setTexto(q);
+  }, [q]);
+
+  useEffect(() => {
+    setEspecialidadSel(especialidad);
+  }, [especialidad]);
+
+  useEffect(() => {
+    setObraSel(obra);
+  }, [obra]);
+
+  useEffect(() => {
+    setLocalidadSel(localidad);
+  }, [localidad]);
 
   useEffect(() => {
     if (!navigator.geolocation) return;
@@ -118,24 +137,58 @@ export function Buscador({
     return () => document.removeEventListener("mousedown", cerrar);
   }, []);
 
-  function irABuscar(consulta: string, especialidadElegida?: string) {
+  function urlBuscar(opciones?: {
+    consulta?: string;
+    especialidad?: string;
+    obra?: string;
+    localidad?: string;
+  }) {
     const params = new URLSearchParams();
-    if (consulta.trim()) params.set("q", consulta.trim());
-    if (obra) params.set("obra", obra);
-    if (localidad) params.set("localidad", localidad);
-    const esp = especialidadElegida ?? especialidad;
+    const consulta = (opciones?.consulta ?? texto).trim();
+    if (consulta) params.set("q", consulta);
+    const esp = opciones?.especialidad ?? especialidadSel;
+    const obraFiltro = opciones?.obra ?? obraSel;
+    const loc = opciones?.localidad ?? localidadSel;
     if (esp) params.set("especialidad", esp);
+    if (obraFiltro) params.set("obra", obraFiltro);
+    if (loc) params.set("localidad", loc);
     if (estudios) params.set("estudios", "1");
     if (centrosSalud) params.set("centros", "1");
     if (coords) {
       params.set("lat", String(coords.lat));
       params.set("lng", String(coords.lng));
     }
-    router.push(`/buscar?${params.toString()}`);
+    const query = params.toString();
+    return query ? `/buscar?${query}` : "/buscar";
+  }
+
+  function irABuscar(consulta: string, especialidadElegida?: string) {
+    router.push(urlBuscar({ consulta, especialidad: especialidadElegida ?? especialidadSel }));
+  }
+
+  function aplicarFiltro(
+    cambio: Partial<{ especialidad: string; obra: string; localidad: string }>,
+  ) {
+    if (cambio.especialidad !== undefined) setEspecialidadSel(cambio.especialidad);
+    if (cambio.obra !== undefined) setObraSel(cambio.obra);
+    if (cambio.localidad !== undefined) setLocalidadSel(cambio.localidad);
+    router.push(
+      urlBuscar({
+        especialidad: cambio.especialidad ?? especialidadSel,
+        obra: cambio.obra ?? obraSel,
+        localidad: cambio.localidad ?? localidadSel,
+      }),
+    );
   }
 
   return (
-    <form action="/buscar" className="grid gap-3 text-left">
+    <form
+      className="grid gap-3 text-left"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        router.push(urlBuscar({ consulta: texto }));
+      }}
+    >
       {estudios ? <input type="hidden" name="estudios" value="1" /> : null}
       {centrosSalud ? <input type="hidden" name="centros" value="1" /> : null}
       {coords ? (
@@ -261,7 +314,12 @@ export function Buscador({
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1 text-sm text-muted">
           Especialidad
-          <select name="especialidad" defaultValue={especialidad} className="campo">
+          <select
+            name="especialidad"
+            value={especialidadSel}
+            className="campo"
+            onChange={(evento) => aplicarFiltro({ especialidad: evento.target.value })}
+          >
             <option value="">Todas</option>
             {especialidades.map((item) => (
               <option key={item} value={item}>
@@ -272,7 +330,12 @@ export function Buscador({
         </label>
         <label className="grid gap-1 text-sm text-muted">
           Obra social
-          <select name="obra" defaultValue={obra} className="campo">
+          <select
+            name="obra"
+            value={obraSel}
+            className="campo"
+            onChange={(evento) => aplicarFiltro({ obra: evento.target.value })}
+          >
             <option value="">Todas</option>
             {obras.map((item) => (
               <option key={item} value={item}>
@@ -283,7 +346,12 @@ export function Buscador({
         </label>
         <label className="grid gap-1 text-sm text-muted">
           Ciudad
-          <select name="localidad" defaultValue={localidad} className="campo">
+          <select
+            name="localidad"
+            value={localidadSel}
+            className="campo"
+            onChange={(evento) => aplicarFiltro({ localidad: evento.target.value })}
+          >
             <option value="">Todas</option>
             {LOCALIDADES.map((item) => (
               <option key={item} value={item}>
