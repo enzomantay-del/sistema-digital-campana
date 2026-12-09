@@ -92,6 +92,8 @@ export default async function PaginaBuscar({
         example: lugar.example,
         updatedAt: lugar.updatedAt,
         attendances: lugar.attendances,
+        services: lugar.services,
+        specialties: lugar.specialties,
         studies: lugar.studies,
       }}
     />

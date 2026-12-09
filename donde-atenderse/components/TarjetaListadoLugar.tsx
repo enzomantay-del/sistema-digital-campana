@@ -3,7 +3,7 @@ import { IconoCercalud, iconoLugar } from "@/components/iconos/IconoCercalud";
 import { LogoLugarListado } from "@/components/MediaListado";
 import { InsigniaVerificacion } from "@/components/InsigniaVerificacion";
 import { etiquetaLugar } from "@/lib/format";
-import { resumenEstudios } from "@/lib/resumenEstudios";
+import { textoResumenListadoLugar } from "@/lib/resumenListadoLugar";
 import { lugarVerificadoEnListado } from "@/lib/verificacion";
 
 export function TarjetaListadoLugar({
@@ -18,10 +18,18 @@ export function TarjetaListadoLugar({
     example: boolean;
     updatedAt: Date;
     attendances?: { placeUpdatedAt: Date | null }[];
+    services?: string | null;
+    specialties?: string | null;
     studies: { name: string }[];
   };
 }) {
   const verificado = lugarVerificadoEnListado(lugar);
+  const resumen = textoResumenListadoLugar({
+    kind: lugar.kind,
+    services: lugar.services,
+    specialties: lugar.specialties,
+    studies: lugar.studies,
+  });
 
   return (
     <Link href={`/lugar/${lugar.id}`} className="tarjeta block transition hover:border-link">
@@ -41,10 +49,10 @@ export function TarjetaListadoLugar({
               {lugar.example ? " · Dato de ejemplo" : ""}
             </span>
           </p>
-          {lugar.studies.length > 0 ? (
+          {resumen ? (
             <p className="enlace-icono mt-1 text-sm">
               <IconoCercalud nombre="estudios" size={14} className="shrink-0 text-menta" />
-              <span>{resumenEstudios(lugar.studies.map((estudio) => estudio.name))}</span>
+              <span>{resumen}</span>
             </p>
           ) : null}
         </div>
