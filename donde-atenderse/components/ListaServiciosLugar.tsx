@@ -13,28 +13,48 @@ function Pastillas({ items }: { items: string[] }) {
   );
 }
 
-/** Servicios del lugar agrupados por categoría (ficha pública). */
+function cantidadItems(bloque: BloqueServiciosVista): number {
+  if (bloque.subtitulos?.length) {
+    return bloque.subtitulos.reduce((total, sub) => total + sub.items.length, 0);
+  }
+  return bloque.items.length;
+}
+
+/** Servicios del lugar agrupados por categoría (ficha pública). Cada bloque se expande al tocar. */
 export function ListaServiciosLugar({ bloques }: { bloques: BloqueServiciosVista[] }) {
   if (!bloques.length) return null;
   return (
-    <div className="grid gap-4">
-      {bloques.map((bloque) => (
-        <section key={bloque.titulo} className="grid gap-2 rounded-2xl border border-line bg-paper/60 px-3 py-3 sm:px-4">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-menta">{bloque.titulo}</h3>
-          {bloque.subtitulos?.length ? (
-            <div className="grid gap-3">
-              {bloque.subtitulos.map((sub) => (
-                <div key={sub.titulo} className="grid gap-1.5">
-                  <p className="text-sm font-medium text-ink">{sub.titulo}</p>
-                  <Pastillas items={sub.items} />
-                </div>
-              ))}
+    <div className="grid gap-2">
+      {bloques.map((bloque) => {
+        const cantidad = cantidadItems(bloque);
+        return (
+          <details
+            key={bloque.titulo}
+            className="group rounded-2xl border border-line bg-paper/60 px-3 py-1 sm:px-4 [&_summary::-webkit-details-marker]:hidden"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2.5 text-left">
+              <span className="text-sm font-semibold uppercase tracking-wide text-menta">{bloque.titulo}</span>
+              <span className="shrink-0 text-sm text-muted">
+                {cantidad === 1 ? "1 ítem" : `${cantidad} ítems`} ·{" "}
+                <span className="font-medium text-link group-open:hidden">Ver</span>
+                <span className="hidden font-medium text-link group-open:inline">Ocultar</span>
+              </span>
+            </summary>
+            <div className="grid gap-3 border-t border-line pb-3 pt-2">
+              {bloque.subtitulos?.length ? (
+                bloque.subtitulos.map((sub) => (
+                  <div key={sub.titulo} className="grid gap-1.5">
+                    <p className="text-sm font-medium text-ink">{sub.titulo}</p>
+                    <Pastillas items={sub.items} />
+                  </div>
+                ))
+              ) : (
+                <Pastillas items={bloque.items} />
+              )}
             </div>
-          ) : (
-            <Pastillas items={bloque.items} />
-          )}
-        </section>
-      ))}
+          </details>
+        );
+      })}
     </div>
   );
 }

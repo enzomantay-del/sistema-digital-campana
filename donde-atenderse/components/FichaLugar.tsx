@@ -99,7 +99,7 @@ export function FichaLugar({
                 : `Hay ${vista.cantidadProfesionales} profesionales publicados en este lugar.`}
             </p>
           )}
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div>
             {vista.especialidadesEnFicha.length > 0 ? (
               <Link href={`/lugar/${vista.placeId}/especialidades`} className="boton gap-2">
                 <IconoCercalud nombre="areas" size={18} className="text-white" />
@@ -111,11 +111,6 @@ export function FichaLugar({
                 Ver profesionales ({vista.cantidadProfesionales})
               </Link>
             )}
-            {vista.especialidadesEnFicha.length > 0 && vista.cantidadProfesionales > 0 ? (
-              <Link href={`/lugar/${vista.placeId}/profesionales`} className="text-sm font-semibold text-link">
-                Ir al listado de profesionales
-              </Link>
-            ) : null}
           </div>
         </section>
       ) : null}
