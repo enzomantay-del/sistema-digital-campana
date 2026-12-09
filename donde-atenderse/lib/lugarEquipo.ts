@@ -1,4 +1,4 @@
-import { especialidadesDesdeCampo } from "./especialidades";
+import { canonicaEspecialidad, especialidadesDesdeCampo } from "./especialidades";
 import {
   filtrarSubespecialidadesValidas,
   resumenEnfoquesTexto,
@@ -85,18 +85,21 @@ function especialidadesDePersona(persona: { specialty: string; specialties?: str
 }
 
 export function agruparPorEspecialidad(lista: ProfesionalEnLugar[]) {
-  const mapa = new Map<string, ProfesionalEnLugar[]>();
+  const mapa = new Map<string, { etiqueta: string; pros: ProfesionalEnLugar[] }>();
   for (const persona of lista) {
     const etiquetas = persona.specialty.includes("·")
       ? persona.specialty.split("·").map((t) => t.trim())
       : [persona.specialty];
     for (const etiqueta of etiquetas) {
-      const grupo = mapa.get(etiqueta) ?? [];
-      if (!grupo.some((p) => p.id === persona.id)) grupo.push(persona);
-      mapa.set(etiqueta, grupo);
+      const clave = canonicaEspecialidad(etiqueta);
+      const actual = mapa.get(clave) ?? { etiqueta, pros: [] };
+      if (!actual.pros.some((p) => p.id === persona.id)) actual.pros.push(persona);
+      mapa.set(clave, actual);
     }
   }
-  return [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es"));
+  return [...mapa.entries()]
+    .map(([, valor]) => [valor.etiqueta, valor.pros] as const)
+    .sort(([a], [b]) => a.localeCompare(b, "es"));
 }
 
 /** Incluye el listado cargado por secretaría aunque aún no haya profesional en esa especialidad. */
@@ -104,24 +107,36 @@ export function agruparEspecialidadesPublicasLugar(
   especialidadesInstitucionales: string[],
   lista: ProfesionalEnLugar[],
 ) {
-  const mapa = new Map<string, ProfesionalEnLugar[]>(agruparPorEspecialidad(lista));
+  const mapa = new Map<string, { etiqueta: string; pros: ProfesionalEnLugar[] }>();
+  for (const [etiqueta, pros] of agruparPorEspecialidad(lista)) {
+    mapa.set(canonicaEspecialidad(etiqueta), { etiqueta, pros });
+  }
   for (const esp of especialidadesInstitucionales) {
-    if (!mapa.has(esp)) mapa.set(esp, []);
+    const clave = canonicaEspecialidad(esp);
+    const actual = mapa.get(clave);
+    if (actual) actual.etiqueta = esp;
+    else mapa.set(clave, { etiqueta: esp, pros: [] });
   }
   if (especialidadesInstitucionales.length > 0) {
     const vistos = new Set<string>();
     const ordenadas: [string, ProfesionalEnLugar[]][] = [];
     for (const esp of especialidadesInstitucionales) {
-      if (vistos.has(esp)) continue;
-      vistos.add(esp);
-      ordenadas.push([esp, mapa.get(esp) ?? []]);
+      const clave = canonicaEspecialidad(esp);
+      if (vistos.has(clave)) continue;
+      vistos.add(clave);
+      const grupo = mapa.get(clave);
+      ordenadas.push([grupo?.etiqueta ?? esp, grupo?.pros ?? []]);
     }
-    for (const [esp, pros] of [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es"))) {
-      if (!vistos.has(esp)) ordenadas.push([esp, pros]);
+    for (const [clave, grupo] of [...mapa.entries()].sort(([, a], [, b]) =>
+      a.etiqueta.localeCompare(b.etiqueta, "es"),
+    )) {
+      if (!vistos.has(clave)) ordenadas.push([grupo.etiqueta, grupo.pros]);
     }
     return ordenadas;
   }
-  return [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es"));
+  return [...mapa.values()]
+    .map((g) => [g.etiqueta, g.pros] as const)
+    .sort(([a], [b]) => a.localeCompare(b, "es"));
 }
 
 export async function equipoPublicadoEnLugar(placeId: string) {

@@ -1,12 +1,8 @@
-import { ESPECIALIDADES_CATALOGO } from "@/lib/especialidades";
-
 /**
  * Subespecialidades / enfoque por especialidad madre (vocabulario controlado).
  * Solo se muestran en el editor cuando la madre está tildada.
  */
-export const SUBESPECIALIDADES_POR_ESPECIALIDAD: Partial<
-  Record<(typeof ESPECIALIDADES_CATALOGO)[number], readonly string[]>
-> = {
+export const SUBESPECIALIDADES_POR_ESPECIALIDAD: Partial<Record<string, readonly string[]>> = {
   "Clínica médica": [
     "Medicina general",
     "Diabetología",
@@ -235,5 +231,5 @@ export function subespecialidadesActivasParaMadre(madre: string) {
 }
 
 export function madresConCatalogoSubespecialidad() {
-  return Object.keys(SUBESPECIALIDADES_POR_ESPECIALIDAD) as (typeof ESPECIALIDADES_CATALOGO)[number][];
+  return Object.keys(SUBESPECIALIDADES_POR_ESPECIALIDAD);
 }
