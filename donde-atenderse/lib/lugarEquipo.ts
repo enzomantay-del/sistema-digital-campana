@@ -1,5 +1,7 @@
 import { canonicaEspecialidad, especialidadesDesdeCampo } from "./especialidades";
+import { textoEstudiosFonoaudiologicos } from "./estudiosFonoaudiologicos";
 import {
+  estudiosFonoaudiologicosDesdeEnfoque,
   filtrarSubespecialidadesValidas,
   resumenEnfoquesTexto,
   subespecialidadesDesdeCampo,
@@ -20,6 +22,7 @@ export type ProfesionalEnLugar = {
   horarioLineas: string[];
   datosVerificados: boolean;
   enfoqueResumen: string;
+  estudiosResumen: string;
 };
 
 function horarioEnLugar(fila: {
@@ -67,6 +70,7 @@ export function filaAProfesionalEnLugar(
     fullName: fila.professional.fullName,
     specialty: madres.join(" · "),
     enfoqueResumen: resumenEnfoquesTexto(paresEnfoque, 2),
+    estudiosResumen: textoEstudiosFonoaudiologicos(estudiosFonoaudiologicosDesdeEnfoque(paresEnfoque)),
     area: fila.professional.area,
     photoUrl: fila.professional.photoUrl.trim(),
     whatsapp: fila.professional.whatsapp.trim(),

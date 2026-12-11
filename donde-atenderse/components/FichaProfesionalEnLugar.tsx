@@ -41,6 +41,9 @@ export function FichaProfesionalEnLugar({
             {persona.enfoqueResumen ? (
               <p className="text-xs text-muted">Enfoque: {persona.enfoqueResumen}</p>
             ) : null}
+            {persona.estudiosResumen ? (
+              <p className="text-xs text-muted">Estudios: {persona.estudiosResumen}</p>
+            ) : null}
           </div>
           <InsigniaVerificacion activa={persona.datosVerificados} compacta />
         </div>

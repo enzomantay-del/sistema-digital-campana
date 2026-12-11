@@ -59,7 +59,7 @@ export function FichaProfesional({
             Matrícula {vista.matricula}
           </p>
         ) : null}
-        <EnfoquesProfesionalFicha enfoques={vista.enfoques} />
+        <EnfoquesProfesionalFicha enfoques={vista.enfoques} estudios={vista.resumenEstudios} />
         {ejemplo ? <p className="text-base text-warn">Dato de ejemplo.</p> : null}
       </div>
 
