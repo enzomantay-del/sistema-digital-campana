@@ -1,6 +1,9 @@
 import { etiquetaEspecialidades, especialidadesDesdeCampo } from "./especialidades";
+import { textoEstudiosFonoaudiologicos } from "./estudiosFonoaudiologicos";
 import {
   agruparSubespecialidades,
+  enfoqueSinEstudiosFonoaudiologicos,
+  estudiosFonoaudiologicosDesdeEnfoque,
   filtrarSubespecialidadesValidas,
   resumenEnfoquesTexto,
   subespecialidadesDesdeCampo,
@@ -50,6 +53,9 @@ export type VistaProfesional = {
   enfoques: VistaEnfoqueProfesional[];
   /** Texto breve para listados (máx. unos pocos enfoques). */
   resumenEnfoque: string;
+  /** Estudios de consultorio (fonoaudiología): audiometría, etc. */
+  estudiosConsultorio: string[];
+  resumenEstudios: string;
   /** Código interno del área (cuerpo, mental, odontología) para íconos. */
   areaCodigo: string;
   area: string;
@@ -217,12 +223,16 @@ export function armarVistaProfesional(input: {
     listaEspecialidades,
     subespecialidadesDesdeCampo(input.subspecialties),
   );
-  const enfoques = agruparSubespecialidades(paresEnfoque);
+  const paresClinicos = enfoqueSinEstudiosFonoaudiologicos(paresEnfoque);
+  const estudiosConsultorio = estudiosFonoaudiologicosDesdeEnfoque(paresEnfoque);
+  const enfoques = agruparSubespecialidades(paresClinicos);
   return {
     nombre,
     especialidades: listaEspecialidades,
     enfoques,
     resumenEnfoque: resumenEnfoquesTexto(paresEnfoque),
+    estudiosConsultorio,
+    resumenEstudios: textoEstudiosFonoaudiologicos(estudiosConsultorio),
     especialidad: etiquetaEspecialidades(listaEspecialidades, input.specialty),
     areaCodigo: input.area,
     area: etiquetaArea(input.area),

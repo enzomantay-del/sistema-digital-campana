@@ -1,4 +1,8 @@
-import { ESTUDIOS_FONOAUDIOLOGICOS } from "@/lib/estudiosFonoaudiologicos";
+import {
+  ESTUDIOS_FONOAUDIOLOGICOS,
+  esEstudioFonoaudiologico,
+  ordenarEstudiosFonoaudiologicos,
+} from "@/lib/estudiosFonoaudiologicos";
 
 /**
  * Subespecialidades / enfoque por especialidad madre (vocabulario controlado).
@@ -227,8 +231,25 @@ export function agruparSubespecialidades(pares: ParSubespecialidad[]) {
     .map(([madre, subs]) => ({ madre, subs: subs.sort((x, y) => x.localeCompare(y, "es")) }));
 }
 
+export function estudiosFonoaudiologicosDesdeEnfoque(pares: ParSubespecialidad[]): string[] {
+  return ordenarEstudiosFonoaudiologicos(pares.map((p) => p.sub));
+}
+
+export function enfoqueSinEstudiosFonoaudiologicos(pares: ParSubespecialidad[]): ParSubespecialidad[] {
+  return pares.filter((p) => !esEstudioFonoaudiologico(p.sub));
+}
+
+export function subespecialidadesClinicasParaMadre(madre: string) {
+  return subespecialidadesActivasParaMadre(madre).filter((sub) => !esEstudioFonoaudiologico(sub));
+}
+
+export function subespecialidadesEstudiosParaMadre(madre: string) {
+  if (madre !== "Fonoaudiología") return [];
+  return [...ESTUDIOS_FONOAUDIOLOGICOS];
+}
+
 export function resumenEnfoquesTexto(pares: ParSubespecialidad[], maximo = 3) {
-  const subs = pares.map((p) => p.sub);
+  const subs = enfoqueSinEstudiosFonoaudiologicos(pares).map((p) => p.sub);
   if (subs.length === 0) return "";
   const visibles = subs.slice(0, maximo);
   const extra = subs.length - visibles.length;

@@ -178,7 +178,7 @@ export function bloquesCatalogoClinicoInstitucional(): { titulo: string; items: 
   if (consultorios.length > 0) {
     bloques.push({ titulo: "Consultorios y especialidades", items: consultorios });
   }
-  bloques.push({ titulo: "Estudios fonoaudiológicos", items: [...ESTUDIOS_FONOAUDIOLOGICOS] });
+  bloques.push({ titulo: "Estudios", items: [...ESTUDIOS_FONOAUDIOLOGICOS] });
   const setConsultorios = new Set(consultorios);
   const setEstudiosFono = new Set<string>(ESTUDIOS_FONOAUDIOLOGICOS);
   const otras = serviciosOtrasEspecialidadesInstitucionales()
@@ -370,7 +370,7 @@ export function serviciosAgrupadosParaVista(kind: string, ids: string[]): Bloque
               items: ordenarEtiquetas(otros.map(etiquetaServicioLugar)),
             },
             {
-              titulo: "Estudios fonoaudiológicos",
+              titulo: "Estudios",
               items: ordenarEtiquetas(estudiosFono.map(etiquetaServicioLugar)),
             },
           ],

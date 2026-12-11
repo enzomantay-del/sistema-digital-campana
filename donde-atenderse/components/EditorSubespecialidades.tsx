@@ -1,6 +1,8 @@
 import {
   filtrarSubespecialidadesValidas,
   subespecialidadesActivasParaMadre,
+  subespecialidadesClinicasParaMadre,
+  subespecialidadesEstudiosParaMadre,
   type ParSubespecialidad,
 } from "@/lib/subespecialidades";
 
@@ -34,26 +36,53 @@ export function EditorSubespecialidades({ madres, pares, onChange }: Props) {
         está marcada arriba.
       </p>
       {madresConEnfoque.map((madre) => {
-        const opciones = subespecialidadesActivasParaMadre(madre);
+        const opcionesClinicas = subespecialidadesClinicasParaMadre(madre);
+        const opcionesEstudios = subespecialidadesEstudiosParaMadre(madre);
         return (
           <div key={madre} className="grid gap-2">
             <p className="text-sm font-semibold text-ink">{madre}</p>
-            <div className="flex flex-wrap gap-2">
-              {opciones.map((sub) => {
-                const activa = estaActiva(madre, sub);
-                return (
-                  <label key={`${madre}-${sub}`} className={activa ? "pastilla pastilla-activa" : "pastilla text-sm"}>
-                    <input
-                      className="sr-only"
-                      type="checkbox"
-                      checked={activa}
-                      onChange={(event) => toggle(madre, sub, event.target.checked)}
-                    />
-                    {sub}
-                  </label>
-                );
-              })}
-            </div>
+            {opcionesClinicas.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {opcionesClinicas.map((sub) => {
+                  const activa = estaActiva(madre, sub);
+                  return (
+                    <label key={`${madre}-${sub}`} className={activa ? "pastilla pastilla-activa" : "pastilla text-sm"}>
+                      <input
+                        className="sr-only"
+                        type="checkbox"
+                        checked={activa}
+                        onChange={(event) => toggle(madre, sub, event.target.checked)}
+                      />
+                      {sub}
+                    </label>
+                  );
+                })}
+              </div>
+            ) : null}
+            {opcionesEstudios.length > 0 ? (
+              <div className="grid gap-1.5">
+                <p className="text-xs font-semibold text-muted">Estudios</p>
+                <div className="flex flex-wrap gap-2">
+                  {opcionesEstudios.map((sub) => {
+                    const activa = estaActiva(madre, sub);
+                    return (
+                      <label
+                        key={`${madre}-estudio-${sub}`}
+                        className={activa ? "pastilla pastilla-activa" : "pastilla text-sm"}
+                      >
+                        <input
+                          className="sr-only"
+                          type="checkbox"
+                          checked={activa}
+                          onChange={(event) => toggle(madre, sub, event.target.checked)}
+                        />
+                        {sub}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
           </div>
         );
       })}
