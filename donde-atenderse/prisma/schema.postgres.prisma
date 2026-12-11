@@ -138,10 +138,14 @@ model Attendance {
   professionalShift      String       @default("")
   professionalScheduleNote String     @default("")
   professionalUpdatedAt  DateTime?
+  professionalUpdatedByRole String    @default("")
+  professionalUpdatedByContext String  @default("")
   placeDays              String       @default("")
   placeTime              String       @default("")
   placeShift             String       @default("")
   placeUpdatedAt         DateTime?
+  placeUpdatedByRole     String       @default("")
+  placeUpdatedByContext  String       @default("")
   professional           Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
   place                  Place        @relation(fields: [placeId], references: [id], onDelete: Cascade)
   obras                  AttendanceObra[]

@@ -53,3 +53,31 @@ export function fraseActualizacionDirectorio(
   if (!quien) return `Última revisión en el directorio: ${fecha(fechaValor)}.`;
   return `Actualizado el ${fecha(fechaValor)} por ${quien}.`;
 }
+
+/** Texto bajo cada sede/horario en la ficha pública. */
+export function fraseActualizacionLineaHorario(
+  fechaValor: Date | null,
+  source: "profesional" | "lugar",
+  atribucion: {
+    professionalUpdatedByRole?: string | null;
+    professionalUpdatedByContext?: string | null;
+    placeUpdatedByRole?: string | null;
+    placeUpdatedByContext?: string | null;
+    placeName: string;
+    professionalName: string;
+    fallbackProfessionalRole?: string | null;
+    fallbackProfessionalContext?: string | null;
+  },
+): string {
+  if (source === "lugar") {
+    const role = atribucion.placeUpdatedByRole?.trim() || "secretaria";
+    const ctx = atribucion.placeUpdatedByContext?.trim() || atribucion.placeName;
+    return fraseActualizacionDirectorio(fechaValor, role, ctx);
+  }
+  const role =
+    atribucion.professionalUpdatedByRole?.trim() || atribucion.fallbackProfessionalRole?.trim() || "";
+  const ctx = atribucion.professionalUpdatedByContext?.trim() || atribucion.fallbackProfessionalContext?.trim() || "";
+  return fraseActualizacionDirectorio(fechaValor, role, ctx, {
+    professionalName: atribucion.professionalName,
+  });
+}
