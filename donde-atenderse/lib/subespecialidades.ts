@@ -1,3 +1,5 @@
+import { ESTUDIOS_FONOAUDIOLOGICOS } from "@/lib/estudiosFonoaudiologicos";
+
 /**
  * Subespecialidades / enfoque por especialidad madre (vocabulario controlado).
  * Solo se muestran en el editor cuando la madre está tildada.
@@ -110,7 +112,14 @@ export const SUBESPECIALIDADES_POR_ESPECIALIDAD: Partial<Record<string, readonly
     "Rehabilitación vestibular",
     "Drenaje linfático",
   ],
-  Fonoaudiología: ["Lenguaje infantil", "Trastornos de la voz", "Audición", "Deglución", "Fonoaudiología escolar"],
+  Fonoaudiología: [
+    "Lenguaje infantil",
+    "Trastornos de la voz",
+    "Audición",
+    "Deglución",
+    "Fonoaudiología escolar",
+    ...ESTUDIOS_FONOAUDIOLOGICOS,
+  ],
   Nutrición: ["Nutrición clínica", "Nutrición deportiva", "Nutrición infantil", "Diabetes y metabolismo", "Obesidad"],
   Dermatología: [
     "Dermatología pediátrica",

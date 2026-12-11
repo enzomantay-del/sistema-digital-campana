@@ -276,8 +276,9 @@ export function EditorLugar({
             <p className="text-sm text-muted">
               Catálogo único con secretaría y fichas de profesional: lo que agregues en «Consultorios y especialidades»
               también aparece en Cargas. La ficha pública no duplica ese listado si ya está en especialidades
-              institucionales. Si marcás ítems concretos (TC, pediatría), no hace falta marcar «ambulatorio» o genéricos
-              de imágenes.
+              institucionales. En «Tratamientos y apoyo» podés indicar fonoaudiología y estudios de consultorio
+              (audiometría, logoaudiometría, impedanciometría). Si marcás ítems concretos (TC, pediatría), no hace falta
+              marcar «ambulatorio» o genéricos de imágenes.
             </p>
             <div className="grid gap-3">
               {serviciosPorGrupoParaEditor(borrador.kind).map((bloque) => (
