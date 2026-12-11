@@ -19,7 +19,7 @@ import {
   serviciosIdsParaVista,
   type BloqueServiciosVista,
 } from "./placeServices";
-import { fraseActualizacionDirectorio } from "./actualizacionFicha";
+import { fraseActualizacionDirectorio, fraseActualizacionLineaHorario } from "./actualizacionFicha";
 import { lineasHorarioLugar, textoHorarioLugarPublico } from "./placeSchedule";
 import { lineaHorario, ordenarTurnos, type FilaHorario, type LineaHorario } from "./schedule";
 
@@ -109,11 +109,6 @@ export type VistaLugar = {
   bloques: { shift: string; titulo: string; lineas: VistaLinea[] }[];
 };
 
-function frase(fechaValor: Date | null, quien: string) {
-  if (!fechaValor) return `Cargado por ${quien}.`;
-  return `Actualizado el ${fecha(fechaValor)} por ${quien}.`;
-}
-
 function conflictoTexto(linea: LineaHorario) {
   if (!linea.conflict) return "";
   const cuando = linea.conflict.updatedAt ? ` el ${fecha(linea.conflict.updatedAt)}` : "";
@@ -125,8 +120,13 @@ function conflictoTexto(linea: LineaHorario) {
   return `${linea.placeName} cargó otra cosa${cuando}${dato ? `: ${dato}` : ""}.`;
 }
 
-function decorar(linea: LineaHorario, nombreProfesional: string, rotulo: string, personaId?: string): VistaLinea {
-  const quien = linea.source === "lugar" ? linea.placeName : nombreProfesional;
+function decorar(
+  linea: LineaHorario,
+  nombreProfesional: string,
+  rotulo: string,
+  personaId?: string,
+  fallbackProfesional?: { role?: string | null; context?: string | null },
+): VistaLinea {
   const lineas =
     linea.horarioLineas.length > 0
       ? linea.horarioLineas
@@ -136,7 +136,16 @@ function decorar(linea: LineaHorario, nombreProfesional: string, rotulo: string,
     ...linea,
     horarioLineas: lineas,
     detalle,
-    actualizacion: frase(linea.updatedAt, quien),
+    actualizacion: fraseActualizacionLineaHorario(linea.updatedAt, linea.source, {
+      professionalUpdatedByRole: linea.professionalUpdatedByRole,
+      professionalUpdatedByContext: linea.professionalUpdatedByContext,
+      placeUpdatedByRole: linea.placeUpdatedByRole,
+      placeUpdatedByContext: linea.placeUpdatedByContext,
+      placeName: linea.placeName,
+      professionalName: nombreProfesional,
+      fallbackProfessionalRole: fallbackProfesional?.role,
+      fallbackProfessionalContext: fallbackProfesional?.context,
+    }),
     conflictoTexto: conflictoTexto(linea),
     rotulo,
     personaId,
@@ -207,7 +216,12 @@ export function armarVistaProfesional(input: {
   const lineas = input.filas
     .map(lineaHorario)
     .filter((linea): linea is LineaHorario => Boolean(linea))
-    .map((linea) => decorar(linea, nombre, linea.placeName));
+    .map((linea) =>
+      decorar(linea, nombre, linea.placeName, undefined, {
+        role: input.updatedByRole,
+        context: input.updatedByContext,
+      }),
+    );
   const ultima = lineas.reduce<Date | null>((max, linea) => {
     if (!linea.updatedAt) return max;
     if (!max || linea.updatedAt > max) return linea.updatedAt;
@@ -290,7 +304,14 @@ export function armarVistaLugar(input: {
   const obrasPresentacion = presentacionObrasLugar(modo, input.obras);
   const lineas = input.filas.flatMap((fila) => {
     const linea = lineaHorario(fila);
-    return linea ? [decorar(linea, fila.professionalName, fila.professionalName, fila.professionalId)] : [];
+    return linea
+      ? [
+          decorar(linea, fila.professionalName, fila.professionalName, fila.professionalId, {
+            role: fila.professionalUpdatedByRole,
+            context: fila.professionalUpdatedByContext,
+          }),
+        ]
+      : [];
   });
   return {
     nombre: input.name,

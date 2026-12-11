@@ -8,10 +8,14 @@ export type FilaHorario = {
   professionalShift: string;
   professionalScheduleNote?: string;
   professionalUpdatedAt: Date | null;
+  professionalUpdatedByRole?: string;
+  professionalUpdatedByContext?: string;
   placeDays: string;
   placeTime: string;
   placeShift: string;
   placeUpdatedAt: Date | null;
+  placeUpdatedByRole?: string;
+  placeUpdatedByContext?: string;
   placeWhatsapp?: string;
   placePhone?: string;
   obrasEnLugar?: string[];
@@ -28,6 +32,10 @@ export type LineaHorario = {
   horarioLineas: string[];
   updatedAt: Date | null;
   source: "profesional" | "lugar";
+  professionalUpdatedByRole?: string;
+  professionalUpdatedByContext?: string;
+  placeUpdatedByRole?: string;
+  placeUpdatedByContext?: string;
   conflict: null | {
     shift: string;
     days: string;
@@ -95,6 +103,10 @@ export function lineaHorario(fila: FilaHorario): LineaHorario | null {
         ? masReciente(fila.professionalUpdatedAt, fila.placeUpdatedAt)
         : fila.professionalUpdatedAt,
       source: lugarMasNuevo ? "lugar" : profesional ? "profesional" : "lugar",
+      professionalUpdatedByRole: fila.professionalUpdatedByRole,
+      professionalUpdatedByContext: fila.professionalUpdatedByContext,
+      placeUpdatedByRole: fila.placeUpdatedByRole,
+      placeUpdatedByContext: fila.placeUpdatedByContext,
       conflict: null,
       ...datosPublicosFila(fila),
     };
@@ -113,6 +125,10 @@ export function lineaHorario(fila: FilaHorario): LineaHorario | null {
       horarioLineas: horarioLugar,
       updatedAt: fila.placeUpdatedAt,
       source: "lugar",
+      placeUpdatedByRole: fila.placeUpdatedByRole,
+      placeUpdatedByContext: fila.placeUpdatedByContext,
+      professionalUpdatedByRole: fila.professionalUpdatedByRole,
+      professionalUpdatedByContext: fila.professionalUpdatedByContext,
       conflict: null,
       ...datosPublicosFila(fila),
     };
@@ -129,6 +145,10 @@ export function lineaHorario(fila: FilaHorario): LineaHorario | null {
     horarioLineas: horarioPro,
     updatedAt: fila.professionalUpdatedAt,
     source: "profesional",
+    professionalUpdatedByRole: fila.professionalUpdatedByRole,
+    professionalUpdatedByContext: fila.professionalUpdatedByContext,
+    placeUpdatedByRole: fila.placeUpdatedByRole,
+    placeUpdatedByContext: fila.placeUpdatedByContext,
     conflict: {
       shift: fila.placeShift,
       days: fila.placeDays,

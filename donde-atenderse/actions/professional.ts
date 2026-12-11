@@ -281,6 +281,9 @@ async function guardarProfesionalInterno(
     const nota = notaHorarioParaGuardar(schedule, horario.scheduleLegacy);
     const legacy = camposLegacyDesdeHorario(schedule);
 
+    const atribucion = atribucionAlGuardar(user, { modo, placeName: lugar.name });
+    const contextoLugar =
+      atribucion.updatedByRole === "secretaria" ? lugar.name : atribucion.updatedByContext;
     const dataProfesional = {
       placeId,
       professionalDays: legacy.days,
@@ -288,12 +291,16 @@ async function guardarProfesionalInterno(
       professionalShift: legacy.shift,
       professionalScheduleNote: nota,
       professionalUpdatedAt: ahora,
+      professionalUpdatedByRole: atribucion.updatedByRole,
+      professionalUpdatedByContext: atribucion.updatedByContext,
       ...(esEditorLugar
         ? {
             placeDays: legacy.days,
             placeTime: legacy.time.trim().slice(0, 80),
             placeShift: legacy.shift,
             placeUpdatedAt: ahora,
+            placeUpdatedByRole: atribucion.updatedByRole,
+            placeUpdatedByContext: contextoLugar,
           }
         : {}),
     };
@@ -339,6 +346,9 @@ async function guardarProfesionalInterno(
     if (modoSecretaria && !lugaresPermitidos.has(item.placeId)) continue;
     const lugarTieneDatos = Boolean(item.placeDays || item.placeTime || item.placeShift);
     if (lugarTieneDatos) {
+      const lugarNombre =
+        (await prisma.place.findUnique({ where: { id: item.placeId }, select: { name: true } }))?.name ?? "";
+      const atribLimpieza = atribucionAlGuardar(user, { modo, placeName: lugarNombre });
       await prisma.attendance.update({
         where: { id: item.id },
         data: {
@@ -347,6 +357,8 @@ async function guardarProfesionalInterno(
           professionalShift: "",
           professionalScheduleNote: "",
           professionalUpdatedAt: ahora,
+          professionalUpdatedByRole: atribLimpieza.updatedByRole,
+          professionalUpdatedByContext: atribLimpieza.updatedByContext,
         },
       });
     } else {
@@ -426,6 +438,9 @@ export async function subirFotoProfesional(
     where: { id: professionalId },
     data: {
       photoUrl,
+      ...atribucionAlGuardar(user, {
+        modo: esAdmin(user) ? "admin" : user.professional ? "propio" : "secretaria",
+      }),
       ...(!esAdmin(user) ? { reviewed: false, published: false } : {}),
     },
   });

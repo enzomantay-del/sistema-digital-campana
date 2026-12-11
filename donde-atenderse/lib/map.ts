@@ -11,10 +11,14 @@ export function filaHorario(item: {
   professionalShift: string;
   professionalScheduleNote?: string;
   professionalUpdatedAt: Date | null;
+  professionalUpdatedByRole?: string;
+  professionalUpdatedByContext?: string;
   placeDays: string;
   placeTime: string;
   placeShift: string;
   placeUpdatedAt: Date | null;
+  placeUpdatedByRole?: string;
+  placeUpdatedByContext?: string;
   place: { name: string; locality: string; whatsapp?: string; phone?: string };
   professional?: { fullName: string };
   obras?: { obra: { name: string } }[];
@@ -29,10 +33,14 @@ export function filaHorario(item: {
     professionalShift: item.professionalShift,
     professionalScheduleNote: item.professionalScheduleNote,
     professionalUpdatedAt: item.professionalUpdatedAt,
+    professionalUpdatedByRole: item.professionalUpdatedByRole,
+    professionalUpdatedByContext: item.professionalUpdatedByContext,
     placeDays: item.placeDays,
     placeTime: item.placeTime,
     placeShift: item.placeShift,
     placeUpdatedAt: item.placeUpdatedAt,
+    placeUpdatedByRole: item.placeUpdatedByRole,
+    placeUpdatedByContext: item.placeUpdatedByContext,
     professionalId: item.professionalId ?? "",
     professionalName: item.professional?.fullName ?? "",
     placeWhatsapp: item.place.whatsapp ?? "",
