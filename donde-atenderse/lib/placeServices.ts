@@ -1,5 +1,11 @@
 /** Servicios y especialidades del lugar (sanatorio, hospital, centro de salud). */
 
+import {
+  ESTUDIOS_FONOAUDIOLOGICOS,
+  IDS_SERVICIO_ESTUDIO_FONOAUDIO,
+  IDS_ESTUDIOS_FONOAUDIOLOGICOS,
+} from "@/lib/estudiosFonoaudiologicos";
+
 export const SERVICIOS_LUGAR_GRUPOS = [
   { id: "urgencias_internacion", titulo: "Urgencias e internación" },
   { id: "cirugia", titulo: "Cirugía" },
@@ -117,6 +123,12 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
   { id: "radioterapia", label: "Radioterapia", grupo: "terapeuticos" },
   { id: "rehabilitacion", label: "Rehabilitación / kinesiología hospitalaria", grupo: "terapeuticos" },
   { id: "fonoaudiologia", label: "Fonoaudiología", grupo: "terapeuticos" },
+  ...ESTUDIOS_FONOAUDIOLOGICOS.map((label) => ({
+    id: IDS_SERVICIO_ESTUDIO_FONOAUDIO[label],
+    label,
+    grupo: "terapeuticos" as const,
+    excluirCatalogoClinico: true,
+  })),
   { id: "nutricion", label: "Nutrición", grupo: "terapeuticos" },
 
   { id: "farmacia_interna", label: "Farmacia interna", grupo: "institucional" },
@@ -166,10 +178,12 @@ export function bloquesCatalogoClinicoInstitucional(): { titulo: string; items: 
   if (consultorios.length > 0) {
     bloques.push({ titulo: "Consultorios y especialidades", items: consultorios });
   }
+  bloques.push({ titulo: "Estudios fonoaudiológicos", items: [...ESTUDIOS_FONOAUDIOLOGICOS] });
   const setConsultorios = new Set(consultorios);
+  const setEstudiosFono = new Set<string>(ESTUDIOS_FONOAUDIOLOGICOS);
   const otras = serviciosOtrasEspecialidadesInstitucionales()
     .flatMap((item) => etiquetasEspecialidadDeServicio(item))
-    .filter((etiqueta) => !setConsultorios.has(etiqueta))
+    .filter((etiqueta) => !setConsultorios.has(etiqueta) && !setEstudiosFono.has(etiqueta))
     .sort((a, b) => a.localeCompare(b, "es"));
   const unicasOtras = [...new Set(otras)];
   if (unicasOtras.length > 0) {
@@ -342,6 +356,28 @@ export function serviciosAgrupadosParaVista(kind: string, ids: string[]): Bloque
   for (const grupo of SERVICIOS_LUGAR_GRUPOS) {
     const idsGrupo = porGrupo.get(grupo.id);
     if (!idsGrupo?.length) continue;
+
+    if (grupo.id === "terapeuticos") {
+      const estudiosFono = idsGrupo.filter((id) => IDS_ESTUDIOS_FONOAUDIOLOGICOS.has(id));
+      const otros = idsGrupo.filter((id) => !IDS_ESTUDIOS_FONOAUDIOLOGICOS.has(id));
+      if (estudiosFono.length > 0 && otros.length > 0) {
+        salida.push({
+          titulo: tituloGrupoVista(grupo.id),
+          items: [],
+          subtitulos: [
+            {
+              titulo: "Consultorio y rehabilitación",
+              items: ordenarEtiquetas(otros.map(etiquetaServicioLugar)),
+            },
+            {
+              titulo: "Estudios fonoaudiológicos",
+              items: ordenarEtiquetas(estudiosFono.map(etiquetaServicioLugar)),
+            },
+          ],
+        });
+        continue;
+      }
+    }
 
     if (grupo.id === "diagnostico") {
       const imagenes = idsGrupo.filter((id) => IDS_IMAGENES_VISTA.has(id));

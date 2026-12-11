@@ -10,6 +10,7 @@ import {
   lugarTieneContenidoListadoEstudios,
   textoBuscableListadoLugar,
 } from "./resumenListadoLugar";
+import { ESTUDIOS_FONOAUDIOLOGICOS, esEstudioFonoaudiologico } from "./estudiosFonoaudiologicos";
 import { subespecialidadesDesdeCampo } from "./subespecialidades";
 
 const profesionalConRelaciones = {
@@ -30,6 +31,7 @@ export async function catalogoEspecialidades() {
     select: { specialty: true, specialties: true },
   });
   const nombres = new Set<string>(ESPECIALIDADES_CATALOGO);
+  for (const estudio of ESTUDIOS_FONOAUDIOLOGICOS) nombres.add(estudio);
   for (const persona of professionals) {
     for (const item of especialidadesDesdeCampo(persona.specialties)) nombres.add(item);
     if (persona.specialty.trim()) nombres.add(persona.specialty.trim());
@@ -53,9 +55,18 @@ function coincideEspecialidad(
   if (!buscada) return true;
   const madres = especialidadesDePersona(persona);
   if (madres.some((item) => item === buscada || incluye(item, buscada))) return true;
-  return subespecialidadesDesdeCampo(persona.subspecialties).some(
-    (p) => p.sub === buscada || incluye(p.sub, buscada) || incluye(p.madre, buscada),
-  );
+  const subs = subespecialidadesDesdeCampo(persona.subspecialties);
+  if (
+    subs.some(
+      (p) => p.sub === buscada || incluye(p.sub, buscada) || incluye(p.madre, buscada),
+    )
+  ) {
+    return true;
+  }
+  if (buscada === "Fonoaudiología") {
+    return subs.some((p) => esEstudioFonoaudiologico(p.sub));
+  }
+  return false;
 }
 
 export async function catalogoObras() {
@@ -165,13 +176,16 @@ export async function buscar(filtros: {
       const enInstitucional = especialidadesDesdeCampo(lugar.specialties).some(
         (item) => item === especialidad || incluye(item, especialidad),
       );
-      const enListado = itemsResumenListadoLugar({
+      const itemsListado = itemsResumenListadoLugar({
         kind: lugar.kind,
         services: lugar.services,
         specialties: lugar.specialties,
         studies: lugar.studies,
-      }).some((item) => item === especialidad || incluye(item, especialidad));
-      if (!enProfesionales && !enInstitucional && !enListado) return false;
+      });
+      const enListado = itemsListado.some((item) => item === especialidad || incluye(item, especialidad));
+      const enEstudiosFono =
+        especialidad === "Fonoaudiología" && itemsListado.some((item) => esEstudioFonoaudiologico(item));
+      if (!enProfesionales && !enInstitucional && !enListado && !enEstudiosFono) return false;
     }
     if (obra && !lugarAtiendeObra(modoObras, obras, obra, obrasEnProfesionales)) return false;
     if (area) {

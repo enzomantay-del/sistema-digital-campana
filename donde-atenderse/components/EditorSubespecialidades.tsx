@@ -29,8 +29,9 @@ export function EditorSubespecialidades({ madres, pares, onChange }: Props) {
     <fieldset className="grid gap-4 rounded-2xl border border-line bg-[#f8fafc] p-4">
       <legend className="font-semibold">Enfoque (opcional)</legend>
       <p className="text-sm text-muted">
-        Precisá dentro de cada especialidad qué hacés (por ejemplo ecografía o tocoginecología). Solo aparece si la
-        especialidad está marcada arriba.
+        Precisá dentro de cada especialidad qué hacés (por ejemplo ecografía o tocoginecología). En fonoaudiología podés
+        marcar estudios de consultorio (audiometría, logoaudiometría, impedanciometría). Solo aparece si la especialidad
+        está marcada arriba.
       </p>
       {madresConEnfoque.map((madre) => {
         const opciones = subespecialidadesActivasParaMadre(madre);
