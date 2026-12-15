@@ -39,6 +39,7 @@ export function Pie({ ejemplo }: { ejemplo: boolean }) {
               <Link href="/buscar">Profesionales</Link>
               <Link href="/buscar?centros=1">Centros de salud</Link>
               <Link href="/buscar?estudios=1">Laboratorios e imágenes</Link>
+              <Link href="/urgencias">Urgencias y guardias</Link>
               <Link href="/farmacia">Farmacia de turno</Link>
               <Link href="/contacto">Contacto</Link>
               <Link href="/privacidad">Privacidad</Link>
