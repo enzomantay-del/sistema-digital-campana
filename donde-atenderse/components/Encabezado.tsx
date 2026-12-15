@@ -10,6 +10,7 @@ const ENLACES = [
   { href: "/buscar", label: "Profesionales" },
   { href: "/buscar?centros=1", label: "Centros de salud" },
   { href: "/buscar?estudios=1", label: "Laboratorios e imágenes" },
+  { href: "/urgencias", label: "Urgencias" },
   { href: "/farmacia", label: "Farmacia de turno" },
   { href: "/#como-funciona", label: "Cómo funciona" },
 ] as const;

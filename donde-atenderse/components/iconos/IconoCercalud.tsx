@@ -236,5 +236,6 @@ export const ICONO_NAV: Record<string, NombreIconoCercalud> = {
   "/buscar?centros=1": "centro-salud",
   "/buscar?estudios=1": "estudios",
   "/farmacia": "farmacia",
+  "/urgencias": "centro-salud",
   "/#como-funciona": "guia",
 };
