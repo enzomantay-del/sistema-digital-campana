@@ -99,11 +99,6 @@ export function UrgenciasPagina({ lugares }: { lugares: LugarUrgenciaPublico[] }
         </div>
       )}
 
-      <p className="rounded-2xl border border-amber-200/80 bg-amber-50/90 px-4 py-3 text-sm text-ink">
-        Ante una emergencia grave o riesgo de vida, llamá al <strong>107</strong> (SAME) o acudí a la guardia más cercana.
-        Cercalud no coordina urgencias.
-      </p>
-
       {ordenados.length === 0 ? (
         <p className="text-muted">Todavía no hay lugares con guardia publicados en el directorio.</p>
       ) : (

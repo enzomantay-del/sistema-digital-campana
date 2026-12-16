@@ -157,6 +157,50 @@ button {
   @apply px-2.5 py-1 text-xs font-medium;
 }
 
+@keyframes latido-urgencias {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+  }
+  14% {
+    transform: scale(1.045);
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+  }
+  28% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+  }
+  42% {
+    transform: scale(1.035);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+  }
+  56%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+  }
+}
+
+.pastilla-urgencias {
+  border: 2px solid #dc2626;
+  background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+  color: #b91c1c;
+  animation: latido-urgencias 1.8s ease-in-out infinite;
+}
+
+.pastilla-urgencias:hover {
+  border-color: #b91c1c;
+  background: #fecaca;
+  color: #991b1b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pastilla-urgencias {
+    animation: none;
+  }
+}
+
 .panel-admin {
   font-size: 0.9375rem;
   line-height: 1.4;
