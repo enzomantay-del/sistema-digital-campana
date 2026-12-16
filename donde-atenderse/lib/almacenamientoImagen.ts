@@ -88,6 +88,20 @@ export async function photoUrlProfesionalSincronizada(professionalId: string) {
   return urlPublicaImagen("profesionales", professionalId, version);
 }
 
+export async function logoUrlLugarSincronizada(placeId: string) {
+  const imagen = await leerImagenEntidad("logos", placeId);
+  if (!imagen) return "";
+  let version = versionDesdeBytes(imagen.contenido);
+  if (almacenamientoEnBaseDatos()) {
+    const fila = await prisma.imagenAlmacenada.findUnique({
+      where: { carpeta_entidadId: { carpeta: "logos", entidadId: placeId } },
+      select: { updatedAt: true },
+    });
+    if (fila) version = fila.updatedAt.getTime();
+  }
+  return urlPublicaImagen("logos", placeId, version);
+}
+
 async function quitarArchivosDisco(carpeta: CarpetaImagen, entidadId: string) {
   const dir = rutaLocal(carpeta);
   try {

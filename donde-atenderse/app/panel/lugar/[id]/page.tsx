@@ -11,6 +11,7 @@ import { leerHorarioLugarDesdeNota } from "@/lib/placeSchedule";
 import { prisma } from "@/lib/prisma";
 import { lugarPermiteCargaSecretaria } from "@/lib/lugarAsignacion";
 import { cargarOpcionesPresencia, idsPresenciaParaEditor } from "@/lib/placePresence";
+import { logoUrlLugarSincronizada } from "@/lib/almacenamientoImagen";
 import { catalogoObras } from "@/lib/search";
 
 export default async function PaginaEditorLugar({
@@ -38,6 +39,12 @@ export default async function PaginaEditorLugar({
     },
   });
   if (!lugar) notFound();
+  let logoUrl = lugar.logoUrl;
+  const logoUrlActual = await logoUrlLugarSincronizada(lugar.id);
+  if (logoUrlActual !== logoUrl) {
+    await prisma.place.update({ where: { id: lugar.id }, data: { logoUrl: logoUrlActual } });
+    logoUrl = logoUrlActual;
+  }
   const [obras, presenciaLugares, opcionesPresencia] = await Promise.all([
     catalogoObras(),
     idsPresenciaParaEditor(lugar.id, lugar.kind),
@@ -172,7 +179,7 @@ export default async function PaginaEditorLugar({
           kind: lugar.kind,
           locality: lugar.locality,
           address: lugar.address,
-          logoUrl: lugar.logoUrl,
+          logoUrl,
           whatsapp: lugar.whatsapp,
           phone: lugar.phone,
           schedule: horario.data,
