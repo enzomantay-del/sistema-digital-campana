@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { IconoCercalud, iconoLugar } from "@/components/iconos/IconoCercalud";
 import { LogoLugarListado } from "@/components/MediaListado";
-import { MENSAJE_WHATSAPP } from "@/lib/constants";
-import { enlaceWhatsApp, etiquetaLugar } from "@/lib/format";
+import { enlaceMaps, etiquetaLugar } from "@/lib/format";
 import type { LugarUrgenciaPublico } from "@/lib/urgencias";
 
 export function TarjetaUrgencia({
@@ -41,29 +40,27 @@ export function TarjetaUrgencia({
         <IconoCercalud nombre="centro-salud" size={16} className="mr-1 inline text-menta" />
         {lugar.resumenGuardia}
       </p>
-      {lugar.address.trim() ? <p className="text-sm text-muted">{lugar.address.trim()}</p> : null}
+      {lugar.address.trim() ? (
+        lugar.example ? (
+          <p className="text-sm text-muted">{lugar.address.trim()}</p>
+        ) : (
+          <a
+            href={enlaceMaps(lugar.address, lugar.locality, lugar.name)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="enlace-icono w-fit text-sm font-medium text-link underline-offset-2 hover:underline"
+          >
+            <IconoCercalud nombre="ubicacion" size={16} className="text-menta" />
+            {lugar.address.trim()}
+            <span className="sr-only"> (abrir en mapa)</span>
+          </a>
+        )
+      ) : null}
       <div className="flex flex-wrap gap-3 text-sm font-semibold">
         <Link href={`/lugar/${lugar.id}`} className="enlace-icono text-link hover:underline">
           <IconoCercalud nombre="ficha" size={15} className="text-menta" />
-          Ver ficha
+          Ver ficha completa
         </Link>
-        {lugar.whatsapp.trim() ? (
-          <a
-            className="enlace-icono text-link hover:underline"
-            href={enlaceWhatsApp(lugar.whatsapp, MENSAJE_WHATSAPP)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <IconoCercalud nombre="mensaje" size={15} className="text-menta" />
-            WhatsApp
-          </a>
-        ) : null}
-        {lugar.telefono.trim() ? (
-          <a className="enlace-icono text-link hover:underline" href={`tel:${lugar.telefono.replace(/\s/g, "")}`}>
-            <IconoCercalud nombre="telefono" size={15} className="text-menta" />
-            {lugar.telefono}
-          </a>
-        ) : null}
       </div>
     </article>
   );
