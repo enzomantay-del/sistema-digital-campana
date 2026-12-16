@@ -110,11 +110,8 @@ export default async function Inicio() {
                 {area.label}
               </Link>
             ))}
-            <Link
-              href="/urgencias"
-              className="pastilla pastilla-activa enlace-icono gap-2 border-2 border-menta/40 shadow-sm"
-            >
-              <IconoCercalud nombre="centro-salud" size={20} className="shrink-0 text-menta" />
+            <Link href="/urgencias" className="pastilla pastilla-urgencias enlace-icono gap-2 font-bold">
+              <IconoCercalud nombre="centro-salud" size={20} className="shrink-0 text-[#dc2626]" />
               Urgencias y guardias
             </Link>
             <Link href="/farmacia" className="pastilla enlace-icono gap-2">
