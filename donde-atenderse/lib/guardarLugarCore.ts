@@ -75,7 +75,7 @@ export async function guardarLugarCore(placeId: string, borrador: BorradorLugar,
     });
 
     const modo = obrasModoEfectivo(borradorLimpio.kind, borradorLimpio.obrasMode);
-    if (modo === "por_profesional") {
+    if (modo === "por_profesional" || modo === "sistema_publico") {
       await prisma.placeObra.deleteMany({ where: { placeId } });
     } else {
       const nombres = [...borradorLimpio.obras, borradorLimpio.otraObra].map((item) => item.trim()).filter(Boolean);

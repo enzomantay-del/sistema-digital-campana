@@ -92,6 +92,7 @@ export type VistaLugar = {
   obrasMode: ObrasModoLugar;
   obrasNota: string | null;
   mostrarObrasLista: boolean;
+  atencionSistemaPublico: boolean;
   placeId: string;
   cantidadProfesionales: number;
   /** Listado institucional (panel secretaría → especialidades del lugar). */
@@ -329,6 +330,7 @@ export function armarVistaLugar(input: {
     obrasMode: modo,
     obrasNota: obrasPresentacion.nota,
     mostrarObrasLista: obrasPresentacion.mostrarLista,
+    atencionSistemaPublico: obrasPresentacion.atencionSistemaPublico,
     placeId: input.placeId,
     cantidadProfesionales: input.cantidadProfesionales,
     especialidadesDelLugar: (() => {

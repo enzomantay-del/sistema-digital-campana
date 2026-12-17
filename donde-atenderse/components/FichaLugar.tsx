@@ -204,7 +204,15 @@ export function FichaLugar({
         </section>
       ) : null}
 
-      {vista.obrasNota ? <p className="text-sm text-muted">{vista.obrasNota}</p> : null}
+      {vista.atencionSistemaPublico ? (
+        <section className="rounded-2xl border border-menta bg-[#e8f7f3] px-4 py-3 text-sm">
+          <p className="font-semibold text-ink">Sistema público de salud</p>
+          <p className="mt-1 text-muted">{vista.obrasNota}</p>
+        </section>
+      ) : null}
+      {!vista.atencionSistemaPublico && vista.obrasNota ? (
+        <p className="text-sm text-muted">{vista.obrasNota}</p>
+      ) : null}
       {vista.mostrarObrasLista && vista.obras.length > 0 ? (
         <ListaObrasCompacta obras={vista.obras} etiqueta="Obras sociales" />
       ) : null}

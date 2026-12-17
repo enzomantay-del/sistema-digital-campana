@@ -14,13 +14,14 @@ export const AREAS = [
 ] as const;
 
 /** Hospitales, sanatorios y consultorios (sin farmacia ni laboratorio/imágenes). */
-export const TIPOS_CENTRO_SALUD = ["hospital", "sanatorio", "consultorio", "policonsultorio"] as const;
+export const TIPOS_CENTRO_SALUD = ["hospital", "sanatorio", "consultorio", "policonsultorio", "caps"] as const;
 
 export const TIPOS_LUGAR = [
   { id: "hospital", label: "Hospital" },
   { id: "sanatorio", label: "Sanatorio" },
   { id: "consultorio", label: "Consultorio particular" },
   { id: "policonsultorio", label: "Policonsultorio" },
+  { id: "caps", label: "CAPS (atención primaria)" },
   { id: "imagenes", label: "Centro de diagnóstico por imágenes" },
   { id: "laboratorio", label: "Laboratorio" },
   { id: "farmacia", label: "Farmacia" },
