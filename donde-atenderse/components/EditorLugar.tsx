@@ -253,7 +253,11 @@ export function EditorLugar({
               </select>
             </label>
             <p className="text-sm text-muted">{MODOS_OBRAS_LUGAR.find((item) => item.id === borrador.obrasMode)?.descripcion}</p>
-            {borrador.obrasMode === "por_profesional" ? (
+            {borrador.obrasMode === "sistema_publico" ? (
+              <p className="text-sm text-muted">
+                Atención gratuita del sistema público: no cargues obras sociales ni particular en esta ficha.
+              </p>
+            ) : borrador.obrasMode === "por_profesional" ? (
               <p className="text-sm text-muted">
                 No hace falta marcar obras sociales acá. Cada profesional las carga en su ficha.
               </p>

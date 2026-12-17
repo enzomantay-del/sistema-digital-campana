@@ -133,7 +133,7 @@ export async function buscar(filtros: {
         const centro = places.find((place) => place.id === lugar.id);
         if (!centro) return false;
         const modo = obrasModoEfectivo(centro.kind, centro.obrasMode);
-        if (modo === "por_profesional") return false;
+        if (modo === "por_profesional" || modo === "sistema_publico") return false;
         const obrasCentro = centro.obras.map((item) => item.obra.name);
         if (modo === "del_lugar") return obrasCentro.includes(obra);
         const enCentro = obrasCentro.includes(obra);
