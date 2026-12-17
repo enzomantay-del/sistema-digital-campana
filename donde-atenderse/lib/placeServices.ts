@@ -132,6 +132,20 @@ export const SERVICIOS_LUGAR: readonly ServicioDef[] = [
   { id: "nutricion", label: "Nutrición", grupo: "terapeuticos" },
 
   { id: "farmacia_interna", label: "Farmacia interna", grupo: "institucional" },
+  {
+    id: "programa_salud_adolescente",
+    label: "Programa provincial de salud integral del adolescente",
+    grupo: "institucional",
+    excluirCatalogoClinico: true,
+  },
+  { id: "adiccion", label: "Adicción", grupo: "institucional", excluirCatalogoClinico: true },
+  {
+    id: "trabajo_social",
+    label: "Trabajo social",
+    grupo: "institucional",
+    etiquetasEspecialidad: ["Trabajo social"],
+  },
+  { id: "vacunatorio", label: "Vacunatorio", grupo: "institucional", excluirCatalogoClinico: true },
 ];
 
 /** Etiquetas para fichas de profesional y listado institucional del lugar. */
