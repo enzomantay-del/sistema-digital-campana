@@ -7,7 +7,7 @@ import {
 } from "@/lib/contactosCampo";
 import { enlaceTelefono, enlaceWhatsApp } from "@/lib/format";
 
-/** WhatsApp y teléfono con botones compactos, proporcionales al texto de la ficha. */
+/** WhatsApp y teléfono con los mismos estilos que el resto de la ficha pública (.boton / .boton-suave). */
 export function EnlacesContactoLugar({
   whatsapp,
   telefono,
@@ -25,10 +25,8 @@ export function EnlacesContactoLugar({
   const telefonos = lineasContactoDesdeCampo(telefono);
   if (!whatsapps.length && !telefonos.length) return null;
 
-  const boton =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white hover:bg-accent-dark";
-  const botonSuave =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink hover:border-menta";
+  const claseBoton = "boton boton-ficha-publica";
+  const claseBotonSuave = "boton-suave boton-ficha-publica";
 
   function botonesWa(lista: LineaContacto[]) {
     return lista.map((linea, indice) => {
@@ -41,7 +39,7 @@ export function EnlacesContactoLugar({
       const etiqueta = lista.length === 1 && !linea.etiqueta ? etiquetaWhatsapp : texto;
       if (ejemplo) {
         return (
-          <span key={`wa-${indice}`} className={`${boton} cursor-default opacity-80`}>
+          <span key={`wa-${indice}`} className={`${claseBoton} cursor-default opacity-80`}>
             {etiqueta}
           </span>
         );
@@ -49,12 +47,12 @@ export function EnlacesContactoLugar({
       return (
         <a
           key={`wa-${indice}`}
-          className={boton}
+          className={claseBoton}
           href={enlaceWhatsApp(linea.numero, MENSAJE_WHATSAPP)}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <IconoCercalud nombre="mensaje" size={15} className="text-white/95" />
+          <IconoCercalud nombre="mensaje" size={18} className="shrink-0 text-white" />
           {etiqueta}
         </a>
       );
@@ -72,14 +70,14 @@ export function EnlacesContactoLugar({
       const etiqueta = lista.length === 1 && !linea.etiqueta ? etiquetaTelefono : texto;
       if (ejemplo) {
         return (
-          <span key={`tel-${indice}`} className={`${botonSuave} cursor-default opacity-80`}>
+          <span key={`tel-${indice}`} className={`${claseBotonSuave} cursor-default opacity-80`}>
             {etiqueta}
           </span>
         );
       }
       return (
-        <a key={`tel-${indice}`} className={botonSuave} href={enlaceTelefono(linea.numero)}>
-          <IconoCercalud nombre="telefono" size={15} className="text-link" />
+        <a key={`tel-${indice}`} className={claseBotonSuave} href={enlaceTelefono(linea.numero)}>
+          <IconoCercalud nombre="telefono" size={18} className="shrink-0 text-link" />
           {etiqueta}
         </a>
       );
@@ -87,7 +85,7 @@ export function EnlacesContactoLugar({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-stretch gap-2 sm:items-center">
       {botonesWa(whatsapps)}
       {botonesTel(telefonos)}
     </div>
