@@ -99,15 +99,21 @@ export function FichaLugar({
                 : `Hay ${vista.cantidadProfesionales} profesionales publicados en este lugar.`}
             </p>
           )}
-          <div>
+          <div className="flex flex-wrap gap-2">
             {vista.especialidadesEnFicha.length > 0 ? (
-              <Link href={`/lugar/${vista.placeId}/especialidades`} className="boton gap-2">
-                <IconoCercalud nombre="areas" size={18} className="text-white" />
+              <Link
+                href={`/lugar/${vista.placeId}/especialidades`}
+                className="boton boton-ficha-publica sm:w-auto"
+              >
+                <IconoCercalud nombre="areas" size={18} className="shrink-0 text-white" />
                 Ver especialidades y profesionales
               </Link>
             ) : (
-              <Link href={`/lugar/${vista.placeId}/profesionales`} className="boton gap-2">
-                <IconoCercalud nombre="profesional" size={18} className="text-white" />
+              <Link
+                href={`/lugar/${vista.placeId}/profesionales`}
+                className="boton boton-ficha-publica sm:w-auto"
+              >
+                <IconoCercalud nombre="profesional" size={18} className="shrink-0 text-white" />
                 Ver profesionales ({vista.cantidadProfesionales})
               </Link>
             )}
